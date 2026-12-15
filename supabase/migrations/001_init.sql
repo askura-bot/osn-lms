@@ -194,12 +194,12 @@ ALTER TABLE student_progress ENABLE ROW LEVEL SECURITY;
 -- -----------------------------------------------------------------------------
 -- Seed: default admin account
 -- username : admin
--- password : Admin#12345   (bcrypt cost 12 - CHANGE IT after first login)
+-- password : qwerty123   (bcrypt cost 12 - CHANGE IT after first login)
 -- -----------------------------------------------------------------------------
 INSERT INTO users (username, password_hash, role, status, full_name, is_profile_completed)
 VALUES (
     'admin',
-    '$2b$12$ygVYg02RCDOXxXA1eLm0IuOMA3PancdsXh6Q58.Ne7Jm/RKDX7vpC',
+    '$2a$12$on3BVPwXIPseRVvRkgPhceOFoZeVtiAQD6f4vWIZT4efrgBWAHf2G',
     'admin',
     'approved',
     'Administrator',
