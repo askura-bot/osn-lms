@@ -108,7 +108,13 @@ export const MathBlock = Node.create({
     };
   },
   parseHTML() {
-    return [{ tag: 'div[data-type="math-block"]' }];
+    return [
+      { tag: 'div[data-type="math-block"]' },
+      // Paste conversion creates an inline span first so a display formula can
+      // appear inside a paragraph without breaking the surrounding HTML.
+      // ProseMirror lifts the block node to the nearest valid block position.
+      { tag: 'span[data-type="math-block"]' },
+    ];
   },
   renderHTML({ HTMLAttributes }) {
     return [

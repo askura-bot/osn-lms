@@ -13,6 +13,7 @@ import {
   BetweenVerticalEnd,
   BetweenVerticalStart,
   Bold,
+  CheckCircle2,
   Code,
   Columns3,
   Heading2,
@@ -36,6 +37,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { MathBlock, MathInline } from "@/components/admin/tiptap-math";
+import { buildPlainTextSlice, convertLatexInHtml } from "@/components/admin/latex-paste";
 import { Alert } from "@/components/ui";
 import { api, getErrorMessage } from "@/lib/api";
 import { compressImageBeforeUpload } from "@/utils/compressImage";
@@ -104,12 +106,37 @@ export default function TiptapField({
   const imageHandlerRef = useRef<(files: File[]) => Promise<void>>(async () => {});
   const [uploadingCount, setUploadingCount] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [latexNotice, setLatexNotice] = useState<string | null>(null);
+  const latexNoticeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     onChangeRef.current = onChange;
     onHtmlChangeRef.current = onHtmlChange;
     onReadyRef.current = onReady;
   }, [onChange, onHtmlChange, onReady]);
+
+  useEffect(() => {
+    return () => {
+      if (latexNoticeTimerRef.current !== null) {
+        window.clearTimeout(latexNoticeTimerRef.current);
+        latexNoticeTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  function notifyLatexConverted(count: number) {
+    if (count <= 0) {
+      return;
+    }
+    setLatexNotice(`${count} rumus LaTeX otomatis dikonversi`);
+    if (latexNoticeTimerRef.current !== null) {
+      window.clearTimeout(latexNoticeTimerRef.current);
+    }
+    latexNoticeTimerRef.current = window.setTimeout(() => {
+      latexNoticeTimerRef.current = null;
+      setLatexNotice(null);
+    }, 4000);
+  }
 
   const extensions = useMemo(
     () => [
@@ -149,6 +176,20 @@ export default function TiptapField({
         event.preventDefault();
         void imageHandlerRef.current(files);
         return true;
+      },
+      transformPastedHTML: (html) => {
+        const result = convertLatexInHtml(html);
+        if (result.converted > 0) {
+          notifyLatexConverted(result.converted);
+        }
+        return result.html;
+      },
+      clipboardTextParser: (text, $context, _plain, view) => {
+        const result = buildPlainTextSlice(text, $context, view);
+        if (result.converted > 0) {
+          notifyLatexConverted(result.converted);
+        }
+        return result.slice;
       },
       handleDrop: (_view, event) => {
         const files = extractImageFiles(event.dataTransfer);
@@ -242,6 +283,16 @@ export default function TiptapField({
         <div className="flex items-center gap-2 border-b border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-xs font-medium text-indigo-700">
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           Mengompres &amp; mengunggah gambar...
+        </div>
+      ) : null}
+      {latexNotice ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 border-b border-emerald-100 bg-emerald-50/80 px-3 py-1.5 text-xs font-medium text-emerald-700"
+        >
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+          {latexNotice}
         </div>
       ) : null}
       <EditorContent editor={editor} />
