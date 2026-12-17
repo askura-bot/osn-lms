@@ -125,20 +125,19 @@ func (s *StudentStore) UpdateProfile(ctx context.Context, id, fullName, class st
 	return scanUser(row)
 }
 
-// Leaderboard ranks approved students in one school by the snapshot sum of
-// student_progress.points_earned (ties broken by username ASC).
+// Leaderboard ranks approved students in one school by their accumulated
+// total_points (synced from the permanent progress snapshot on solve), with
+// ties broken by username ASC.
 func (s *StudentStore) Leaderboard(ctx context.Context, schoolID string) ([]models.LeaderboardEntry, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT u.id::text, u.username, u.full_name, u.class, u.avatar_url,
-		       COALESCE(SUM(sp.points_earned), 0)::int AS total_points
+		       u.total_points
 		FROM users u
-		LEFT JOIN student_progress sp ON sp.user_id = u.id
 		WHERE u.role = 'student'
 		  AND u.status = 'approved'
 		  AND u.is_profile_completed = TRUE
 		  AND u.school_id = $1
-		GROUP BY u.id
-		ORDER BY total_points DESC, u.username ASC`, schoolID)
+		ORDER BY u.total_points DESC, u.username ASC`, schoolID)
 	if err != nil {
 		return nil, fmt.Errorf("leaderboard: %w", err)
 	}

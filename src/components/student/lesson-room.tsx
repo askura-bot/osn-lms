@@ -30,6 +30,7 @@ import { useAuth } from "@/components/auth-provider";
 import { ImageLightbox } from "@/components/student/image-lightbox";
 import { Alert, Button, inputClass, labelClass } from "@/components/ui";
 import { ApiError, api, getErrorMessage } from "@/lib/api";
+import { normalizeRichTextHtml } from "@/lib/rich-text";
 import {
   STUDENT_QUERY_STALE_TIME,
   studentLeaderboardKey,
@@ -194,6 +195,7 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
           updateUser({ ...user, total_points: user.total_points + earned });
         }
         void refreshUser();
+        void queryClient.invalidateQueries({ queryKey: studentLessonKey(lessonId) });
         void queryClient.invalidateQueries({ queryKey: studentTreeKey });
         void queryClient.invalidateQueries({ queryKey: studentLeaderboardKey });
         return;
@@ -491,7 +493,13 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[11px] font-bold text-amber-700">
                       {hint.hint_order}
                     </span>
-                    <p className="min-w-0 whitespace-pre-wrap break-words">{hint.hint_text}</p>
+                    <div
+                      className="lesson-content tiptap-content min-w-0 flex-1"
+                      onClick={handleContentClick}
+                      dangerouslySetInnerHTML={{
+                        __html: normalizeRichTextHtml(hint.hint_text),
+                      }}
+                    />
                   </li>
                 ))}
               </ol>

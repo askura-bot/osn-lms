@@ -112,13 +112,21 @@ func (s *LearningStore) GetLesson(ctx context.Context, lessonID, userID, schoolI
 		return models.StudentLesson{}, fmt.Errorf("get student lesson: %w", err)
 	}
 
-	out.OpenedHints = make([]models.OpenedHint, 0, out.HintsOpened)
-	if out.HintsOpened > 0 {
+	hintLimit := out.HintsOpened
+	if out.IsSolved {
+		// A solved student has already unlocked the answer and explanation;
+		// reveal every hint HTML as well.
+		hintLimit = out.TotalHints
+		out.HintsOpened = out.TotalHints
+	}
+
+	out.OpenedHints = make([]models.OpenedHint, 0, hintLimit)
+	if hintLimit > 0 {
 		rows, err := s.pool.Query(ctx, `
 			SELECT hint_order, hint_text
 			FROM lesson_hints
 			WHERE lesson_id = $1 AND hint_order <= $2
-			ORDER BY hint_order ASC`, lessonID, out.HintsOpened)
+			ORDER BY hint_order ASC`, lessonID, hintLimit)
 		if err != nil {
 			return models.StudentLesson{}, fmt.Errorf("list opened hints: %w", err)
 		}
@@ -283,14 +291,21 @@ func (s *LearningStore) SubmitAnswer(ctx context.Context, lessonID, userID, scho
 
 	var points int
 	err = s.pool.QueryRow(ctx, `
-		INSERT INTO student_progress (user_id, lesson_id, is_solved, points_earned, solved_at)
-		VALUES ($1, $2, TRUE, GREATEST(1, 1 + $3), NOW())
-		ON CONFLICT (user_id, lesson_id) DO UPDATE
-		SET is_solved = TRUE,
-		    points_earned = GREATEST(1, (1 + $3) - student_progress.hints_opened),
-		    solved_at = NOW()
-		WHERE student_progress.is_solved = FALSE
-		RETURNING points_earned`, userID, lessonID, access.TotalHints).Scan(&points)
+		WITH solved AS (
+			INSERT INTO student_progress (user_id, lesson_id, is_solved, points_earned, solved_at)
+			VALUES ($1, $2, TRUE, GREATEST(1, 1 + $3), NOW())
+			ON CONFLICT (user_id, lesson_id) DO UPDATE
+			SET is_solved = TRUE,
+			    points_earned = GREATEST(1, (1 + $3) - student_progress.hints_opened),
+			    solved_at = NOW()
+			WHERE student_progress.is_solved = FALSE
+			RETURNING points_earned
+		)
+		UPDATE users u
+		SET total_points = u.total_points + solved.points_earned
+		FROM solved
+		WHERE u.id = $1
+		RETURNING solved.points_earned`, userID, lessonID, access.TotalHints).Scan(&points)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return models.SubmitResult{}, ErrAlreadySolved

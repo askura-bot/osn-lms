@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"net/http"
+	"regexp"
 	"strings"
 	"unicode/utf8"
 
@@ -21,6 +23,8 @@ const (
 	maxLessonBodyBytes = 4 << 20
 	maxHintsPerLesson  = 50
 )
+
+var htmlTagPattern = regexp.MustCompile(`<[^>]*>`)
 
 // CurriculumHandler implements admin CRUD for the four curriculum levels plus
 // cross-school duplication.
@@ -918,6 +922,27 @@ func normalizedHints(w http.ResponseWriter, hints []string) ([]string, bool) {
 	return normalized, true
 }
 
+// hasRichHintContent treats Tiptap's empty "<p></p>" (and whitespace-only
+// markup) as empty. Images and KaTeX formulas count as real content even
+// though they have no visible text node.
+func hasRichHintContent(value string) bool {
+	trimmed := strings.TrimSpace(value)
+	if trimmed == "" {
+		return false
+	}
+	lower := strings.ToLower(trimmed)
+	if strings.Contains(lower, "<img") ||
+		strings.Contains(lower, "katex") ||
+		strings.Contains(lower, `data-type="math-`) ||
+		strings.Contains(lower, `data-type='math-`) {
+		return true
+	}
+	stripped := htmlTagPattern.ReplaceAllString(trimmed, " ")
+	stripped = html.UnescapeString(stripped)
+	stripped = strings.ReplaceAll(stripped, "\u00a0", " ")
+	return strings.TrimSpace(stripped) != ""
+}
+
 func normalizedHintsValue(hints []string) ([]string, string, bool) {
 	if len(hints) > maxHintsPerLesson {
 		return nil, fmt.Sprintf("Maksimal %d petunjuk per materi.", maxHintsPerLesson), false
@@ -925,8 +950,8 @@ func normalizedHintsValue(hints []string) ([]string, string, bool) {
 	normalized := make([]string, 0, len(hints))
 	for i, hint := range hints {
 		text := strings.TrimSpace(hint)
-		if text == "" {
-			return nil, fmt.Sprintf("Petunjuk ke-%d tidak boleh kosong.", i+1), false
+		if !hasRichHintContent(text) {
+			continue
 		}
 		if utf8.RuneCountInString(text) > 5000 {
 			return nil, fmt.Sprintf("Petunjuk ke-%d maksimal 5000 karakter.", i+1), false

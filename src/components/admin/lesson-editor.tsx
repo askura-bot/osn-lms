@@ -23,6 +23,7 @@ import { tiptapJsonToHtml } from "@/components/admin/tiptap-html";
 import TiptapField from "@/components/admin/tiptap-editor";
 import { Alert, Button, inputClass } from "@/components/ui";
 import { api, getErrorMessage } from "@/lib/api";
+import { hasRichContent, normalizeRichTextHtml } from "@/lib/rich-text";
 import type { Lesson, LessonAutosaveInput, LessonUpdateInput } from "@/lib/types";
 
 const MathFormulaPopup = dynamic(() => import("@/components/admin/math-formula-popup"), {
@@ -39,15 +40,16 @@ const MathFormulaPopup = dynamic(() => import("@/components/admin/math-formula-p
 
 const AUTOSAVE_DEBOUNCE_MS = 3000;
 const MAX_HINTS = 50;
-const MAX_HINT_LENGTH = 5000;
 const MAX_ANSWER_KEY_LENGTH = 100;
 const MAX_TITLE_LENGTH = 200;
 
 type EditorKey = "content" | "problem" | "explanation";
 type SaveState = "idle" | "pending" | "saving" | "saved" | "error";
-
-const hintTextareaClass =
-  "block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm leading-6 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500";
+type ManualAction = "draft" | "primary" | "to-draft";
+type HintDraft = { id: string; html: string };
+type FormulaTarget =
+  | { kind: "main"; key: EditorKey }
+  | { kind: "hint"; id: string };
 
 function formatAnswerKey(raw: string): string {
   return raw.replace(/\s+/g, "").toUpperCase();
@@ -74,25 +76,31 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
   const [isPublished, setIsPublished] = useState(initialPublished);
   const [title, setTitle] = useState(lesson.title);
   const [answerKey, setAnswerKey] = useState(() => formatAnswerKey(lesson.answer_key ?? ""));
-  const [hints, setHints] = useState<string[]>(() => {
+  const [hints, setHints] = useState<HintDraft[]>(() => {
     const sorted = [...(lesson.hints ?? [])].sort((a, b) => a.hint_order - b.hint_order);
-    return sorted.map((hint) => hint.hint_text);
+    return sorted.map((hint, index) => ({
+      id: hint.id || `initial-hint-${index + 1}`,
+      html: normalizeRichTextHtml(hint.hint_text),
+    }));
   });
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(() =>
     parseDate(lesson.updated_at),
   );
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [publishing, setPublishing] = useState(false);
+  const [activeAction, setActiveAction] = useState<ManualAction | null>(null);
+  const [confirmingDraft, setConfirmingDraft] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
   const [notice, setNotice] = useState<AdminNoticeData | null>(null);
-  const [formulaTarget, setFormulaTarget] = useState<EditorKey | null>(null);
+  const [formulaTarget, setFormulaTarget] = useState<FormulaTarget | null>(null);
 
   const editorsRef = useRef<Record<EditorKey, Editor | null>>({
     content: null,
     problem: null,
     explanation: null,
   });
+  const hintEditorsRef = useRef<Map<string, Editor | null>>(new Map());
+  const localHintSeqRef = useRef(0);
 
   const isPublishedRef = useRef(initialPublished);
   const titleRef = useRef(title);
@@ -109,6 +117,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
   const versionRef = useRef(0);
   const timerRef = useRef<number | null>(null);
   const savingRef = useRef(false);
+  const manualLockRef = useRef(false);
   const inFlightRef = useRef<Promise<void> | null>(null);
   const mountedRef = useRef(true);
 
@@ -131,7 +140,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
   }
 
   function scheduleAutosave() {
-    if (isPublishedRef.current) {
+    if (isPublishedRef.current || manualLockRef.current) {
       return;
     }
     clearAutosaveTimer();
@@ -178,17 +187,30 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
     };
   }
 
+  function collectHintHtml(): string[] {
+    const result: string[] = [];
+    for (const hint of hintsRef.current) {
+      const editor = hintEditorsRef.current.get(hint.id);
+      const html = editor ? tiptapJsonToHtml(editor.getJSON()) : hint.html;
+      const trimmed = html.trim();
+      if (hasRichContent(trimmed)) {
+        result.push(trimmed);
+      }
+    }
+    return result;
+  }
+
   function buildAutosavePayload(): LessonAutosaveInput {
     return {
       title: titleRef.current.trim(),
       ...buildContentPayload(),
       answer_key: formatAnswerKey(answerKeyRef.current),
-      hints: hintsRef.current.map((hint) => hint.trim()).filter((hint) => hint.length > 0),
+      hints: collectHintHtml(),
     };
   }
 
   async function runAutosave() {
-    if (isPublishedRef.current || savingRef.current) {
+    if (isPublishedRef.current || savingRef.current || manualLockRef.current) {
       return;
     }
     const trimmedTitle = titleRef.current.trim();
@@ -238,7 +260,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
     await request;
   }
 
-  function validateBeforeSave() {
+  function validateDraft() {
     const trimmedTitle = titleRef.current.trim();
     if (!trimmedTitle) {
       setPageError("Judul materi wajib diisi.");
@@ -249,30 +271,13 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
       return null;
     }
 
-    const problemEditor = editorsRef.current.problem;
-    if (!problemEditor || problemEditor.isEmpty) {
-      setPageError("Soal latihan wajib diisi sebelum materi dipublikasikan.");
-      return null;
-    }
-
     const normalizedAnswerKey = formatAnswerKey(answerKeyRef.current);
-    if (!normalizedAnswerKey) {
-      setPageError("Kunci jawaban OSN wajib diisi.");
-      return null;
-    }
     if (Array.from(normalizedAnswerKey).length > MAX_ANSWER_KEY_LENGTH) {
       setPageError("Kunci jawaban maksimal 100 karakter.");
       return null;
     }
 
-    const trimmedHints = hintsRef.current.map((hint) => hint.trim());
-    const emptyHintIndex = trimmedHints.findIndex((hint) => hint.length === 0);
-    if (emptyHintIndex >= 0) {
-      setPageError(
-        `Petunjuk ke-${emptyHintIndex + 1} tidak boleh kosong. Hapus atau isi petunjuk tersebut.`,
-      );
-      return null;
-    }
+    const trimmedHints = collectHintHtml();
     if (trimmedHints.length > MAX_HINTS) {
       setPageError(`Maksimal ${MAX_HINTS} petunjuk per materi.`);
       return null;
@@ -281,77 +286,145 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
     return { title: trimmedTitle, answerKey: normalizedAnswerKey, hints: trimmedHints };
   }
 
-  async function handlePrimaryAction() {
-    if (publishing) {
+  function validateBeforeSave() {
+    const draft = validateDraft();
+    if (!draft) {
+      return null;
+    }
+
+    const problemEditor = editorsRef.current.problem;
+    if (!problemEditor || problemEditor.isEmpty) {
+      setPageError("Soal latihan wajib diisi sebelum materi dipublikasikan.");
+      return null;
+    }
+
+    if (!draft.answerKey) {
+      setPageError("Kunci jawaban OSN wajib diisi.");
+      return null;
+    }
+
+    return draft;
+  }
+
+  async function runManualSave(action: "draft" | "primary") {
+    if (manualLockRef.current) {
       return;
     }
     setNotice(null);
     setPageError(null);
-    const firstCheck = validateBeforeSave();
+
+    const firstCheck = action === "draft" ? validateDraft() : validateBeforeSave();
     if (!firstCheck) {
       return;
     }
-    const wasPublished = isPublishedRef.current;
 
+    const wasPublished = isPublishedRef.current;
+    const actionKey: ManualAction =
+      action === "draft" ? (wasPublished ? "to-draft" : "draft") : "primary";
+
+    manualLockRef.current = true;
     clearAutosaveTimer();
-    setPublishing(true);
+    setConfirmingDraft(false);
+    setActiveAction(actionKey);
+    setSaveState("saving");
+    setSaveError(null);
+
+    let savedVersion = -1;
+    let saveSucceeded = false;
+
+    const request = (async () => {
+      try {
+        if (inFlightRef.current) {
+          try {
+            await inFlightRef.current;
+          } catch {
+            // Auto-save already reports its own error; the manual save can proceed.
+          }
+        }
+        const validated = action === "draft" ? validateDraft() : validateBeforeSave();
+        if (!validated) {
+          return;
+        }
+
+        savedVersion = versionRef.current;
+        const payload: LessonUpdateInput = {
+          title: validated.title,
+          status: action === "draft" ? "draft" : "published",
+          ...buildContentPayload(),
+          answer_key: validated.answerKey,
+          hints: validated.hints,
+        };
+
+        await api.admin.updateLesson(lesson.id, payload);
+        if (!mountedRef.current) {
+          return;
+        }
+
+        saveSucceeded = true;
+        const savedAt = new Date();
+        if (action === "draft") {
+          isPublishedRef.current = false;
+          setIsPublished(false);
+          setNotice({
+            tone: "success",
+            text: wasPublished
+              ? `Materi disimpan sebagai draft dan disembunyikan sementara dari siswa. Draft tersimpan pukul ${formatClock(savedAt)}.`
+              : `Draft tersimpan pukul ${formatClock(savedAt)}.`,
+          });
+        } else {
+          isPublishedRef.current = true;
+          setIsPublished(true);
+          setNotice({
+            tone: "success",
+            text: wasPublished
+              ? `Perubahan materi berhasil disimpan pukul ${formatClock(savedAt)}.`
+              : "Materi berhasil dipublikasikan dan kini dapat diakses siswa.",
+          });
+        }
+
+        setLastSavedAt(savedAt);
+        setSaveError(null);
+        clearAutosaveTimer();
+        if (versionRef.current === savedVersion) {
+          setSaveState("saved");
+        } else {
+          setSaveState("pending");
+        }
+        await queryClient.invalidateQueries({ queryKey: ["admin"] });
+      } catch (error) {
+        if (!mountedRef.current) {
+          return;
+        }
+        const message = getErrorMessage(error);
+        setPageError(message);
+        setSaveState("error");
+        setSaveError(message);
+      } finally {
+        inFlightRef.current = null;
+      }
+    })();
+
+    inFlightRef.current = request;
     try {
-      if (inFlightRef.current) {
-        try {
-          await inFlightRef.current;
-        } catch {
-          // Auto-save already reports its own error; publish can still proceed.
+      await request;
+    } finally {
+      manualLockRef.current = false;
+      if (mountedRef.current) {
+        setActiveAction(null);
+        if (saveSucceeded && versionRef.current !== savedVersion && !isPublishedRef.current) {
+          setSaveState("pending");
+          scheduleAutosave();
         }
       }
-      const validated = validateBeforeSave();
-      if (!validated) {
-        return;
-      }
-
-      const version = versionRef.current;
-      const payload: LessonUpdateInput = {
-        title: validated.title,
-        status: "published",
-        ...buildContentPayload(),
-        answer_key: validated.answerKey,
-        hints: validated.hints,
-      };
-
-      await api.admin.updateLesson(lesson.id, payload);
-      if (!mountedRef.current) {
-        return;
-      }
-
-      isPublishedRef.current = true;
-      setIsPublished(true);
-      setLastSavedAt(new Date());
-      setSaveError(null);
-      if (versionRef.current === version) {
-        setSaveState("saved");
-      } else {
-        setSaveState("pending");
-      }
-      setNotice({
-        tone: "success",
-        text: wasPublished
-          ? "Perubahan materi berhasil disimpan."
-          : "Materi berhasil dipublikasikan dan kini dapat diakses siswa.",
-      });
-      await queryClient.invalidateQueries({ queryKey: ["admin"] });
-    } catch (error) {
-      if (!mountedRef.current) {
-        return;
-      }
-      setPageError(getErrorMessage(error));
-      if (!isPublishedRef.current) {
-        setSaveState("pending");
-        scheduleAutosave();
-      }
-    } finally {
-      if (mountedRef.current) {
-        setPublishing(false);
-      }
     }
+  }
+
+  function handleSaveDraft() {
+    void runManualSave("draft");
+  }
+
+  function handlePrimaryAction() {
+    void runManualSave("primary");
   }
 
   function handleAnswerKeyChange(event: ChangeEvent<HTMLInputElement>) {
@@ -367,17 +440,21 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
     if (hints.length >= MAX_HINTS) {
       return;
     }
-    setHints((previous) => [...previous, ""]);
+    localHintSeqRef.current += 1;
+    const id = `local-hint-${localHintSeqRef.current}`;
+    setHints((previous) => [...previous, { id, html: "" }]);
     markChanged();
   }
 
-  function updateHint(index: number, value: string) {
-    setHints((previous) => previous.map((hint, hintIndex) => (hintIndex === index ? value : hint)));
-    markChanged();
+  function updateHintHtml(id: string, html: string) {
+    setHints((previous) =>
+      previous.map((hint) => (hint.id === id ? { ...hint, html } : hint)),
+    );
   }
 
-  function removeHint(index: number) {
-    setHints((previous) => previous.filter((_, hintIndex) => hintIndex !== index));
+  function removeHint(id: string) {
+    setHints((previous) => previous.filter((hint) => hint.id !== id));
+    hintEditorsRef.current.delete(id);
     markChanged();
   }
 
@@ -400,7 +477,10 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
     if (!formulaTarget) {
       return;
     }
-    const targetEditor = editorsRef.current[formulaTarget];
+    const targetEditor =
+      formulaTarget.kind === "main"
+        ? editorsRef.current[formulaTarget.key]
+        : hintEditorsRef.current.get(formulaTarget.id) ?? null;
     if (targetEditor) {
       targetEditor
         .chain()
@@ -418,7 +498,25 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
     editorsRef.current[key] = editor;
   }
 
-  const maxPoints = 1 + hints.length;
+  function handleHintEditorReady(id: string, editor: Editor | null) {
+    if (editor) {
+      hintEditorsRef.current.set(id, editor);
+    } else {
+      hintEditorsRef.current.delete(id);
+    }
+  }
+
+  const filledHintCount = hints.filter((hint) => hasRichContent(hint.html)).length;
+  const maxPoints = 1 + filledHintCount;
+  const busy = activeAction !== null;
+  const savingLabel =
+    activeAction === "draft" || activeAction === "to-draft"
+      ? "Menyimpan draft..."
+      : activeAction === "primary"
+        ? isPublished
+          ? "Menyimpan perubahan..."
+          : "Menyimpan & menerbitkan..."
+        : undefined;
 
   return (
     <div className="space-y-5">
@@ -455,37 +553,18 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
           </p>
         </div>
 
-        <div className="flex flex-col items-start gap-2 sm:items-end">
+        <div className="flex flex-col items-start gap-1.5 sm:items-end">
           <SaveIndicator
             state={saveState}
             isPublished={isPublished}
             lastSavedAt={lastSavedAt}
             errorText={saveError}
+            savingLabel={savingLabel}
           />
-          <Button
-            onClick={() => {
-              void handlePrimaryAction();
-            }}
-            loading={publishing}
-            disabled={publishing}
-            className="w-full sm:w-auto"
-          >
-            {isPublished ? (
-              <>
-                <Save className="h-4 w-4" aria-hidden="true" />
-                Simpan Perubahan
-              </>
-            ) : (
-              <>
-                <Send className="h-4 w-4" aria-hidden="true" />
-                Simpan &amp; Publish
-              </>
-            )}
-          </Button>
           <p className="max-w-[16rem] text-[11px] leading-4 text-slate-500 sm:text-right">
             {isPublished
               ? "Materi sudah Published. Perubahan disimpan secara manual."
-              : "Auto-save draft berjalan 3 detik setelah berhenti mengetik. Tombol utama menyimpan lalu menerbitkan ke siswa."}
+              : "Auto-save draft berjalan 3 detik setelah berhenti mengetik."}
           </p>
         </div>
       </div>
@@ -507,7 +586,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
                 setTitle(event.target.value);
                 markChanged();
               }}
-              disabled={publishing}
+              disabled={busy}
               maxLength={MAX_TITLE_LENGTH}
               placeholder="Contoh: Pengenalan Algoritma dan Kompleksitas"
               className={inputClass}
@@ -530,7 +609,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
               placeholder="Tulis penjelasan materi di sini..."
               ariaLabel="Area editor penjelasan materi"
               onChange={markChanged}
-              onOpenFormula={() => setFormulaTarget("content")}
+              onOpenFormula={() => setFormulaTarget({ kind: "main", key: "content" })}
               onReady={(editor) => handleEditorReady("content", editor)}
             />
           </ContentSection>
@@ -546,7 +625,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
               placeholder="Tulis soal latihan di sini..."
               ariaLabel="Area editor soal latihan"
               onChange={markChanged}
-              onOpenFormula={() => setFormulaTarget("problem")}
+              onOpenFormula={() => setFormulaTarget({ kind: "main", key: "problem" })}
               onReady={(editor) => handleEditorReady("problem", editor)}
             />
           </ContentSection>
@@ -561,13 +640,123 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
               placeholder="Tulis pembahasan cara pengerjaan di sini..."
               ariaLabel="Area editor pembahasan cara pengerjaan"
               onChange={markChanged}
-              onOpenFormula={() => setFormulaTarget("explanation")}
+              onOpenFormula={() => setFormulaTarget({ kind: "main", key: "explanation" })}
               onReady={(editor) => handleEditorReady("explanation", editor)}
             />
           </ContentSection>
+
+          <ContentSection
+            step={4}
+            title="Petunjuk Pengerjaan"
+            description="Tambahkan petunjuk berurutan yang dapat dibuka siswa satu per satu. Setiap petunjuk mengurangi 1 poin."
+          >
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-xs font-semibold text-indigo-800"
+            >
+              Total Poin Maksimal: 1 + {filledHintCount} = {maxPoints} Poin
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                  {hints.length} petunjuk
+                </span>
+                {hints.length > filledHintCount ? (
+                  <span className="text-[11px] text-slate-500">
+                    {hints.length - filledHintCount} masih kosong dan akan diabaikan
+                  </span>
+                ) : null}
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={addHint}
+                disabled={busy || hints.length >= MAX_HINTS}
+                className="shrink-0"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Tambah Petunjuk
+              </Button>
+            </div>
+            <p className="mt-1.5 text-[11px] leading-4 text-slate-500">
+              Setiap petunjuk yang dibuka mengurangi 1 poin, dengan poin minimal 1. Petunjuk kosong
+              tidak disimpan dan tidak dihitung.
+            </p>
+
+            {hints.length === 0 ? (
+              <div className="mt-3 rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs leading-5 text-slate-500">
+                Belum ada petunjuk. Siswa dapat langsung menjawab dan mendapatkan 1 poin penuh.
+              </div>
+            ) : (
+              <div className="mt-3 space-y-3">
+                {hints.map((hint, index) => (
+                  <div
+                    key={hint.id}
+                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-2.5"
+                  >
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-50 text-[10px] font-bold text-indigo-700">
+                          {index + 1}
+                        </span>
+                        Petunjuk {index + 1}
+                        {!hasRichContent(hint.html) ? (
+                          <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                            Kosong
+                          </span>
+                        ) : null}
+                      </span>
+                      <div className="flex items-center gap-0.5">
+                        <MiniIconButton
+                          label={`Naikkan petunjuk ${index + 1}`}
+                          disabled={busy || index === 0}
+                          onClick={() => moveHint(index, -1)}
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        </MiniIconButton>
+                        <MiniIconButton
+                          label={`Turunkan petunjuk ${index + 1}`}
+                          disabled={busy || index === hints.length - 1}
+                          onClick={() => moveHint(index, 1)}
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        </MiniIconButton>
+                        <MiniIconButton
+                          label={`Hapus petunjuk ${index + 1}`}
+                          tone="danger"
+                          disabled={busy}
+                          onClick={() => removeHint(hint.id)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </MiniIconButton>
+                      </div>
+                    </div>
+                    <TiptapField
+                      initialContent={hint.html}
+                      placeholder="Tulis kalimat petunjuk..."
+                      ariaLabel={`Area editor petunjuk ${index + 1}`}
+                      onChange={markChanged}
+                      onHtmlChange={(html) => updateHintHtml(hint.id, html)}
+                      onOpenFormula={() => setFormulaTarget({ kind: "hint", id: hint.id })}
+                      onReady={(editor) => handleHintEditorReady(hint.id, editor)}
+                      compact
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {hints.length >= MAX_HINTS ? (
+              <p className="mt-2 text-[11px] font-medium text-amber-700">
+                Maksimal {MAX_HINTS} petunjuk per materi telah tercapai.
+              </p>
+            ) : null}
+          </ContentSection>
         </div>
 
-        <aside className="space-y-4 xl:sticky xl:top-28 xl:self-start">
+        <aside className="space-y-4 xl:sticky xl:top-[calc(var(--admin-header-offset)_+_0.75rem)] xl:max-h-[calc(100vh_-_var(--admin-header-offset)_-_1.5rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain xl:pr-1">
           <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/[0.03] sm:p-5">
             <div>
               <h2 className="text-sm font-bold tracking-tight text-slate-900">Kunci Jawaban OSN</h2>
@@ -587,7 +776,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
                 type="text"
                 value={answerKey}
                 onChange={handleAnswerKeyChange}
-                disabled={publishing}
+                disabled={busy}
                 maxLength={MAX_ANSWER_KEY_LENGTH}
                 autoComplete="off"
                 autoCapitalize="characters"
@@ -609,105 +798,107 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
           </section>
 
           <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/[0.03] sm:p-5">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-bold tracking-tight text-slate-900">
-                  Petunjuk Berurutan
-                </h2>
-                <p className="mt-0.5 text-xs leading-5 text-slate-500">
-                  Petunjuk dibuka siswa satu per satu.
-                </p>
+            <div className="flex flex-col gap-3">
+              <SaveIndicator
+                state={saveState}
+                isPublished={isPublished}
+                lastSavedAt={lastSavedAt}
+                errorText={saveError}
+                savingLabel={savingLabel}
+              />
+
+              <div className="flex flex-col gap-2">
+                {isPublished ? (
+                  <>
+                    <Button
+                      onClick={handlePrimaryAction}
+                      loading={activeAction === "primary"}
+                      disabled={busy}
+                      className="w-full"
+                    >
+                      <Save className="h-4 w-4" aria-hidden="true" />
+                      Simpan Perubahan
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setConfirmingDraft(true)}
+                      loading={activeAction === "to-draft"}
+                      disabled={busy}
+                      className="w-full"
+                    >
+                      <Save className="h-4 w-4" aria-hidden="true" />
+                      Simpan sebagai Draft
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      variant="secondary"
+                      onClick={handleSaveDraft}
+                      loading={activeAction === "draft"}
+                      disabled={busy}
+                      className="w-full"
+                    >
+                      <Save className="h-4 w-4" aria-hidden="true" />
+                      Simpan Draft
+                    </Button>
+                    <Button
+                      onClick={handlePrimaryAction}
+                      loading={activeAction === "primary"}
+                      disabled={busy}
+                      className="w-full"
+                    >
+                      <Send className="h-4 w-4" aria-hidden="true" />
+                      Simpan &amp; Publish
+                    </Button>
+                  </>
+                )}
               </div>
-              <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                {hints.length} petunjuk
-              </span>
-            </div>
 
-            <div
-              role="status"
-              aria-live="polite"
-              className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-xs font-semibold text-indigo-800"
-            >
-              Total Poin Maksimal: 1 + {hints.length} = {maxPoints} Poin
-            </div>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={addHint}
-              disabled={publishing || hints.length >= MAX_HINTS}
-              className="mt-3 w-full"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Tambah Petunjuk
-            </Button>
-            <p className="mt-1.5 text-[11px] leading-4 text-slate-500">
-              Setiap petunjuk yang dibuka mengurangi 1 poin, dengan poin minimal 1.
-            </p>
-
-            {hints.length === 0 ? (
-              <div className="mt-3 rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs leading-5 text-slate-500">
-                Belum ada petunjuk. Siswa dapat langsung menjawab dan mendapatkan 1 poin penuh.
-              </div>
-            ) : (
-              <div className="mt-3 space-y-2">
-                {hints.map((hint, index) => (
-                  <div
-                    key={index}
-                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-2.5"
+              {confirmingDraft && isPublished ? (
+                <div
+                  role="alertdialog"
+                  aria-labelledby="confirm-draft-title"
+                  aria-describedby="confirm-draft-description"
+                  className="rounded-xl border border-amber-200 bg-amber-50 p-3"
+                >
+                  <p id="confirm-draft-title" className="text-xs font-semibold text-amber-900">
+                    Simpan sebagai draft?
+                  </p>
+                  <p
+                    id="confirm-draft-description"
+                    className="mt-1 text-[11px] leading-4 text-amber-800"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-50 text-[10px] font-bold text-indigo-700">
-                          {index + 1}
-                        </span>
-                        Petunjuk {index + 1}
-                      </span>
-                      <div className="flex items-center gap-0.5">
-                        <MiniIconButton
-                          label={`Naikkan petunjuk ${index + 1}`}
-                          disabled={publishing || index === 0}
-                          onClick={() => moveHint(index, -1)}
-                        >
-                          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
-                        </MiniIconButton>
-                        <MiniIconButton
-                          label={`Turunkan petunjuk ${index + 1}`}
-                          disabled={publishing || index === hints.length - 1}
-                          onClick={() => moveHint(index, 1)}
-                        >
-                          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-                        </MiniIconButton>
-                        <MiniIconButton
-                          label={`Hapus petunjuk ${index + 1}`}
-                          tone="danger"
-                          disabled={publishing}
-                          onClick={() => removeHint(index)}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </MiniIconButton>
-                      </div>
-                    </div>
-                    <textarea
-                      aria-label={`Petunjuk ${index + 1}`}
-                      value={hint}
-                      onChange={(event) => updateHint(index, event.target.value)}
-                      disabled={publishing}
-                      rows={2}
-                      maxLength={MAX_HINT_LENGTH}
-                      placeholder="Tulis kalimat petunjuk..."
-                      className={`${hintTextareaClass} mt-2`}
-                    />
+                    Materi akan disembunyikan sementara dari siswa sampai dipublikasikan kembali.
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      onClick={handleSaveDraft}
+                      loading={activeAction === "to-draft"}
+                      disabled={busy}
+                    >
+                      Ya, Jadikan Draft
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setConfirmingDraft(false)}
+                      disabled={busy}
+                    >
+                      Batal
+                    </Button>
                   </div>
-                ))}
-              </div>
-            )}
+                </div>
+              ) : null}
 
-            {hints.length >= MAX_HINTS ? (
-              <p className="mt-2 text-[11px] font-medium text-amber-700">
-                Maksimal {MAX_HINTS} petunjuk per materi telah tercapai.
+              <p className="text-[11px] leading-4 text-slate-500">
+                {isPublished
+                  ? "Materi Published. Simpan Perubahan tetap menampilkan materi ke siswa; Simpan sebagai Draft menyembunyikannya sementara."
+                  : "Auto-save draft berjalan 3 detik setelah berhenti mengetik. Simpan Draft menyimpan langsung tanpa menunggu dan tanpa mewajibkan soal atau kunci jawaban."}
               </p>
-            ) : null}
+            </div>
           </section>
         </aside>
       </div>
@@ -790,11 +981,13 @@ function SaveIndicator({
   isPublished,
   lastSavedAt,
   errorText,
+  savingLabel,
 }: {
   state: SaveState;
   isPublished: boolean;
   lastSavedAt: Date | null;
   errorText: string | null;
+  savingLabel?: string;
 }) {
   let icon: ReactNode;
   let text: string;
@@ -803,7 +996,7 @@ function SaveIndicator({
   if (state === "saving") {
     icon = <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />;
     tone = "text-indigo-600";
-    text = isPublished ? "Menyimpan perubahan..." : "Menyimpan draft...";
+    text = savingLabel ?? (isPublished ? "Menyimpan perubahan..." : "Menyimpan draft...");
   } else if (state === "pending") {
     icon = <CloudUpload className="h-4 w-4" aria-hidden="true" />;
     tone = "text-amber-600";

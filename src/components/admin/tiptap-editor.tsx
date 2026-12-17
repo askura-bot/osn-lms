@@ -6,9 +6,15 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import { Placeholder } from "@tiptap/extension-placeholder";
+import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import {
+  BetweenHorizontalEnd,
+  BetweenHorizontalStart,
+  BetweenVerticalEnd,
+  BetweenVerticalStart,
   Bold,
   Code,
+  Columns3,
   Heading2,
   Heading3,
   ImagePlus,
@@ -19,9 +25,14 @@ import {
   Minus,
   Quote,
   Redo2,
+  Rows3,
   Sigma,
   SquareCode,
   Strikethrough,
+  Table2,
+  TableCellsMerge,
+  TableCellsSplit,
+  Trash2,
   Undo2,
 } from "lucide-react";
 import { MathBlock, MathInline } from "@/components/admin/tiptap-math";
@@ -29,7 +40,12 @@ import { Alert } from "@/components/ui";
 import { api, getErrorMessage } from "@/lib/api";
 import { compressImageBeforeUpload } from "@/utils/compressImage";
 
-function normalizeDoc(value: Record<string, unknown> | null | undefined): JSONContent {
+function normalizeContent(
+  value: Record<string, unknown> | string | null | undefined,
+): JSONContent | string {
+  if (typeof value === "string") {
+    return value.trim() ? value : { type: "doc", content: [{ type: "paragraph" }] };
+  }
   if (value && typeof value === "object" && value.type === "doc") {
     return value as unknown as JSONContent;
   }
@@ -60,12 +76,14 @@ function extractImageFiles(data: DataTransfer | null): File[] {
 }
 
 export interface TiptapFieldProps {
-  initialContent: Record<string, unknown> | null | undefined;
+  initialContent: Record<string, unknown> | string | null | undefined;
   placeholder: string;
   ariaLabel: string;
   onChange: () => void;
+  onHtmlChange?: (html: string) => void;
   onOpenFormula: () => void;
   onReady?: (editor: Editor | null) => void;
+  compact?: boolean;
 }
 
 export default function TiptapField({
@@ -73,12 +91,15 @@ export default function TiptapField({
   placeholder,
   ariaLabel,
   onChange,
+  onHtmlChange,
   onOpenFormula,
   onReady,
+  compact = false,
 }: TiptapFieldProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const editorRef = useRef<Editor | null>(null);
   const onChangeRef = useRef(onChange);
+  const onHtmlChangeRef = useRef(onHtmlChange);
   const onReadyRef = useRef(onReady);
   const imageHandlerRef = useRef<(files: File[]) => Promise<void>>(async () => {});
   const [uploadingCount, setUploadingCount] = useState(0);
@@ -86,8 +107,9 @@ export default function TiptapField({
 
   useEffect(() => {
     onChangeRef.current = onChange;
+    onHtmlChangeRef.current = onHtmlChange;
     onReadyRef.current = onReady;
-  }, [onChange, onReady]);
+  }, [onChange, onHtmlChange, onReady]);
 
   const extensions = useMemo(
     () => [
@@ -95,6 +117,14 @@ export default function TiptapField({
         link: { openOnClick: false },
       }),
       Image.configure({ inline: false, allowBase64: false }),
+      Table.configure({
+        resizable: true,
+        renderWrapper: true,
+        allowTableNodeSelection: true,
+      }),
+      TableRow,
+      TableHeader,
+      TableCell,
       Placeholder.configure({ placeholder }),
       MathInline,
       MathBlock,
@@ -104,11 +134,11 @@ export default function TiptapField({
 
   const editor = useEditor({
     extensions,
-    content: normalizeDoc(initialContent),
+    content: normalizeContent(initialContent),
     immediatelyRender: false,
     editorProps: {
       attributes: {
-        class: "tiptap-content",
+        class: compact ? "tiptap-content tiptap-content-compact" : "tiptap-content",
         "aria-label": ariaLabel,
       },
       handlePaste: (_view, event) => {
@@ -146,6 +176,7 @@ export default function TiptapField({
     }
     const handleUpdate = () => {
       onChangeRef.current();
+      onHtmlChangeRef.current?.(editor.getHTML());
     };
     editor.on("update", handleUpdate);
     return () => {
@@ -200,7 +231,7 @@ export default function TiptapField({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition focus-within:border-indigo-300 focus-within:ring-4 focus-within:ring-indigo-500/10">
+    <div className="rounded-xl border border-slate-200 bg-white shadow-sm transition focus-within:border-indigo-300 focus-within:ring-4 focus-within:ring-indigo-500/10">
       <EditorToolbar
         editor={editor}
         uploadingCount={uploadingCount}
@@ -268,6 +299,141 @@ function ToolbarDivider() {
   return <span className="mx-1 h-5 w-px bg-slate-200" aria-hidden="true" />;
 }
 
+function TableActionButton({
+  label,
+  title,
+  disabled = false,
+  danger = false,
+  onClick,
+  children,
+}: {
+  label: string;
+  title: string;
+  disabled?: boolean;
+  danger?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      disabled={disabled}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onClick}
+      className={`inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 text-[11px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-35 ${
+        danger
+          ? "text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+          : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+      }`}
+    >
+      {children}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function TableContextBar({ editor, state }: { editor: Editor; state: { canMerge: boolean; canSplit: boolean } }) {
+  function run(command: (current: Editor) => void) {
+    command(editor);
+  }
+
+  return (
+    <div
+      role="toolbar"
+      aria-label="Kontrol tabel"
+      className="table-controls-scroll flex flex-nowrap items-center gap-1 overflow-x-auto border-t border-indigo-100 bg-indigo-50 px-2 py-1.5"
+    >
+      <span className="mr-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-1 text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+        <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
+        Tabel
+      </span>
+
+      <div className="flex shrink-0 items-center gap-0.5 rounded-lg bg-white/70 p-0.5 ring-1 ring-indigo-100">
+        <span className="whitespace-nowrap px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          Baris
+        </span>
+        <TableActionButton
+          label="+ Atas"
+          title="Tambah baris di atas"
+          onClick={() => run((current) => current.chain().focus().addRowBefore().run())}
+        >
+          <BetweenHorizontalStart className="h-3.5 w-3.5" aria-hidden="true" />
+        </TableActionButton>
+        <TableActionButton
+          label="+ Bawah"
+          title="Tambah baris di bawah"
+          onClick={() => run((current) => current.chain().focus().addRowAfter().run())}
+        >
+          <BetweenHorizontalEnd className="h-3.5 w-3.5" aria-hidden="true" />
+        </TableActionButton>
+        <TableActionButton
+          label="Hapus"
+          title="Hapus baris"
+          onClick={() => run((current) => current.chain().focus().deleteRow().run())}
+        >
+          <Rows3 className="h-3.5 w-3.5" aria-hidden="true" />
+        </TableActionButton>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-0.5 rounded-lg bg-white/70 p-0.5 ring-1 ring-indigo-100">
+        <span className="whitespace-nowrap px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          Kolom
+        </span>
+        <TableActionButton
+          label="+ Kiri"
+          title="Tambah kolom di kiri"
+          onClick={() => run((current) => current.chain().focus().addColumnBefore().run())}
+        >
+          <BetweenVerticalStart className="h-3.5 w-3.5" aria-hidden="true" />
+        </TableActionButton>
+        <TableActionButton
+          label="+ Kanan"
+          title="Tambah kolom di kanan"
+          onClick={() => run((current) => current.chain().focus().addColumnAfter().run())}
+        >
+          <BetweenVerticalEnd className="h-3.5 w-3.5" aria-hidden="true" />
+        </TableActionButton>
+        <TableActionButton
+          label="Hapus"
+          title="Hapus kolom"
+          onClick={() => run((current) => current.chain().focus().deleteColumn().run())}
+        >
+          <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
+        </TableActionButton>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-0.5 rounded-lg bg-white/70 p-0.5 ring-1 ring-indigo-100">
+        <TableActionButton
+          label="Gabung"
+          title="Gabung sel terpilih"
+          disabled={!state.canMerge}
+          onClick={() => run((current) => current.chain().focus().mergeCells().run())}
+        >
+          <TableCellsMerge className="h-3.5 w-3.5" aria-hidden="true" />
+        </TableActionButton>
+        <TableActionButton
+          label="Pisah"
+          title="Pisah sel"
+          disabled={!state.canSplit}
+          onClick={() => run((current) => current.chain().focus().splitCell().run())}
+        >
+          <TableCellsSplit className="h-3.5 w-3.5" aria-hidden="true" />
+        </TableActionButton>
+        <TableActionButton
+          label="Hapus Tabel"
+          title="Hapus tabel"
+          danger
+          onClick={() => run((current) => current.chain().focus().deleteTable().run())}
+        >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+        </TableActionButton>
+      </div>
+    </div>
+  );
+}
+
 function EditorToolbar({
   editor,
   uploadingCount,
@@ -294,6 +460,9 @@ function EditorToolbar({
       codeBlock: current ? current.isActive("codeBlock") : false,
       canUndo: current ? current.can().undo() : false,
       canRedo: current ? current.can().redo() : false,
+      inTable: current ? current.isActive("table") : false,
+      canMerge: current ? current.can().mergeCells() : false,
+      canSplit: current ? current.can().splitCell() : false,
     }),
   });
 
@@ -310,6 +479,9 @@ function EditorToolbar({
     codeBlock: false,
     canUndo: false,
     canRedo: false,
+    inTable: false,
+    canMerge: false,
+    canSplit: false,
   };
 
   function run(command: (current: Editor) => void) {
@@ -322,7 +494,8 @@ function EditorToolbar({
   const disabled = !editor;
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-slate-100 bg-slate-50/80 px-2 py-1.5">
+    <div className="sticky top-[var(--admin-header-offset,6.8125rem)] z-10 rounded-t-xl border-b border-slate-200 bg-white/95 shadow-[0_4px_12px_-6px_rgba(15,23,42,0.18)] backdrop-blur-sm">
+      <div className="flex flex-wrap items-center gap-0.5 bg-slate-50 px-2 py-1.5">
       <ToolbarButton
         label="Urungkan"
         disabled={disabled || !active.canUndo}
@@ -430,6 +603,22 @@ function EditorToolbar({
       >
         <Minus className="h-4 w-4" aria-hidden="true" />
       </ToolbarButton>
+      <ToolbarDivider />
+      <ToolbarButton
+        label="Sisipkan tabel 3×3 dengan baris header"
+        disabled={disabled}
+        onClick={() =>
+          run((current) =>
+            current
+              .chain()
+              .focus()
+              .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+              .run(),
+          )
+        }
+      >
+        <Table2 className="h-4 w-4" aria-hidden="true" />
+      </ToolbarButton>
 
       <div className="ml-auto flex flex-wrap items-center gap-1.5">
         {uploadingCount > 0 ? (
@@ -461,6 +650,10 @@ function EditorToolbar({
           Rumus
         </button>
       </div>
+      </div>
+      {editor && active.inTable ? (
+        <TableContextBar editor={editor} state={{ canMerge: active.canMerge, canSplit: active.canSplit }} />
+      ) : null}
     </div>
   );
 }

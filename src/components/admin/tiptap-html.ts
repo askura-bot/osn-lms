@@ -54,6 +54,55 @@ function renderChildren(node: TiptapNode): string {
   return node.content.map(renderNode).join("");
 }
 
+function positiveInt(value: unknown): number | null {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 1) {
+    return null;
+  }
+  return Math.floor(parsed);
+}
+
+function renderTableCell(node: TiptapNode, tag: "th" | "td"): string {
+  const attrs: string[] = [];
+  const colspan = positiveInt(node.attrs?.colspan);
+  const rowspan = positiveInt(node.attrs?.rowspan);
+  if (colspan && colspan > 1) {
+    attrs.push(`colspan="${colspan}"`);
+  }
+  if (rowspan && rowspan > 1) {
+    attrs.push(`rowspan="${rowspan}"`);
+  }
+
+  const styles: string[] = [];
+  const colwidth = node.attrs?.colwidth;
+  if (Array.isArray(colwidth)) {
+    const width = colwidth
+      .map((value) => positiveInt(value) ?? 0)
+      .reduce((total, value) => total + value, 0);
+    if (width > 0) {
+      styles.push(`width: ${width}px`);
+    }
+  }
+  if (styles.length > 0) {
+    attrs.push(`style="${styles.join("; ")}"`);
+  }
+
+  const attributeText = attrs.length > 0 ? ` ${attrs.join(" ")}` : "";
+  return `<${tag}${attributeText}>${renderChildren(node)}</${tag}>`;
+}
+
+function renderTable(node: TiptapNode): string {
+  const attrs: string[] = [];
+  if (typeof node.attrs?.class === "string" && node.attrs.class.trim()) {
+    attrs.push(`class="${escapeHtml(node.attrs.class.trim())}"`);
+  }
+  if (typeof node.attrs?.style === "string" && node.attrs.style.trim()) {
+    attrs.push(`style="${escapeHtml(node.attrs.style.trim())}"`);
+  }
+  const attributeText = attrs.length > 0 ? ` ${attrs.join(" ")}` : "";
+  return `<div class="tableWrapper"><table${attributeText}><tbody>${renderChildren(node)}</tbody></table></div>`;
+}
+
 function renderText(node: TiptapNode): string {
   let output = escapeHtml(node.text ?? "");
   const marks = node.marks ?? [];
@@ -121,6 +170,14 @@ function renderNode(node: TiptapNode): string {
       return "<br>";
     case "horizontalRule":
       return "<hr>";
+    case "table":
+      return renderTable(node);
+    case "tableRow":
+      return `<tr>${renderChildren(node)}</tr>`;
+    case "tableHeader":
+      return renderTableCell(node, "th");
+    case "tableCell":
+      return renderTableCell(node, "td");
     case "image": {
       const src = safeImageSrc(String(node.attrs?.src ?? ""));
       if (!src) {
@@ -135,11 +192,11 @@ function renderNode(node: TiptapNode): string {
     }
     case "mathInline": {
       const latex = String(node.attrs?.latex ?? "");
-      return `<span class="math-inline">${renderMathToHtml(latex, false)}</span>`;
+      return `<span class="math-inline" data-type="math-inline" data-latex="${escapeHtml(latex)}">${renderMathToHtml(latex, false)}</span>`;
     }
     case "mathBlock": {
       const latex = String(node.attrs?.latex ?? "");
-      return `<div class="math-block">${renderMathToHtml(latex, true)}</div>`;
+      return `<div class="math-block" data-type="math-block" data-latex="${escapeHtml(latex)}">${renderMathToHtml(latex, true)}</div>`;
     }
     default:
       return renderChildren(node);
