@@ -240,7 +240,10 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
   }
 
   return (
-    <div className="flex flex-1 flex-col md:h-full md:min-h-0 md:flex-row md:overflow-hidden">
+    <div
+      data-lesson-room
+      className="flex flex-1 flex-col md:h-dvh md:min-h-0 md:flex-row md:overflow-hidden"
+    >
       <div
         className="student-sticky-bar sticky top-[3.5rem] z-30 border-b px-4 py-2.5 md:hidden"
         role="tablist"
@@ -254,10 +257,10 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
             aria-selected={activeTab === "material"}
             aria-controls="lesson-material-panel"
             onClick={() => setActiveTab("material")}
-            className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 ${
+            className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 ${
               activeTab === "material"
-                ? "bg-gradient-to-r from-violet-600 to-purple-500 text-white shadow-lg shadow-violet-900/30 ring-1 ring-white/15"
-                : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100"
+                ? "student-nav-active"
+                : "student-text-muted student-hover-tint student-hover-heading"
             }`}
           >
             <BookOpen className="h-4 w-4" aria-hidden="true" />
@@ -270,10 +273,10 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
             aria-selected={activeTab === "question"}
             aria-controls="lesson-question-panel"
             onClick={() => setActiveTab("question")}
-            className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400 ${
+            className={`inline-flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 ${
               activeTab === "question"
-                ? "bg-gradient-to-r from-violet-600 to-purple-500 text-white shadow-lg shadow-violet-900/30 ring-1 ring-white/15"
-                : "text-slate-400 hover:bg-white/[0.05] hover:text-slate-100"
+                ? "student-nav-active"
+                : "student-text-muted student-hover-tint student-hover-heading"
             }`}
           >
             <CircleHelp className="h-4 w-4" aria-hidden="true" />
@@ -288,19 +291,19 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
         aria-labelledby="lesson-material-tab"
         className={`${
           activeTab === "material" ? "block" : "hidden"
-        } min-w-0 border-white/[0.06] bg-[rgba(15,18,34,0.52)] md:block md:h-full md:min-h-0 md:w-1/2 md:overflow-y-auto md:border-r`}
+        } student-border-soft student-bg-panel-left min-w-0 md:block md:h-full md:min-h-0 md:w-1/2 md:overflow-y-auto md:border-r`}
       >
         <div className="p-4 sm:p-6 lg:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/student/learn"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
+              className="student-link-text inline-flex items-center gap-1.5 text-xs font-semibold transition-colors duration-200"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Daftar Materi
             </Link>
             {lesson.is_solved ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
+              <span className="student-badge-emerald inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold">
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Selesai
               </span>
@@ -308,13 +311,13 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
           </div>
 
           <div className="mt-5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">
+            <p className="student-text-accent text-xs font-semibold uppercase tracking-wider">
               Materi Pembelajaran
             </p>
-            <h1 className="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">
+            <h1 className="student-heading mt-1 text-xl font-bold tracking-tight sm:text-2xl">
               {lesson.title}
             </h1>
-            <p className="mt-2 text-xs leading-5 text-slate-400 sm:text-sm">
+            <p className="student-text-muted mt-2 text-xs leading-5 sm:text-sm">
               Baca materi berikut dengan saksama. Klik gambar untuk membukanya dalam ukuran besar.
             </p>
           </div>
@@ -328,7 +331,7 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
               />
             </div>
           ) : (
-            <div className="mt-5 rounded-2xl border border-dashed border-white/10 bg-white/[0.03] px-4 py-6 text-sm leading-6 text-slate-400">
+            <div className="student-border student-bg-tint student-text-muted mt-5 rounded-2xl border border-dashed px-4 py-6 text-sm leading-6">
               Belum ada teks materi untuk soal ini. Kamu dapat langsung mengerjakan soal di panel
               Soal & Jawab.
             </div>
@@ -337,24 +340,24 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
           {lesson.is_solved ? (
             <div
               ref={solutionRef}
-              className="mt-6 scroll-mt-36 rounded-2xl border border-emerald-400/20 bg-[rgba(16,185,129,0.08)] p-4 shadow-2xl shadow-black/25 backdrop-blur-md sm:p-5 md:scroll-mt-6"
+              className="student-solution-card mt-6 scroll-mt-36 rounded-2xl p-4 sm:p-5 md:scroll-mt-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 shadow-lg shadow-emerald-900/30 ring-1 ring-white/20">
+                  <span className="student-emerald-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
                     <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                    <p className="student-text-emerald text-[11px] font-semibold uppercase tracking-wider">
                       Materi Selesai
                     </p>
-                    <h2 className="text-base font-bold tracking-tight text-white">
+                    <h2 className="student-heading text-base font-bold tracking-tight">
                       Kunci Jawaban & Pembahasan
                     </h2>
                   </div>
                 </div>
                 {lesson.points_earned != null ? (
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-xs font-bold text-emerald-200">
+                  <span className="student-badge-emerald inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold">
                     <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
                     +{lesson.points_earned} poin
                   </span>
@@ -362,20 +365,20 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
               </div>
 
               <div className="student-glass-inset mt-4 rounded-xl px-4 py-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                <p className="student-text-emerald text-[11px] font-semibold uppercase tracking-wider">
                   Kunci Jawaban Resmi
                 </p>
-                <p className="mt-1 break-all font-mono text-base font-bold tracking-wider text-emerald-100 sm:text-lg">
+                <p className="student-text-emerald-strong mt-1 break-all font-mono text-base font-bold tracking-wider sm:text-lg">
                   {lesson.answer_key || "—"}
                 </p>
               </div>
 
               <div className="mt-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-emerald-200">
+                <p className="student-text-emerald-strong text-xs font-bold uppercase tracking-wide">
                   Pembahasan Cara Pengerjaan
                 </p>
                 {lesson.explanation_html ? (
-                  <div className="mt-2 rounded-xl border border-emerald-400/15 bg-white/[0.03] px-4 py-4">
+                  <div className="student-border-emerald-soft student-bg-tint mt-2 rounded-xl border px-4 py-4">
                     <div
                       className="lesson-content tiptap-content"
                       onClick={handleContentClick}
@@ -383,7 +386,7 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                     />
                   </div>
                 ) : (
-                  <p className="mt-2 rounded-xl border border-emerald-400/15 bg-white/[0.03] px-4 py-3 text-sm leading-6 text-emerald-200/70">
+                  <p className="student-border-emerald-soft student-bg-tint student-text-emerald mt-2 rounded-xl border px-4 py-3 text-sm leading-6">
                     Belum ada pembahasan tambahan untuk materi ini.
                   </p>
                 )}
@@ -399,24 +402,22 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
         aria-labelledby="lesson-question-tab"
         className={`${
           activeTab === "question" ? "flex" : "hidden"
-        } min-w-0 flex-col border-white/[0.06] bg-[rgba(13,16,30,0.6)] md:flex md:h-full md:min-h-0 md:w-1/2 md:overflow-y-auto`}
+        } student-border-soft student-bg-panel-right min-w-0 flex-col md:flex md:h-full md:min-h-0 md:w-1/2 md:overflow-y-auto`}
       >
         <div className="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">
+              <p className="student-text-accent text-xs font-semibold uppercase tracking-wider">
                 Soal & Interaksi
               </p>
-              <h2 className="mt-1 text-lg font-bold tracking-tight text-white sm:text-xl">
+              <h2 className="student-heading mt-1 text-lg font-bold tracking-tight sm:text-xl">
                 {lesson.title}
               </h2>
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
-                  lesson.is_solved
-                    ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300"
-                    : "border-violet-400/25 bg-violet-500/15 text-violet-200"
+                  lesson.is_solved ? "student-badge-emerald" : "student-badge-accent"
                 }`}
               >
                 <Target className="h-3.5 w-3.5" aria-hidden="true" />
@@ -424,7 +425,7 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                   ? `Selesai · +${lesson.points_earned ?? 0} poin`
                   : `Potensi ${potentialPoints} poin`}
               </span>
-              <span className="text-[11px] text-slate-400">
+              <span className="student-text-muted text-[11px]">
                 {lesson.hints_opened} dari {lesson.total_hints} petunjuk dibuka
               </span>
             </div>
@@ -432,19 +433,19 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
 
           <div className="student-glass mt-5 rounded-2xl p-4 sm:p-5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/20">
+              <span className="student-tile-accent flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
                 <ListChecks className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-300">
+                <p className="student-text-accent text-[11px] font-semibold uppercase tracking-wider">
                   Soal
                 </p>
-                <p className="text-sm font-bold text-slate-100">Kerjakan soal berikut</p>
+                <p className="student-heading text-sm font-bold">Kerjakan soal berikut</p>
               </div>
             </div>
 
             {lesson.problem_html ? (
-              <div className="mt-3 rounded-xl border border-white/[0.06] bg-[rgba(32,35,58,0.55)] px-3 py-4 sm:px-4">
+              <div className="student-border-soft student-bg-soft mt-3 rounded-xl border px-3 py-4 sm:px-4">
                 <div
                   className="lesson-content tiptap-content"
                   onClick={handleContentClick}
@@ -452,12 +453,12 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                 />
               </div>
             ) : (
-              <p className="mt-3 rounded-xl border border-dashed border-white/10 bg-white/[0.03] px-3 py-4 text-sm leading-6 text-slate-400">
+              <p className="student-border student-bg-tint student-text-muted mt-3 rounded-xl border border-dashed px-3 py-4 text-sm leading-6">
                 Teks soal belum tersedia. Silakan hubungi Guru/Tentor.
               </p>
             )}
 
-            <p className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400">
+            <p className="student-text-muted mt-3 flex items-center gap-1.5 text-[11px]">
               <ZoomIn className="h-3.5 w-3.5" aria-hidden="true" />
               Klik gambar pada soal atau materi untuk memperbesar.
             </p>
@@ -466,19 +467,19 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
           <div className="student-glass mt-4 rounded-2xl p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/20">
+                <span className="student-tile-amber flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
                   <Lightbulb className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                  <p className="student-text-amber text-[11px] font-semibold uppercase tracking-wider">
                     Petunjuk Pengerjaan
                   </p>
-                  <p className="text-sm font-bold text-slate-100">
+                  <p className="student-heading text-sm font-bold">
                     {lesson.hints_opened} dari {lesson.total_hints} petunjuk dibuka
                   </p>
                 </div>
               </div>
-              <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[11px] font-semibold text-amber-200">
+              <span className="student-badge-amber rounded-full border px-2.5 py-1 text-[11px] font-semibold">
                 Setiap petunjuk -1 poin
               </span>
             </div>
@@ -488,9 +489,9 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                 {openedHints.map((hint) => (
                   <li
                     key={hint.hint_order}
-                    className="flex gap-2.5 rounded-xl border border-amber-400/20 bg-amber-400/[0.07] px-3 py-2.5 text-sm leading-6 text-amber-50"
+                    className="student-hint-row flex gap-2.5 rounded-xl px-3 py-2.5 text-sm leading-6"
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-[11px] font-bold text-amber-200 ring-1 ring-amber-400/20">
+                    <span className="student-tile-amber flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold">
                       {hint.hint_order}
                     </span>
                     <div
@@ -504,7 +505,7 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                 ))}
               </ol>
             ) : (
-              <p className="mt-3 rounded-xl border border-dashed border-white/10 bg-white/[0.03] px-3 py-3 text-xs leading-5 text-slate-400">
+              <p className="student-border student-bg-tint student-text-muted mt-3 rounded-xl border border-dashed px-3 py-3 text-xs leading-5">
                 Belum ada petunjuk yang dibuka. Coba kerjakan soal terlebih dahulu, atau buka
                 petunjuk satu per satu bila kamu membutuhkannya.
               </p>
@@ -533,31 +534,31 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                 ) : null}
                 {hintLoading ? "Membuka petunjuk..." : "Buka Petunjuk berikutnya"}
                 {!hintLoading ? (
-                  <span className="ml-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-bold text-amber-200 ring-1 ring-amber-400/25">
+                  <span className="student-badge-amber ml-1 rounded-full border px-2 py-0.5 text-[10px] font-bold">
                     -1 poin
                   </span>
                 ) : null}
               </Button>
             ) : lesson.total_hints === 0 ? (
-              <p className="mt-3 text-xs text-slate-400">
+              <p className="student-text-muted mt-3 text-xs">
                 Materi ini tidak memiliki petunjuk pengerjaan.
               </p>
             ) : (
-              <p className="mt-3 text-xs font-medium text-slate-400">
+              <p className="student-text-muted mt-3 text-xs font-medium">
                 {lesson.is_solved
                   ? "Soal sudah selesai. Petunjuk tidak lagi memengaruhi poin."
                   : "Semua petunjuk sudah dibuka."}
               </p>
             )}
 
-            <p className="mt-2 text-[11px] leading-5 text-slate-400">
+            <p className="student-text-muted mt-2 text-[11px] leading-5">
               {lesson.is_solved ? (
                 "Poin materi ini tersimpan permanen saat soal berhasil diselesaikan."
               ) : (
                 <>
                   Petunjuk dibuka berurutan. Poin akhir = max(1, (1 + total petunjuk) - petunjuk
                   dibuka) ={" "}
-                  <span className="font-semibold text-slate-200">{potentialPoints} poin</span>.
+                  <span className="student-heading font-semibold">{potentialPoints} poin</span>.
                 </>
               )}
             </p>
@@ -566,12 +567,12 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
           <div className="student-glass mt-4 rounded-2xl p-4 sm:p-5">
             {lesson.is_solved ? (
               <div
-                className={`rounded-2xl border border-emerald-400/25 bg-emerald-400/[0.08] p-4 sm:p-5 ${
+                className={`student-emerald-notice rounded-2xl p-4 sm:p-5 ${
                   earnedNotice !== null ? "animate-points-pop" : ""
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 text-slate-950 shadow-lg shadow-emerald-900/30 ring-1 ring-white/20">
+                  <span className="student-emerald-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl">
                     {earnedNotice !== null ? (
                       <Sparkles className="h-5 w-5" aria-hidden="true" />
                     ) : (
@@ -579,22 +580,25 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                     )}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-emerald-100">
+                    <p className="student-text-emerald-strong text-sm font-bold">
                       {earnedNotice !== null
                         ? "Jawaban Benar! Materi Selesai"
                         : "Materi Sudah Diselesaikan"}
                     </p>
-                    <p className="mt-1 text-sm leading-6 text-emerald-100/80">
+                    <p className="student-text-emerald mt-1 text-sm leading-6">
                       {earnedNotice !== null ? (
                         <>
                           Kamu mendapatkan{" "}
-                          <span className="font-bold text-emerald-200">+{earnedNotice} poin</span>.{" "}
+                          <span className="student-text-emerald-strong font-bold">
+                            +{earnedNotice} poin
+                          </span>
+                          .{" "}
                         </>
                       ) : null}
                       {lesson.points_earned != null ? (
                         <>
                           Total poin materi ini:{" "}
-                          <span className="font-bold text-emerald-200">
+                          <span className="student-text-emerald-strong font-bold">
                             +{lesson.points_earned} poin
                           </span>
                           .{" "}
@@ -608,19 +612,19 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
             ) : (
               <form onSubmit={handleSubmit} noValidate>
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/20">
+                  <span className="student-tile-emerald flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
                     <Send className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                    <p className="student-text-emerald text-[11px] font-semibold uppercase tracking-wider">
                       Jawabanmu
                     </p>
-                    <p className="text-sm font-bold text-slate-100">Tulis jawaban akhir</p>
+                    <p className="student-heading text-sm font-bold">Tulis jawaban akhir</p>
                   </div>
                 </div>
 
                 <label htmlFor="lesson-answer" className={`${labelClass} mt-3`}>
-                  Jawaban <span className="text-rose-400">*</span>
+                  Jawaban <span className="student-text-danger">*</span>
                 </label>
                 <input
                   id="lesson-answer"
@@ -639,7 +643,7 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                   className={`${inputClass} font-mono text-base font-bold uppercase tracking-wider`}
                   aria-describedby="lesson-answer-help"
                 />
-                <p id="lesson-answer-help" className="mt-1.5 text-[11px] leading-5 text-slate-400">
+                <p id="lesson-answer-help" className="student-text-muted mt-1.5 text-[11px] leading-5">
                   Jawaban otomatis diubah menjadi huruf kapital dan tanpa spasi.
                 </p>
 
@@ -670,7 +674,7 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                   {!submitting ? <Send className="h-4 w-4" aria-hidden="true" /> : null}
                   {cooldown > 0 ? `Submit (${cooldown}s)` : "Submit"}
                 </Button>
-                <p className="mt-2 text-center text-[11px] leading-5 text-slate-400">
+                <p className="student-text-muted mt-2 text-center text-[11px] leading-5">
                   Jika jawaban salah, tombol Submit dapat digunakan lagi setelah hitung mundur 5
                   detik selesai.
                 </p>
@@ -690,7 +694,7 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               Prev
             </Button>
-            <span className="hidden shrink-0 text-[11px] text-slate-400 sm:inline">
+            <span className="student-text-muted hidden shrink-0 text-[11px] sm:inline">
               Navigasi materi
             </span>
             <Button

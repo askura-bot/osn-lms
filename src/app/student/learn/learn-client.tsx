@@ -123,7 +123,7 @@ export default function StudentLearnClient() {
 
   if (treeQuery.isError) {
     return (
-      <main className="flex-1 md:overflow-y-auto">
+      <main className="flex-1">
         <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-4 sm:px-6 md:pt-3">
           <div className="student-glass space-y-4 rounded-2xl p-5">
             <Alert tone="error">{getErrorMessage(treeQuery.error)}</Alert>
@@ -153,18 +153,18 @@ export default function StudentLearnClient() {
   const username = user?.username ?? "Siswa";
 
   return (
-    <main className="flex-1 md:overflow-y-auto">
+    <main className="flex-1">
       <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-4 sm:px-6 sm:pb-10 md:pt-3">
         <section
           aria-labelledby="student-greeting"
-          className="student-glass relative overflow-hidden rounded-3xl p-5 shadow-[0_30px_80px_-40px_rgba(124,58,237,0.55)] sm:p-6 lg:p-8"
+          className="student-glass relative overflow-hidden rounded-3xl p-5 sm:p-6 lg:p-8"
         >
           <div
-            className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-violet-600/25 blur-3xl"
+            className="student-glow pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full blur-3xl"
             aria-hidden="true"
           />
           <div
-            className="pointer-events-none absolute -bottom-28 right-0 h-56 w-56 rounded-full bg-fuchsia-500/15 blur-3xl"
+            className="student-glow-secondary pointer-events-none absolute -bottom-28 right-0 h-56 w-56 rounded-full blur-3xl"
             aria-hidden="true"
           />
 
@@ -172,18 +172,16 @@ export default function StudentLearnClient() {
             <div className="min-w-0">
               <h1
                 id="student-greeting"
-                className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
+                className="student-heading text-2xl font-bold tracking-tight sm:text-3xl"
               >
                 Selamat Datang,{" "}
-                <span className="bg-gradient-to-r from-violet-300 via-purple-200 to-fuchsia-200 bg-clip-text text-transparent">
-                  {username}
-                </span>
+                <span className="student-username">{username}</span>
               </h1>
-              <figure className="mt-4 border-l-2 border-violet-400/40 pl-4">
-                <blockquote className="text-sm italic leading-6 text-slate-300 sm:text-[15px] sm:leading-7">
+              <figure className="student-border-accent mt-4 border-l-2 pl-4">
+                <blockquote className="student-text-soft text-sm italic leading-6 sm:text-[15px] sm:leading-7">
                   {"Gagal? Tidak apa-apa jika gagal... Justru karena kegagalanlah umat manusia mampu berevolusi!"}
                 </blockquote>
-                <figcaption className="mt-2 text-xs font-semibold tracking-wide text-violet-200/80">
+                <figcaption className="student-text-accent mt-2 text-xs font-semibold tracking-wide">
                   — Nikola Tesla
                 </figcaption>
               </figure>
@@ -191,16 +189,16 @@ export default function StudentLearnClient() {
 
             <div className="student-glass-inset flex w-full min-w-0 flex-col gap-2.5 rounded-2xl p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-                  <Trophy className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                <span className="student-text-secondary inline-flex items-center gap-1.5 text-xs font-semibold">
+                  <Trophy className="student-text-amber h-4 w-4" aria-hidden="true" />
                   Progres Materi
                 </span>
-                <span className="shrink-0 text-xs font-bold text-violet-200">
+                <span className="student-text-accent-strong shrink-0 text-xs font-bold">
                   {solvedLessons}/{totalLessons} selesai
                 </span>
               </div>
               <div
-                className="h-2 overflow-hidden rounded-full bg-white/[0.06] ring-1 ring-white/5"
+                className="student-progress-track h-2 overflow-hidden rounded-full"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -208,11 +206,11 @@ export default function StudentLearnClient() {
                 aria-label="Progres materi belajar"
               >
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-violet-600 to-purple-500 shadow-[0_0_14px_rgba(168,85,247,0.65)] transition-all duration-500 ease-out"
+                  className="student-progress-fill h-full rounded-full transition-all duration-500 ease-out"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
-              <div className="flex items-center justify-between gap-3 text-[11px] text-slate-400">
+              <div className="student-text-muted flex items-center justify-between gap-3 text-[11px]">
                 <span>{progressPercent}% materi selesai</span>
                 <span>{user?.total_points ?? 0} poin terkumpul</span>
               </div>
@@ -221,12 +219,12 @@ export default function StudentLearnClient() {
         </section>
 
         {categories.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-white/10 bg-white/[0.03] px-6 py-12 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/20">
+          <div className="student-border student-bg-tint mt-8 rounded-2xl border border-dashed px-6 py-12 text-center">
+            <span className="student-tile-accent mx-auto flex h-12 w-12 items-center justify-center rounded-2xl">
               <BookOpen className="h-6 w-6" aria-hidden="true" />
             </span>
-            <h2 className="mt-4 text-base font-bold text-white">Belum ada materi belajar</h2>
-            <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-400">
+            <h2 className="student-heading mt-4 text-base font-bold">Belum ada materi belajar</h2>
+            <p className="student-text-muted mx-auto mt-1 max-w-md text-sm leading-6">
               Guru/Tentor belum menerbitkan materi untuk sekolahmu. Silakan kembali lagi nanti.
             </p>
           </div>
@@ -313,8 +311,8 @@ function CurriculumTree({
     <div className="mt-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-base font-bold tracking-tight text-white">Pohon Kurikulum</h2>
-          <p className="mt-0.5 text-xs text-slate-400">
+          <h2 className="student-heading text-base font-bold tracking-tight">Pohon Kurikulum</h2>
+          <p className="student-text-muted mt-0.5 text-xs">
             {categories.length} bidang · {totalLessons} materi · klik judul untuk membuka atau
             menutup
           </p>
@@ -348,8 +346,8 @@ function CurriculumTree({
           return (
             <section key={category.id} className="student-glass overflow-hidden rounded-2xl">
               <div
-                className={`bg-gradient-to-r from-violet-500/[0.12] via-transparent to-indigo-500/[0.08] ${
-                  categoryCollapsed ? "" : "border-b border-white/[0.06]"
+                className={`student-category-head ${
+                  categoryCollapsed ? "" : "student-border-soft border-b"
                 }`}
               >
                 <button
@@ -357,39 +355,37 @@ function CurriculumTree({
                   aria-expanded={!categoryCollapsed}
                   aria-controls={categoryPanelId}
                   onClick={() => toggleCategory(category.id)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left transition hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-violet-400 sm:px-6"
+                  className="student-hover-tint flex w-full items-center justify-between gap-3 px-4 py-4 text-left transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] sm:px-6"
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-purple-500 text-sm font-bold text-white shadow-lg shadow-violet-900/40 ring-1 ring-white/15">
+                    <span className="student-gradient-cta flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold ring-1 ring-white/15">
                       {String(category.order_index ?? categoryIndex + 1).padStart(2, "0")}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-violet-300">
+                      <span className="student-text-accent block text-[11px] font-semibold uppercase tracking-wider">
                         Bidang {categoryIndex + 1}
                       </span>
-                      <span className="block truncate text-base font-bold tracking-tight text-white sm:text-lg">
+                      <span className="student-heading block truncate text-base font-bold tracking-tight sm:text-lg">
                         {category.title}
                       </span>
                       <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 ${
-                            lessonTotal > 0 && categorySolved === lessonTotal
-                              ? "border-emerald-400/30 bg-emerald-400/15 text-emerald-200"
-                              : "border-emerald-400/20 bg-emerald-400/[0.07] text-emerald-200"
+                          className={`student-badge-emerald inline-flex items-center gap-1 rounded-full border px-2 py-0.5 ${
+                            lessonTotal > 0 && categorySolved === lessonTotal ? "" : "opacity-90"
                           }`}
                         >
                           <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                           {categorySolved}/{lessonTotal} selesai
                         </span>
-                        <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-slate-300">
+                        <span className="student-badge-neutral rounded-full border px-2 py-0.5">
                           {subcategories.length} sub-bidang
                         </span>
-                        <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-slate-300">
+                        <span className="student-badge-neutral rounded-full border px-2 py-0.5">
                           {lessonTotal} materi
                         </span>
                       </span>
                     </span>
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-300">
+                    <span className="student-border student-bg-tint student-text-secondary flex h-9 w-9 shrink-0 items-center justify-center rounded-full border">
                       <ChevronDown
                         className={`student-chevron h-4 w-4 transition-transform duration-300 ease-out ${
                           categoryCollapsed ? "-rotate-90" : "rotate-0"
@@ -412,11 +408,11 @@ function CurriculumTree({
               >
                 <div className="min-h-0 overflow-hidden">
                   {subcategories.length === 0 ? (
-                    <p className="px-5 py-5 text-sm text-slate-400 sm:px-6">
+                    <p className="student-text-muted px-5 py-5 text-sm sm:px-6">
                       Belum ada sub-bidang pada bidang ini.
                     </p>
                   ) : (
-                    <div className="divide-y divide-white/[0.06]">
+                    <div className="student-divide divide-y">
                       {subcategories.map((subcategory, subcategoryIndex) => {
                         const lessons = [...subcategory.lessons].sort(
                           (a, b) => a.order_index - b.order_index,
@@ -438,27 +434,27 @@ function CurriculumTree({
                               aria-expanded={!subcategoryCollapsed}
                               aria-controls={subcategoryPanelId}
                               onClick={() => toggleSubcategory(subcategory.id)}
-                              className="flex w-full items-center gap-3 rounded-xl border border-transparent px-1 py-1 text-left transition hover:border-white/[0.06] hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+                              className="student-hover-border-soft student-hover-tint flex w-full items-center gap-3 rounded-xl border border-transparent px-1 py-1 text-left transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                             >
                               <span
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ring-1 ${
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${
                                   allSubcategoryLessonsSolved
-                                    ? "bg-emerald-400/15 text-emerald-200 ring-emerald-400/25"
-                                    : "bg-violet-500/15 text-violet-200 ring-violet-400/20"
+                                    ? "student-tile-emerald"
+                                    : "student-tile-accent"
                                 }`}
                               >
                                 {subcategoryIndex + 1}
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-bold text-slate-100">
+                                <span className="student-heading block truncate text-sm font-bold">
                                   {subcategory.title}
                                 </span>
-                                <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                                <span className="student-text-muted mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px]">
                                   <span
                                     className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-semibold ${
                                       allSubcategoryLessonsSolved
-                                        ? "border-emerald-400/30 bg-emerald-400/15 text-emerald-200"
-                                        : "border-white/10 bg-white/[0.04] text-slate-300"
+                                        ? "student-badge-emerald"
+                                        : "student-badge-neutral"
                                     }`}
                                   >
                                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -467,7 +463,7 @@ function CurriculumTree({
                                   <span>{lessons.length} materi</span>
                                 </span>
                               </span>
-                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-slate-300">
+                              <span className="student-border student-bg-tint student-text-secondary flex h-8 w-8 shrink-0 items-center justify-center rounded-full border">
                                 <ChevronDown
                                   className={`student-chevron h-4 w-4 transition-transform duration-300 ease-out ${
                                     subcategoryCollapsed ? "-rotate-90" : "rotate-0"
@@ -489,7 +485,7 @@ function CurriculumTree({
                               <div className="min-h-0 overflow-hidden">
                                 <div className="pt-3">
                                   {lessons.length === 0 ? (
-                                    <p className="rounded-xl border border-dashed border-white/10 bg-white/[0.03] px-3 py-3 text-xs text-slate-400">
+                                    <p className="student-border student-bg-tint student-text-muted rounded-xl border border-dashed px-3 py-3 text-xs">
                                       Belum ada materi pada sub-bidang ini.
                                     </p>
                                   ) : (
@@ -498,17 +494,17 @@ function CurriculumTree({
                                         <li key={lesson.id}>
                                           <Link
                                             href={`/student/learn/${lesson.id}`}
-                                            className={`group flex items-center gap-3 rounded-xl border px-3.5 py-3 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400 ${
+                                            className={`group flex items-center gap-3 rounded-xl border px-3.5 py-3 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
                                               lesson.is_solved
-                                                ? "border-emerald-400/20 bg-emerald-400/[0.07] hover:border-emerald-300/35 hover:bg-emerald-400/[0.12]"
-                                                : "border-white/[0.06] bg-[rgba(32,35,58,0.55)] hover:border-violet-400/30 hover:bg-violet-500/[0.08]"
+                                                ? "student-lesson-solved"
+                                                : "student-lesson-card"
                                             }`}
                                           >
                                             <span
-                                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${
+                                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                                                 lesson.is_solved
-                                                  ? "bg-emerald-400/15 text-emerald-300 ring-emerald-400/25"
-                                                  : "bg-violet-500/15 text-violet-300 ring-violet-400/20"
+                                                  ? "student-tile-emerald"
+                                                  : "student-tile-accent"
                                               }`}
                                             >
                                               {lesson.is_solved ? (
@@ -525,10 +521,10 @@ function CurriculumTree({
                                             </span>
                                             <span className="min-w-0 flex-1">
                                               <span
-                                                className={`block truncate text-sm font-semibold transition ${
+                                                className={`block truncate text-sm font-semibold transition-colors duration-200 ${
                                                   lesson.is_solved
-                                                    ? "text-emerald-100"
-                                                    : "text-slate-100 group-hover:text-violet-100"
+                                                    ? "student-text-emerald-strong"
+                                                    : "student-heading student-group-hover-accent"
                                                 }`}
                                               >
                                                 {lesson.title}
@@ -536,8 +532,8 @@ function CurriculumTree({
                                               <span
                                                 className={`mt-0.5 block text-[11px] font-medium ${
                                                   lesson.is_solved
-                                                    ? "text-emerald-300/85"
-                                                    : "text-slate-400"
+                                                    ? "student-text-emerald"
+                                                    : "student-text-muted"
                                                 }`}
                                               >
                                                 {lesson.is_solved
@@ -546,7 +542,7 @@ function CurriculumTree({
                                               </span>
                                             </span>
                                             <ArrowRight
-                                              className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-violet-300"
+                                              className="student-text-faint student-group-hover-accent h-4 w-4 shrink-0 transition group-hover:translate-x-0.5"
                                               aria-hidden="true"
                                             />
                                           </Link>

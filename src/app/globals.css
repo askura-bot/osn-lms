@@ -323,9 +323,10 @@ body {
 }
 
 /* ==========================================================================
-   Student dark glassmorphism theme
+   Student glassmorphism theme: Dark (default) + Light "Soft Lavender Glass"
    Semua aturan di-scope ke .student-theme agar /admin/*, /login, /register,
-   dan halaman lain tetap memakai tema terang.
+   dan halaman lain tetap memakai tema terang. Atribut data-student-theme pada
+   <html> tidak berefek bila tidak ada .student-theme di dalamnya.
    ========================================================================== */
 
 html:has(.student-theme),
@@ -334,20 +335,160 @@ body:has(.student-theme) {
   color-scheme: dark;
 }
 
-.student-theme {
+html[data-student-theme="light"]:has(.student-theme),
+html[data-student-theme="light"] body:has(.student-theme) {
+  background-color: #ecedf8;
+  color-scheme: light;
+}
+
+.student-theme,
+[data-student-theme="dark"] .student-theme {
   --student-bg: #0b0d17;
   --student-bg-alt: #0f1222;
   --student-surface: rgba(22, 24, 42, 0.72);
   --student-surface-soft: rgba(32, 35, 58, 0.55);
   --student-surface-deep: rgba(9, 12, 22, 0.46);
+  --student-surface-hover: rgba(255, 255, 255, 0.07);
+  --student-tint-bg: rgba(255, 255, 255, 0.04);
+  --student-tint-bg-soft: rgba(255, 255, 255, 0.03);
   --student-border: rgba(255, 255, 255, 0.08);
   --student-border-soft: rgba(255, 255, 255, 0.06);
+  --student-border-strong: rgba(255, 255, 255, 0.12);
+  --student-divider: rgba(255, 255, 255, 0.07);
   --student-text: #f8fafc;
   --student-text-soft: #e2e8f0;
+  --student-text-secondary: #cbd5e1;
   --student-muted: #94a3b8;
+  --student-faint: #64748b;
   --student-accent: #a855f7;
   --student-accent-strong: #7c3aed;
+  --student-accent-text: #c4b5fd;
+  --student-accent-text-strong: #ddd6fe;
+  --student-accent-bg: rgba(168, 85, 247, 0.14);
+  --student-accent-bg-soft: rgba(124, 58, 237, 0.12);
+  --student-accent-border: rgba(168, 85, 247, 0.25);
+  --student-accent-glow: rgba(168, 85, 247, 0.6);
+  --student-cta-gradient: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  --student-cta-gradient-hover: linear-gradient(135deg, #8b5cf6 0%, #c084fc 100%);
+  --student-cta-border: rgba(196, 181, 253, 0.32);
+  --student-cta-shadow: 0 12px 30px -12px rgba(168, 85, 247, 0.75);
+  --student-cta-shadow-hover: 0 16px 36px -12px rgba(168, 85, 247, 0.9);
+  --student-cta-disabled-bg: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.55),
+    rgba(168, 85, 247, 0.5)
+  );
+  --student-cta-disabled-text: rgba(255, 255, 255, 0.72);
+  --student-cta-text: #ffffff;
+  --student-nav-gradient: linear-gradient(90deg, #7c3aed 0%, #a855f7 100%);
+  --student-username-gradient: linear-gradient(90deg, #c4b5fd 0%, #e9d5ff 50%, #f5d0fe 100%);
   --student-emerald: #34d399;
+  --student-emerald-text: #6ee7b7;
+  --student-emerald-text-strong: #a7f3d0;
+  --student-emerald-bg: rgba(52, 211, 153, 0.12);
+  --student-emerald-bg-strong: rgba(52, 211, 153, 0.15);
+  --student-emerald-border: rgba(52, 211, 153, 0.3);
+  --student-emerald-border-soft: rgba(52, 211, 153, 0.2);
+  --student-amber: #fbbf24;
+  --student-amber-text: #fcd34d;
+  --student-amber-text-strong: #fde68a;
+  --student-amber-bg: rgba(245, 158, 11, 0.12);
+  --student-amber-bg-soft: rgba(251, 191, 36, 0.1);
+  --student-amber-border: rgba(251, 191, 36, 0.3);
+  --student-amber-border-soft: rgba(251, 191, 36, 0.25);
+  --student-danger: #fb7185;
+  --student-danger-text: #fecdd3;
+  --student-danger-bg: rgba(244, 63, 94, 0.12);
+  --student-danger-border: rgba(251, 113, 133, 0.3);
+  --student-danger-hover-bg: rgba(244, 63, 94, 0.12);
+  --student-danger-hover-text: #fecdd3;
+  --student-info-text: #bae6fd;
+  --student-info-bg: rgba(14, 165, 233, 0.12);
+  --student-info-border: rgba(56, 189, 248, 0.3);
+  --student-info-icon: #38bdf8;
+  --student-warning-text: #fde68a;
+  --student-warning-bg: rgba(245, 158, 11, 0.12);
+  --student-warning-border: rgba(251, 191, 36, 0.3);
+  --student-warning-icon: #fbbf24;
+  --student-sticky-bg: rgba(11, 13, 23, 0.86);
+  --student-panel-left-bg: rgba(15, 18, 34, 0.52);
+  --student-panel-right-bg: rgba(13, 16, 30, 0.6);
+  --student-panel-border: rgba(255, 255, 255, 0.06);
+  --student-input-bg: rgba(15, 18, 34, 0.72);
+  --student-input-border: rgba(255, 255, 255, 0.1);
+  --student-input-placeholder: #64748b;
+  --student-input-disabled-bg: rgba(255, 255, 255, 0.04);
+  --student-input-disabled-border: rgba(255, 255, 255, 0.06);
+  --student-input-disabled-text: #94a3b8;
+  --student-input-focus-border: rgba(192, 132, 252, 0.72);
+  --student-input-focus-ring: rgba(168, 85, 247, 0.14);
+  --student-select-option-bg: #0f1222;
+  --student-select-option-text: #f1f5f9;
+  --student-secondary-bg: rgba(32, 35, 58, 0.72);
+  --student-secondary-bg-hover: rgba(48, 43, 82, 0.8);
+  --student-secondary-border: rgba(255, 255, 255, 0.12);
+  --student-secondary-disabled-bg: rgba(32, 35, 58, 0.4);
+  --student-secondary-disabled-border: rgba(255, 255, 255, 0.08);
+  --student-secondary-disabled-text: rgba(203, 213, 225, 0.55);
+  --student-ghost-text: #cbd5e1;
+  --student-ghost-hover-bg: rgba(255, 255, 255, 0.07);
+  --student-ghost-hover-text: #ffffff;
+  --student-shadow-glass: 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+  --student-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --student-shadow-sidebar: 0 28px 70px -32px rgba(124, 58, 237, 0.55);
+  --student-glow-soft: rgba(124, 58, 237, 0.25);
+  --student-glow-secondary: rgba(217, 70, 239, 0.15);
+  --student-focus-outline: #c084fc;
+  --student-label: #cbd5e1;
+  --student-heading: #f8fafc;
+  --student-strong: #ffffff;
+  --student-link: #c4b5fd;
+  --student-link-hover: #ede9fe;
+  --student-marker: #a78bfa;
+  --student-blockquote-border: #a855f7;
+  --student-blockquote-bg: rgba(124, 58, 237, 0.08);
+  --student-blockquote-text: #cbd5e1;
+  --student-inline-code-bg: rgba(168, 85, 247, 0.14);
+  --student-inline-code-border: rgba(168, 85, 247, 0.18);
+  --student-inline-code-text: #ede9fe;
+  --student-pre-bg: #090c16;
+  --student-pre-border: rgba(255, 255, 255, 0.1);
+  --student-pre-text: #e2e8f0;
+  --student-pre-inset: rgba(255, 255, 255, 0.04);
+  --student-table-wrapper-bg: rgba(9, 12, 22, 0.4);
+  --student-table-wrapper-border: rgba(255, 255, 255, 0.08);
+  --student-table-bg: transparent;
+  --student-table-text: #e2e8f0;
+  --student-table-border: rgba(255, 255, 255, 0.1);
+  --student-table-head-bg: rgba(124, 58, 237, 0.18);
+  --student-table-head-text: #ede9fe;
+  --student-table-even-bg: rgba(255, 255, 255, 0.03);
+  --student-katex: #f1f5f9;
+  --student-math-error-bg: rgba(244, 63, 94, 0.12);
+  --student-math-error-text: #fda4af;
+  --student-img-bg: rgba(255, 255, 255, 0.95);
+  --student-img-border: rgba(255, 255, 255, 0.18);
+  --student-img-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+  --student-img-hover-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.9);
+  --student-hr: rgba(255, 255, 255, 0.1);
+  --student-avatar-bg: rgba(168, 85, 247, 0.14);
+  --student-avatar-text: #ddd6fe;
+  --student-avatar-ring: rgba(168, 85, 247, 0.3);
+  --student-scrollbar: rgba(148, 163, 184, 0.35);
+  --student-category-head-bg: linear-gradient(
+    90deg,
+    rgba(168, 85, 247, 0.12),
+    transparent,
+    rgba(99, 102, 241, 0.08)
+  );
+  --student-solution-bg: rgba(16, 185, 129, 0.08);
+  --student-solution-border: rgba(52, 211, 153, 0.2);
+  --student-upload-overlay: rgba(11, 13, 23, 0.7);
+  --student-hint-row-bg: rgba(251, 191, 36, 0.07);
+  --student-hint-row-border: rgba(251, 191, 36, 0.2);
+  --student-hint-row-text: #fef3c7;
+  --student-backdrop: rgba(5, 6, 13, 0.7);
+  --student-lightbox-backdrop: rgba(5, 6, 12, 0.9);
 
   position: relative;
   isolation: isolate;
@@ -357,53 +498,360 @@ body:has(.student-theme) {
   flex-direction: column;
   color: var(--student-text);
   color-scheme: dark;
+  background: transparent;
+}
+
+[data-student-theme="light"] .student-theme {
+  --student-bg: #f3f4fb;
+  --student-bg-alt: #ecedf8;
+  --student-surface: rgba(255, 255, 255, 0.8);
+  --student-surface-soft: rgba(241, 243, 252, 0.9);
+  --student-surface-deep: rgba(241, 243, 252, 0.9);
+  --student-surface-hover: rgba(109, 40, 217, 0.06);
+  --student-tint-bg: rgba(241, 243, 252, 0.72);
+  --student-tint-bg-soft: rgba(241, 243, 252, 0.5);
+  --student-border: rgba(99, 102, 241, 0.14);
+  --student-border-soft: rgba(15, 23, 42, 0.07);
+  --student-border-strong: rgba(99, 102, 241, 0.2);
+  --student-divider: rgba(15, 23, 42, 0.07);
+  --student-text: #0f172a;
+  --student-text-soft: #475569;
+  --student-text-secondary: #475569;
+  --student-muted: #64748b;
+  --student-faint: #64748b;
+  --student-accent: #7c3aed;
+  --student-accent-strong: #6d28d9;
+  --student-accent-text: #6d28d9;
+  --student-accent-text-strong: #6d28d9;
+  --student-accent-bg: rgba(109, 40, 217, 0.1);
+  --student-accent-bg-soft: rgba(109, 40, 217, 0.08);
+  --student-accent-border: rgba(109, 40, 217, 0.18);
+  --student-accent-glow: rgba(109, 40, 217, 0.3);
+  --student-cta-gradient: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);
+  --student-cta-gradient-hover: linear-gradient(135deg, #5b21b6 0%, #6d28d9 100%);
+  --student-cta-border: rgba(109, 40, 217, 0.25);
+  --student-cta-shadow: 0 12px 28px -14px rgba(109, 40, 217, 0.45);
+  --student-cta-shadow-hover: 0 16px 32px -14px rgba(109, 40, 217, 0.55);
+  --student-cta-disabled-bg: linear-gradient(
+    135deg,
+    rgba(109, 40, 217, 0.45),
+    rgba(124, 58, 237, 0.4)
+  );
+  --student-cta-disabled-text: rgba(255, 255, 255, 0.8);
+  --student-cta-text: #ffffff;
+  --student-nav-gradient: linear-gradient(90deg, #6d28d9 0%, #7c3aed 100%);
+  --student-username-gradient: linear-gradient(135deg, #6d28d9 0%, #6d28d9 100%);
+  --student-emerald: #059669;
+  --student-emerald-text: #059669;
+  --student-emerald-text-strong: #059669;
+  --student-emerald-bg: #ecfdf5;
+  --student-emerald-bg-strong: #ecfdf5;
+  --student-emerald-border: #a7f3d0;
+  --student-emerald-border-soft: #a7f3d0;
+  --student-amber: #d97706;
+  --student-amber-text: #d97706;
+  --student-amber-text-strong: #d97706;
+  --student-amber-bg: #fffbeb;
+  --student-amber-bg-soft: #fffbeb;
+  --student-amber-border: #fde68a;
+  --student-amber-border-soft: #fde68a;
+  --student-danger: #dc2626;
+  --student-danger-text: #dc2626;
+  --student-danger-bg: #fef2f2;
+  --student-danger-border: #fecaca;
+  --student-danger-hover-bg: #fef2f2;
+  --student-danger-hover-text: #dc2626;
+  --student-info-text: #1d4ed8;
+  --student-info-bg: #eff6ff;
+  --student-info-border: #bfdbfe;
+  --student-info-icon: #2563eb;
+  --student-warning-text: #b45309;
+  --student-warning-bg: #fffbeb;
+  --student-warning-border: #fde68a;
+  --student-warning-icon: #d97706;
+  --student-sticky-bg: rgba(243, 244, 251, 0.88);
+  --student-panel-left-bg: rgba(255, 255, 255, 0.8);
+  --student-panel-right-bg: rgba(255, 255, 255, 0.8);
+  --student-panel-border: rgba(99, 102, 241, 0.14);
+  --student-input-bg: rgba(255, 255, 255, 0.86);
+  --student-input-border: rgba(99, 102, 241, 0.18);
+  --student-input-placeholder: #64748b;
+  --student-input-disabled-bg: rgba(241, 243, 252, 0.9);
+  --student-input-disabled-border: rgba(15, 23, 42, 0.07);
+  --student-input-disabled-text: #64748b;
+  --student-input-focus-border: #7c3aed;
+  --student-input-focus-ring: rgba(124, 58, 237, 0.16);
+  --student-select-option-bg: #ffffff;
+  --student-select-option-text: #0f172a;
+  --student-secondary-bg: rgba(255, 255, 255, 0.85);
+  --student-secondary-bg-hover: rgba(241, 243, 252, 0.95);
+  --student-secondary-border: rgba(99, 102, 241, 0.18);
+  --student-secondary-disabled-bg: rgba(241, 243, 252, 0.6);
+  --student-secondary-disabled-border: rgba(15, 23, 42, 0.07);
+  --student-secondary-disabled-text: #94a3b8;
+  --student-ghost-text: #475569;
+  --student-ghost-hover-bg: rgba(109, 40, 217, 0.08);
+  --student-ghost-hover-text: #0f172a;
+  --student-shadow-glass: 0 8px 30px rgba(79, 70, 229, 0.06);
+  --student-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --student-shadow-sidebar: 0 8px 30px rgba(79, 70, 229, 0.06);
+  --student-glow-soft: rgba(124, 58, 237, 0.12);
+  --student-glow-secondary: rgba(168, 85, 247, 0.08);
+  --student-focus-outline: #6d28d9;
+  --student-label: #64748b;
+  --student-heading: #0f172a;
+  --student-strong: #0f172a;
+  --student-link: #6d28d9;
+  --student-link-hover: #5b21b6;
+  --student-marker: #7c3aed;
+  --student-blockquote-border: #7c3aed;
+  --student-blockquote-bg: rgba(109, 40, 217, 0.06);
+  --student-blockquote-text: #475569;
+  --student-inline-code-bg: #eef2ff;
+  --student-inline-code-border: rgba(99, 102, 241, 0.15);
+  --student-inline-code-text: #5b21b6;
+  --student-pre-bg: #161b2e;
+  --student-pre-border: rgba(15, 23, 42, 0.12);
+  --student-pre-text: #e2e8f0;
+  --student-pre-inset: rgba(255, 255, 255, 0.06);
+  --student-table-wrapper-bg: #ffffff;
+  --student-table-wrapper-border: #e2e8f0;
+  --student-table-bg: #ffffff;
+  --student-table-text: #0f172a;
+  --student-table-border: #e2e8f0;
+  --student-table-head-bg: #eef2ff;
+  --student-table-head-text: #1e293b;
+  --student-table-even-bg: #f8fafc;
+  --student-katex: #0f172a;
+  --student-math-error-bg: #fef2f2;
+  --student-math-error-text: #dc2626;
+  --student-img-bg: #ffffff;
+  --student-img-border: rgba(226, 232, 240, 0.8);
+  --student-img-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.25);
+  --student-img-hover-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.3);
+  --student-hr: rgba(15, 23, 42, 0.08);
+  --student-avatar-bg: rgba(109, 40, 217, 0.1);
+  --student-avatar-text: #6d28d9;
+  --student-avatar-ring: rgba(109, 40, 217, 0.2);
+  --student-scrollbar: rgba(99, 102, 241, 0.28);
+  --student-category-head-bg: linear-gradient(
+    90deg,
+    rgba(109, 40, 217, 0.07),
+    transparent,
+    rgba(99, 102, 241, 0.05)
+  );
+  --student-solution-bg: rgba(5, 150, 105, 0.06);
+  --student-solution-border: #a7f3d0;
+  --student-upload-overlay: rgba(243, 244, 251, 0.75);
+  --student-hint-row-bg: #fffbeb;
+  --student-hint-row-border: #fde68a;
+  --student-hint-row-text: #92400e;
+  --student-backdrop: rgba(15, 23, 42, 0.35);
+  --student-lightbox-backdrop: rgba(15, 23, 42, 0.45);
+
+  color-scheme: light;
+  background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Background pegunungan 2 layer (khusus area siswa)
+   Satu file /images/mountain-bg.webp dipakai oleh layer siang & malam.
+   Pergantian tema hanya mentransisikan opacity; filter sepenuhnya statis.
+   -------------------------------------------------------------------------- */
+.student-theme .student-bg-day {
+  opacity: 0;
+}
+.student-theme .student-bg-night {
+  opacity: 1;
+}
+[data-student-theme="dark"] .student-theme .student-bg-day {
+  opacity: 0;
+}
+[data-student-theme="dark"] .student-theme .student-bg-night {
+  opacity: 1;
+}
+[data-student-theme="light"] .student-theme .student-bg-day {
+  opacity: 1;
+}
+[data-student-theme="light"] .student-theme .student-bg-night {
+  opacity: 0;
+}
+
+.student-theme .student-bg-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: bottom;
+  transform: scale(1.03);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.student-theme .student-bg-img-day {
+  filter: saturate(0.75) brightness(1.03) blur(1.5px);
+}
+
+.student-theme .student-bg-img-night {
+  filter: brightness(0.3) contrast(1.12) saturate(0.38) blur(1.5px);
+}
+
+.student-theme .student-bg-scrim-day {
   background:
-    radial-gradient(58rem 38rem at 6% -8%, rgba(124, 58, 237, 0.2), transparent 62%),
-    radial-gradient(50rem 34rem at 102% 6%, rgba(99, 102, 241, 0.16), transparent 60%),
-    radial-gradient(44rem 32rem at 48% 112%, rgba(168, 85, 247, 0.1), transparent 64%),
-    linear-gradient(180deg, #0b0d17 0%, #0f1222 55%, #0b0d17 100%);
+    radial-gradient(58rem 38rem at 76% 4%, rgba(124, 58, 237, 0.1), transparent 62%),
+    linear-gradient(
+      180deg,
+      rgba(243, 244, 251, 0.58) 0%,
+      rgba(236, 237, 248, 0.42) 50%,
+      rgba(243, 244, 251, 0.68) 100%
+    );
+}
+
+.student-theme .student-bg-scrim-night {
+  background:
+    radial-gradient(52rem 34rem at 18% -4%, rgba(124, 58, 237, 0.22), transparent 62%),
+    radial-gradient(46rem 30rem at 88% 2%, rgba(99, 102, 241, 0.18), transparent 60%),
+    linear-gradient(
+      180deg,
+      rgba(11, 13, 23, 0.68) 0%,
+      rgba(15, 18, 34, 0.56) 55%,
+      rgba(11, 13, 23, 0.78) 100%
+    );
+}
+
+.student-theme .student-bg-stars {
+  opacity: 0.55;
+  background-image:
+    radial-gradient(1.4px 1.4px at 22px 28px, rgba(226, 232, 240, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 94px 72px, rgba(199, 210, 254, 0.75) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 156px 34px, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 58px 132px, rgba(196, 181, 253, 0.7) 50%, transparent 100%);
+  background-repeat: repeat;
+  background-size: 190px 168px;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 34%,
+    transparent 58%
+  );
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.55) 34%, transparent 58%);
+  pointer-events: none;
+}
+
+.student-theme .student-bg-lesson-scrim {
+  opacity: 0;
+  background-color: rgba(11, 13, 23, 0.14);
+  pointer-events: none;
+}
+
+[data-student-theme="dark"] .student-theme .student-bg-lesson-scrim {
+  background-color: rgba(11, 13, 23, 0.14);
+}
+
+[data-student-theme="light"] .student-theme .student-bg-lesson-scrim {
+  background-color: rgba(243, 244, 251, 0.16);
+}
+
+.student-theme:has([data-lesson-room]) .student-bg-lesson-scrim {
+  opacity: 1;
 }
 
 .student-theme :where(a, button, input, select, textarea):focus-visible {
-  outline-color: #c084fc;
+  outline-color: var(--student-focus-outline);
 }
 
-/* Kontainer utama: dark indigo-slate semi transparan + blur ringan */
+/* Kontainer utama: glass semi transparan + blur ringan */
 .student-theme .student-glass,
 .student-theme .ui-card {
   border: 1px solid var(--student-border);
   background: var(--student-surface);
-  box-shadow:
-    0 24px 60px -30px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: var(--student-shadow-glass), var(--student-shadow-inset);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
 }
 
 /* Inner surface untuk baris/item di dalam kontainer (tanpa blur) */
 .student-theme .student-glass-soft {
   border: 1px solid var(--student-border-soft);
   background: var(--student-surface-soft);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
 }
 
 .student-theme .student-glass-inset {
   border: 1px solid var(--student-border-soft);
   background: var(--student-surface-deep);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
 }
 
 .student-theme .student-sticky-bar {
   border-color: var(--student-border);
-  background: rgba(11, 13, 23, 0.86);
+  background: var(--student-sticky-bg);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
 }
 
-/* Podium leaderboard: glow emas, perak, perunggu yang halus */
+.student-theme .student-sidebar-surface {
+  box-shadow: var(--student-shadow-sidebar);
+}
+
+/* Helper semantik untuk komponen siswa */
+.student-theme .student-gradient-cta {
+  background-image: var(--student-cta-gradient);
+  color: var(--student-cta-text);
+}
+
+.student-theme .student-nav-active {
+  background-image: var(--student-nav-gradient);
+  color: var(--student-cta-text);
+  box-shadow:
+    0 10px 30px -12px var(--student-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.student-theme .student-progress-fill {
+  background-image: var(--student-cta-gradient);
+  box-shadow: 0 0 14px var(--student-accent-glow);
+}
+
+.student-theme .student-username {
+  background-image: var(--student-username-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.student-theme .student-logout-action:hover {
+  background-color: var(--student-danger-hover-bg);
+  color: var(--student-danger-hover-text);
+}
+
+/* Podium leaderboard dark: glow emas, perak, perunggu yang halus */
 .student-theme .student-podium-first,
 .student-theme .student-podium-second,
 .student-theme .student-podium-third {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
 }
 
 .student-theme .student-podium-first {
@@ -448,6 +896,49 @@ body:has(.student-theme) {
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
+/* Podium leaderboard light: kaca putih lembut dengan sentuhan logam */
+[data-student-theme="light"] .student-theme .student-podium-first {
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 251, 235, 0.95) 0%,
+    rgba(255, 255, 255, 0.82) 58%,
+    rgba(245, 243, 255, 0.85) 100%
+  );
+  box-shadow:
+    0 18px 40px -24px rgba(245, 158, 11, 0.32),
+    0 0 28px -18px rgba(245, 158, 11, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+[data-student-theme="light"] .student-theme .student-podium-second {
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: linear-gradient(
+    180deg,
+    rgba(248, 250, 252, 0.95) 0%,
+    rgba(255, 255, 255, 0.82) 58%,
+    rgba(241, 245, 249, 0.85) 100%
+  );
+  box-shadow:
+    0 18px 40px -24px rgba(100, 116, 139, 0.28),
+    0 0 28px -18px rgba(148, 163, 184, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+[data-student-theme="light"] .student-theme .student-podium-third {
+  border: 1px solid rgba(251, 146, 60, 0.32);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 247, 237, 0.95) 0%,
+    rgba(255, 255, 255, 0.82) 58%,
+    rgba(254, 243, 199, 0.6) 100%
+  );
+  box-shadow:
+    0 18px 40px -24px rgba(217, 119, 6, 0.26),
+    0 0 28px -18px rgba(251, 146, 60, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
 /* Shared UI primitives, hanya aktif di dalam .student-theme */
 .student-theme .ui-button {
   transition:
@@ -459,58 +950,54 @@ body:has(.student-theme) {
 }
 
 .student-theme .ui-button--primary {
-  border: 1px solid rgba(196, 181, 253, 0.32);
-  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
-  color: #ffffff;
-  box-shadow:
-    0 12px 30px -12px rgba(168, 85, 247, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--student-cta-border);
+  background: var(--student-cta-gradient);
+  color: var(--student-cta-text);
+  box-shadow: var(--student-cta-shadow), var(--student-shadow-inset);
 }
 
 .student-theme .ui-button--primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #8b5cf6 0%, #c084fc 100%);
-  box-shadow:
-    0 16px 36px -12px rgba(168, 85, 247, 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24);
-  color: #ffffff;
+  background: var(--student-cta-gradient-hover);
+  box-shadow: var(--student-cta-shadow-hover), var(--student-shadow-inset);
+  color: var(--student-cta-text);
 }
 
 .student-theme .ui-button--primary:disabled {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.55), rgba(168, 85, 247, 0.5));
+  background: var(--student-cta-disabled-bg);
   box-shadow: none;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--student-cta-disabled-text);
 }
 
 .student-theme .ui-button--secondary {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(32, 35, 58, 0.72);
+  border: 1px solid var(--student-secondary-border);
+  background: var(--student-secondary-bg);
   color: var(--student-text-soft);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: var(--student-shadow-inset);
 }
 
 .student-theme .ui-button--secondary:hover:not(:disabled) {
-  border-color: rgba(168, 85, 247, 0.42);
-  background: rgba(48, 43, 82, 0.8);
-  color: #ffffff;
+  border-color: var(--student-accent-border);
+  background: var(--student-secondary-bg-hover);
+  color: var(--student-text);
 }
 
 .student-theme .ui-button--secondary:disabled {
-  border-color: rgba(255, 255, 255, 0.08);
-  background: rgba(32, 35, 58, 0.4);
-  color: rgba(203, 213, 225, 0.55);
+  border-color: var(--student-secondary-disabled-border);
+  background: var(--student-secondary-disabled-bg);
+  color: var(--student-secondary-disabled-text);
 }
 
 .student-theme .ui-button--ghost {
-  color: #cbd5e1;
+  color: var(--student-ghost-text);
 }
 
 .student-theme .ui-button--ghost:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07);
-  color: #ffffff;
+  background: var(--student-ghost-hover-bg);
+  color: var(--student-ghost-hover-text);
 }
 
 .student-theme .ui-button--danger {
-  border: 1px solid rgba(251, 113, 133, 0.35);
+  border: 1px solid var(--student-danger-border);
   background: linear-gradient(135deg, #e11d48 0%, #fb7185 100%);
   color: #ffffff;
   box-shadow: 0 12px 28px -14px rgba(244, 63, 94, 0.8);
@@ -522,73 +1009,79 @@ body:has(.student-theme) {
 }
 
 .student-theme .ui-button--success {
-  border: 1px solid rgba(52, 211, 153, 0.35);
+  border: 1px solid var(--student-emerald-border);
   background: linear-gradient(135deg, #059669 0%, #34d399 100%);
-  color: #052e1c;
+  color: var(--student-cta-text);
   box-shadow: 0 12px 28px -14px rgba(52, 211, 153, 0.75);
 }
 
 .student-theme .ui-button--success:hover:not(:disabled) {
   background: linear-gradient(135deg, #10b981 0%, #6ee7b7 100%);
-  color: #052e1c;
+  color: var(--student-cta-text);
 }
 
 .student-theme .ui-input,
 .student-theme .ui-textarea {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(15, 18, 34, 0.72);
+  border: 1px solid var(--student-input-border);
+  background: var(--student-input-bg);
   color: var(--student-text);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
 }
 
 .student-theme .ui-input::placeholder,
 .student-theme .ui-textarea::placeholder {
-  color: #64748b;
+  color: var(--student-input-placeholder);
+  opacity: 1;
 }
 
 .student-theme .ui-input:focus,
 .student-theme .ui-textarea:focus {
-  border-color: rgba(192, 132, 252, 0.72);
-  box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.14);
+  border-color: var(--student-input-focus-border);
+  box-shadow: 0 0 0 4px var(--student-input-focus-ring);
 }
 
 .student-theme .ui-input:disabled,
 .student-theme .ui-textarea:disabled {
-  border-color: rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--student-muted);
+  border-color: var(--student-input-disabled-border);
+  background: var(--student-input-disabled-bg);
+  color: var(--student-input-disabled-text);
   opacity: 1;
 }
 
 .student-theme select.ui-input option {
-  background-color: #0f1222;
-  color: #f1f5f9;
+  background-color: var(--student-select-option-bg);
+  color: var(--student-select-option-text);
 }
 
 .student-theme .ui-label {
-  color: #cbd5e1;
+  color: var(--student-label);
 }
 
 .student-theme .ui-alert {
   border-width: 1px;
   border-style: solid;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  box-shadow: var(--student-shadow-inset);
 }
 
 .student-theme .ui-alert--error {
-  border-color: rgba(251, 113, 133, 0.3);
-  background: rgba(244, 63, 94, 0.12);
-  color: #fecdd3;
+  border-color: var(--student-danger-border);
+  background: var(--student-danger-bg);
+  color: var(--student-danger-text);
 }
 
 .student-theme .ui-alert--error svg {
-  color: #fb7185;
+  color: var(--student-danger);
 }
 
 .student-theme .ui-alert--success {
-  border-color: rgba(52, 211, 153, 0.3);
-  background: rgba(16, 185, 129, 0.12);
-  color: #a7f3d0;
+  border-color: var(--student-emerald-border);
+  background: var(--student-emerald-bg);
+  color: var(--student-emerald-text-strong);
 }
 
 .student-theme .ui-alert--success svg {
@@ -596,23 +1089,23 @@ body:has(.student-theme) {
 }
 
 .student-theme .ui-alert--warning {
-  border-color: rgba(251, 191, 36, 0.3);
-  background: rgba(245, 158, 11, 0.12);
-  color: #fde68a;
+  border-color: var(--student-warning-border);
+  background: var(--student-warning-bg);
+  color: var(--student-warning-text);
 }
 
 .student-theme .ui-alert--warning svg {
-  color: #fbbf24;
+  color: var(--student-warning-icon);
 }
 
 .student-theme .ui-alert--info {
-  border-color: rgba(56, 189, 248, 0.3);
-  background: rgba(14, 165, 233, 0.12);
-  color: #bae6fd;
+  border-color: var(--student-info-border);
+  background: var(--student-info-bg);
+  color: var(--student-info-text);
 }
 
 .student-theme .ui-alert--info svg {
-  color: #38bdf8;
+  color: var(--student-info-icon);
 }
 
 .student-theme .ui-fullpage-loader {
@@ -635,7 +1128,7 @@ body:has(.student-theme) {
 .student-theme .tiptap-content h4,
 .student-theme .tiptap-content h5,
 .student-theme .tiptap-content h6 {
-  color: #f8fafc;
+  color: var(--student-heading);
   letter-spacing: -0.01em;
 }
 
@@ -647,18 +1140,18 @@ body:has(.student-theme) {
 }
 
 .student-theme .tiptap-content strong {
-  color: #ffffff;
+  color: var(--student-strong);
 }
 
 .student-theme .tiptap-content a {
-  color: #c4b5fd;
+  color: var(--student-link);
   text-decoration: underline;
-  text-decoration-color: rgba(196, 181, 253, 0.5);
+  text-decoration-color: var(--student-link);
   text-underline-offset: 2px;
 }
 
 .student-theme .tiptap-content a:hover {
-  color: #ede9fe;
+  color: var(--student-link-hover);
 }
 
 .student-theme .tiptap-content ul,
@@ -667,35 +1160,35 @@ body:has(.student-theme) {
 }
 
 .student-theme .tiptap-content li::marker {
-  color: #a78bfa;
+  color: var(--student-marker);
 }
 
 .student-theme .tiptap-content blockquote {
-  border-left: 3px solid #a855f7;
+  border-left: 3px solid var(--student-blockquote-border);
   border-radius: 0 0.75rem 0.75rem 0;
-  background: rgba(124, 58, 237, 0.08);
+  background: var(--student-blockquote-bg);
   padding: 0.6rem 0.9rem;
-  color: #cbd5e1;
+  color: var(--student-blockquote-text);
 }
 
 .student-theme .tiptap-content code {
-  border: 1px solid rgba(168, 85, 247, 0.18);
+  border: 1px solid var(--student-inline-code-border);
   border-radius: 0.375rem;
-  background: rgba(168, 85, 247, 0.14);
+  background: var(--student-inline-code-bg);
   padding: 0.1rem 0.35rem;
-  color: #ede9fe;
+  color: var(--student-inline-code-text);
 }
 
 .student-theme .tiptap-content pre {
   overflow-x: auto;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--student-pre-border);
   border-radius: 0.875rem;
-  background: #090c16;
+  background: var(--student-pre-bg);
   padding: 0.9rem 1rem;
-  color: #e2e8f0;
+  color: var(--student-pre-text);
   font-size: 0.8rem;
   line-height: 1.65;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 1px 0 var(--student-pre-inset);
 }
 
 .student-theme .tiptap-content pre code {
@@ -707,27 +1200,31 @@ body:has(.student-theme) {
 }
 
 .student-theme .tiptap-content hr {
-  border-top-color: rgba(255, 255, 255, 0.1);
+  border-top-color: var(--student-hr);
 }
 
-/* Gambar diagram/soal: pembungkus terang tipis agar garis gelap tetap jelas */
+/* Gambar diagram/soal: dark tetap berbingkai terang; light bingkai putih tipis */
 .student-theme .tiptap-content img {
   display: block;
   box-sizing: border-box;
   max-width: 100%;
   height: auto;
   margin: 0.75rem 0;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 0.875rem;
-  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--student-img-border);
+  border-radius: 0.75rem;
+  background: var(--student-img-bg);
   padding: 0.375rem;
-  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+  box-shadow: var(--student-img-shadow);
+}
+
+[data-student-theme="light"] .student-theme .tiptap-content img {
+  padding: 0.25rem;
 }
 
 .student-theme .lesson-content img:hover {
   box-shadow:
-    0 14px 34px -16px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(168, 85, 247, 0.35);
+    var(--student-img-hover-shadow),
+    0 0 0 1px var(--student-accent-border);
 }
 
 .student-theme .tiptap-content th img,
@@ -740,11 +1237,11 @@ body:has(.student-theme) {
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--student-table-wrapper-border);
   border-radius: 0.75rem;
-  background: rgba(9, 12, 22, 0.4);
+  background: var(--student-table-wrapper-bg);
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+  scrollbar-color: var(--student-scrollbar) transparent;
 }
 
 .student-theme .tiptap-content .tableWrapper::-webkit-scrollbar {
@@ -753,33 +1250,33 @@ body:has(.student-theme) {
 
 .student-theme .tiptap-content .tableWrapper::-webkit-scrollbar-thumb {
   border-radius: 9999px;
-  background: rgba(148, 163, 184, 0.35);
+  background: var(--student-scrollbar);
 }
 
 .student-theme .tiptap-content table {
-  background: transparent;
-  color: #e2e8f0;
+  background: var(--student-table-bg);
+  color: var(--student-table-text);
 }
 
 .student-theme .tiptap-content th,
 .student-theme .tiptap-content td {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--student-table-border);
   color: inherit;
 }
 
 .student-theme .tiptap-content th {
-  background: rgba(124, 58, 237, 0.18);
-  color: #ede9fe;
+  background: var(--student-table-head-bg);
+  color: var(--student-table-head-text);
 }
 
 .student-theme .tiptap-content tbody tr:nth-child(even) td {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--student-table-even-bg);
 }
 
 /* Rumus KaTeX statis */
 .student-theme .katex,
 .student-theme .tiptap-content .katex {
-  color: #f1f5f9;
+  color: var(--student-katex);
 }
 
 .student-theme .katex-display,
@@ -798,19 +1295,377 @@ body:has(.student-theme) {
 
 .student-theme .math-error {
   border-radius: 0.375rem;
-  background: rgba(244, 63, 94, 0.12);
+  background: var(--student-math-error-bg);
   padding: 0 0.25rem;
-  color: #fda4af;
+  color: var(--student-math-error-text);
 }
 
-/* Dropdown native gelap di dalam form siswa */
+/* Dropdown native mengikuti color-scheme tema siswa */
 .student-theme select {
-  color-scheme: dark;
+  color-scheme: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .student-theme .student-glass,
+  .student-theme .student-glass-soft,
+  .student-theme .student-glass-inset,
+  .student-theme .student-sticky-bar,
+  .student-theme .student-podium-first,
+  .student-theme .student-podium-second,
+  .student-theme .student-podium-third,
+  .student-theme .ui-input,
+  .student-theme .ui-textarea {
+    transition: none;
+  }
+
   .student-theme .student-collapse,
   .student-theme .student-chevron {
     transition: none !important;
   }
+
+  .student-theme .student-bg-layer,
+  .student-theme .student-bg-lesson-scrim {
+    transition: none;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   Helper semantik komponen siswa (hanya aktif di dalam .student-theme)
+   -------------------------------------------------------------------------- */
+.student-theme .student-heading { color: var(--student-heading); }
+.student-theme .student-text-primary { color: var(--student-text); }
+.student-theme .student-text-soft { color: var(--student-text-soft); }
+.student-theme .student-text-secondary { color: var(--student-text-secondary); }
+.student-theme .student-text-muted { color: var(--student-muted); }
+.student-theme .student-text-faint { color: var(--student-faint); }
+.student-theme .student-text-accent { color: var(--student-accent-text); }
+.student-theme .student-text-accent-strong { color: var(--student-accent-text-strong); }
+.student-theme .student-text-emerald { color: var(--student-emerald-text); }
+.student-theme .student-text-emerald-strong { color: var(--student-emerald-text-strong); }
+.student-theme .student-text-amber { color: var(--student-amber-text); }
+.student-theme .student-text-amber-strong { color: var(--student-amber-text-strong); }
+.student-theme .student-text-danger { color: var(--student-danger); }
+
+.student-theme .student-link-text {
+  color: var(--student-link);
+  transition: color 180ms ease;
+}
+.student-theme .student-link-text:hover {
+  color: var(--student-link-hover);
+}
+
+.student-theme .student-hover-tint:hover { background-color: var(--student-surface-hover); }
+.student-theme .student-hover-accent-soft:hover { background-color: var(--student-accent-bg-soft); }
+.student-theme .student-hover-border-accent:hover { border-color: var(--student-accent-border); }
+.student-theme .student-hover-border-soft:hover { border-color: var(--student-border-soft); }
+.student-theme .student-hover-border-emerald:hover { border-color: var(--student-emerald-border); }
+.student-theme .student-hover-heading:hover { color: var(--student-heading); }
+.student-theme .student-hover-text-accent:hover { color: var(--student-accent-text-strong); }
+.student-theme .student-danger-border-hover:hover { border-color: var(--student-danger-border); }
+
+.student-theme .group:hover .student-group-hover-accent {
+  color: var(--student-accent-text-strong);
+}
+
+.student-theme .student-bg-surface { background-color: var(--student-surface); }
+.student-theme .student-bg-soft { background-color: var(--student-surface-soft); }
+.student-theme .student-bg-deep { background-color: var(--student-surface-deep); }
+.student-theme .student-bg-tint { background-color: var(--student-tint-bg); }
+.student-theme .student-bg-tint-soft { background-color: var(--student-tint-bg-soft); }
+.student-theme .student-bg-accent { background-color: var(--student-accent-bg); }
+.student-theme .student-bg-emerald { background-color: var(--student-emerald-bg); }
+.student-theme .student-bg-amber { background-color: var(--student-amber-bg); }
+.student-theme .student-bg-panel-left { background-color: var(--student-panel-left-bg); }
+.student-theme .student-bg-panel-right { background-color: var(--student-panel-right-bg); }
+.student-theme .student-bg-divider { background-color: var(--student-divider); }
+.student-theme .student-bg-upload-overlay { background-color: var(--student-upload-overlay); }
+
+.student-theme .student-border { border-color: var(--student-border); }
+.student-theme .student-border-soft { border-color: var(--student-border-soft); }
+.student-theme .student-border-accent { border-color: var(--student-accent-border); }
+.student-theme .student-border-emerald { border-color: var(--student-emerald-border); }
+.student-theme .student-border-emerald-soft { border-color: var(--student-emerald-border-soft); }
+.student-theme .student-border-amber { border-color: var(--student-amber-border); }
+.student-theme .student-border-amber-soft { border-color: var(--student-amber-border-soft); }
+
+.student-theme .student-divide > * {
+  border-color: var(--student-border-soft);
+}
+
+.student-theme .student-current-outline {
+  outline: 2px solid var(--student-accent);
+  outline-offset: 2px;
+}
+
+.student-theme .student-glow { background-color: var(--student-glow-soft); }
+.student-theme .student-glow-secondary { background-color: var(--student-glow-secondary); }
+.student-theme .student-backdrop { background-color: var(--student-backdrop); }
+.student-theme .student-lightbox-backdrop {
+  background-color: var(--student-lightbox-backdrop);
+}
+
+.student-theme .student-bg-panel-left,
+.student-theme .student-bg-panel-right {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.student-theme .student-progress-track {
+  background-color: var(--student-tint-bg);
+  box-shadow: inset 0 0 0 1px var(--student-border-soft);
+}
+
+/* Scrollbar lembut untuk seluruh area siswa (tema terang & gelap) */
+.student-theme * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--student-scrollbar) transparent;
+}
+
+.student-theme *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.student-theme *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.student-theme *::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: var(--student-scrollbar);
+}
+
+.student-theme .student-category-head {
+  background-image: var(--student-category-head-bg);
+}
+
+.student-theme .student-badge-emerald,
+.student-theme .student-badge-emerald-soft,
+.student-theme .student-badge-accent,
+.student-theme .student-badge-amber,
+.student-theme .student-badge-neutral,
+.student-theme .student-chip-accent {
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.student-theme .student-badge-emerald {
+  border-color: var(--student-emerald-border);
+  background-color: var(--student-emerald-bg);
+  color: var(--student-emerald-text-strong);
+}
+
+.student-theme .student-badge-emerald-soft {
+  border-color: var(--student-emerald-border-soft);
+  background-color: var(--student-emerald-bg);
+  color: var(--student-emerald-text-strong);
+}
+
+.student-theme .student-badge-accent,
+.student-theme .student-chip-accent {
+  border-color: var(--student-accent-border);
+  background-color: var(--student-accent-bg);
+  color: var(--student-accent-text-strong);
+}
+
+.student-theme .student-badge-amber {
+  border-color: var(--student-amber-border);
+  background-color: var(--student-amber-bg);
+  color: var(--student-amber-text-strong);
+}
+
+.student-theme .student-badge-neutral {
+  border-color: var(--student-border);
+  background-color: var(--student-tint-bg);
+  color: var(--student-text-secondary);
+}
+
+.student-theme .student-tile-accent {
+  background-color: var(--student-accent-bg);
+  color: var(--student-accent-text);
+  box-shadow: inset 0 0 0 1px var(--student-accent-border);
+}
+
+.student-theme .student-tile-emerald {
+  background-color: var(--student-emerald-bg);
+  color: var(--student-emerald-text);
+  box-shadow: inset 0 0 0 1px var(--student-emerald-border-soft);
+}
+
+.student-theme .student-tile-amber {
+  background-color: var(--student-amber-bg);
+  color: var(--student-amber-text);
+  box-shadow: inset 0 0 0 1px var(--student-amber-border-soft);
+}
+
+.student-theme .student-emerald-tile {
+  background-image: linear-gradient(135deg, #34d399 0%, #14b8a6 100%);
+  color: #022c22;
+  box-shadow:
+    0 10px 22px -10px rgba(16, 185, 129, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+[data-student-theme="light"] .student-theme .student-emerald-tile {
+  background-image: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  color: #ffffff;
+  box-shadow:
+    0 8px 20px -12px rgba(5, 150, 105, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.student-theme .student-lesson-card {
+  border-color: var(--student-border-soft);
+  background-color: var(--student-surface-soft);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.student-theme .student-lesson-card:hover {
+  border-color: var(--student-accent-border);
+  background-color: var(--student-accent-bg-soft);
+}
+
+.student-theme .student-lesson-solved {
+  border-color: var(--student-emerald-border-soft);
+  background-color: var(--student-emerald-bg);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.student-theme .student-lesson-solved:hover {
+  border-color: var(--student-emerald-border);
+  background-color: var(--student-emerald-bg-strong);
+}
+
+.student-theme .student-solution-card {
+  border: 1px solid var(--student-solution-border);
+  background-color: var(--student-solution-bg);
+  box-shadow: var(--student-shadow-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.student-theme .student-emerald-notice {
+  border: 1px solid var(--student-emerald-border);
+  background-color: var(--student-emerald-bg);
+}
+
+.student-theme .student-accent-card {
+  border: 1px solid var(--student-accent-border);
+  background-color: var(--student-accent-bg-soft);
+  box-shadow: 0 14px 34px -22px var(--student-accent-glow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.student-theme .student-hint-row {
+  border: 1px solid var(--student-hint-row-border);
+  background-color: var(--student-hint-row-bg);
+  color: var(--student-hint-row-text);
+}
+.student-theme .student-hint-row .tiptap-content {
+  color: inherit;
+}
+
+.student-theme .student-avatar-chip {
+  background-color: var(--student-accent-bg);
+  color: var(--student-accent-text-strong);
+  box-shadow: 0 0 0 2px var(--student-border);
+}
+
+.student-theme .student-chrome-btn {
+  border: 1px solid var(--student-border);
+  background-color: var(--student-tint-bg);
+  color: var(--student-text);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.student-theme .student-chrome-btn:hover {
+  border-color: var(--student-accent-border);
+  background-color: var(--student-surface-hover);
+  color: var(--student-heading);
+}
+
+.student-theme .student-lightbox-img {
+  border: 1px solid var(--student-img-border);
+  border-radius: 0.75rem;
+  background-color: var(--student-img-bg);
+  padding: 0.375rem;
+}
+
+[data-student-theme="light"] .student-theme .student-lightbox-img {
+  padding: 0.25rem;
+}
+
+.student-theme .student-row-active {
+  background-color: var(--student-accent-bg-soft);
+  transition: background-color 180ms ease;
+}
+.student-theme .student-row-active:hover {
+  background-color: var(--student-accent-bg);
+}
+
+.student-theme .student-rank-1 {
+  border: 1px solid var(--student-amber-border);
+  background-color: var(--student-amber-bg);
+  color: var(--student-amber-text-strong);
+  box-shadow: 0 0 18px -8px var(--student-amber-border);
+}
+.student-theme .student-rank-2 {
+  border: 1px solid var(--student-border);
+  background-color: var(--student-tint-bg);
+  color: var(--student-text-secondary);
+}
+.student-theme .student-rank-3 {
+  border: 1px solid var(--student-amber-border-soft);
+  background-color: var(--student-amber-bg);
+  color: var(--student-amber-text);
+}
+.student-theme .student-rank-default {
+  border: 1px solid var(--student-border);
+  background-color: var(--student-tint-bg);
+  color: var(--student-text-secondary);
+}
+
+[data-student-theme="light"] .student-theme .student-rank-1 {
+  border-color: #fde68a;
+  background-color: #fffbeb;
+  color: #b45309;
+  box-shadow: none;
+}
+[data-student-theme="light"] .student-theme .student-rank-2 {
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+  color: #475569;
+}
+[data-student-theme="light"] .student-theme .student-rank-3 {
+  border-color: #fed7aa;
+  background-color: #fff7ed;
+  color: #c2410c;
+}
+
+.student-theme .student-logout-action {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.student-theme .student-sidebar-surface {
+  box-shadow: var(--student-shadow-sidebar);
 }

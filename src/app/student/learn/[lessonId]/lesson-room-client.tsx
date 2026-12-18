@@ -79,11 +79,11 @@ export default function LessonRoomClient({ lessonId }: { lessonId: string }) {
 
   if (lessonQuery.isError) {
     return (
-      <main className="flex-1 md:overflow-y-auto">
+      <main className="flex-1">
         <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-4 sm:px-6 md:pt-3">
           <Link
             href="/student/learn"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
+            className="student-link-text inline-flex items-center gap-1.5 text-xs font-semibold transition-colors duration-200"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Kembali ke Daftar Materi
@@ -107,11 +107,11 @@ export default function LessonRoomClient({ lessonId }: { lessonId: string }) {
 
   if (!currentLesson) {
     return (
-      <main className="flex-1 md:overflow-y-auto">
+      <main className="flex-1">
         <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-4 sm:px-6 md:pt-3">
           <Link
             href="/student/learn"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300 transition hover:text-violet-200"
+            className="student-link-text inline-flex items-center gap-1.5 text-xs font-semibold transition-colors duration-200"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Kembali ke Daftar Materi

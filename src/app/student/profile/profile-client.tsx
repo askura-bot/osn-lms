@@ -71,7 +71,7 @@ export default function StudentProfileClient() {
   }
 
   return (
-    <main className="flex-1 md:overflow-y-auto">
+    <main className="flex-1">
       <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-4 sm:px-6 sm:pb-10 md:pt-3">
         <ProfileForm user={user} />
       </div>
@@ -218,23 +218,21 @@ function ProfileForm({ user }: { user: User }) {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">
+          <p className="student-text-accent text-xs font-semibold uppercase tracking-wider">
             {onboarding ? "Onboarding" : "Pengaturan Akun"}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h1 className="student-heading mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
             {onboarding ? "Lengkapi Profil Siswa" : "Edit Profil"}
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
+          <p className="student-text-muted mt-2 max-w-2xl text-sm leading-6">
             {onboarding
               ? "Isi data di bawah ini untuk mengaktifkan akun belajarmu. Setelah disimpan, kamu siap mengikuti bimbingan OSN Informatika."
               : "Perbarui nama lengkap, kelas, atau foto profilmu. Username, password, dan sekolah tidak dapat diubah dari halaman ini."}
           </p>
         </div>
         <span
-          className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${
-            onboarding
-              ? "border border-amber-400/25 bg-amber-400/10 text-amber-200 ring-amber-400/20"
-              : "border border-emerald-400/25 bg-emerald-400/10 text-emerald-300 ring-emerald-400/20"
+          className={`inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+            onboarding ? "student-badge-amber" : "student-badge-emerald"
           }`}
         >
           {onboarding ? "Profil belum lengkap" : "Profil aktif"}
@@ -244,19 +242,19 @@ function ProfileForm({ user }: { user: User }) {
       <form onSubmit={handleSubmit} className={`${cardClass} space-y-8`} noValidate>
         <section className="space-y-4">
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wide text-white">Data Diri</h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <h2 className="student-heading text-sm font-bold uppercase tracking-wide">Data Diri</h2>
+            <p className="student-text-muted mt-0.5 text-xs">
               Identitas yang tampil pada leaderboard sekolahmu.
             </p>
           </div>
 
           <div>
             <label htmlFor="fullName" className={labelClass}>
-              Nama Lengkap <span className="text-rose-400">*</span>
+              Nama Lengkap <span className="student-text-danger">*</span>
             </label>
             <div className="relative">
               <UserIcon
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                className="student-text-muted pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
                 aria-hidden="true"
               />
               <input
@@ -280,7 +278,7 @@ function ProfileForm({ user }: { user: User }) {
 
           <div className="sm:max-w-xs">
             <label htmlFor="grade" className={labelClass}>
-              Kelas <span className="text-rose-400">*</span>
+              Kelas <span className="student-text-danger">*</span>
             </label>
             <select
               id="grade"
@@ -300,14 +298,14 @@ function ProfileForm({ user }: { user: User }) {
               <option value="X">X</option>
               <option value="XI">XI</option>
             </select>
-            <p className="mt-1.5 text-xs text-slate-400">Pilih tingkat kelas saat ini.</p>
+            <p className="student-text-muted mt-1.5 text-xs">Pilih tingkat kelas saat ini.</p>
           </div>
         </section>
 
-        <section className="space-y-4 border-t border-white/[0.06] pt-8">
+        <section className="student-border-soft space-y-4 border-t pt-8">
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wide text-white">Akun</h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <h2 className="student-heading text-sm font-bold uppercase tracking-wide">Akun</h2>
+            <p className="student-text-muted mt-0.5 text-xs">
               Informasi login terdaftar yang tidak dapat diubah sendiri.
             </p>
           </div>
@@ -328,7 +326,7 @@ function ProfileForm({ user }: { user: User }) {
                   className={`${inputClass} pr-10`}
                 />
                 <Lock
-                  className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="student-text-muted pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
                   aria-hidden="true"
                 />
               </div>
@@ -350,22 +348,22 @@ function ProfileForm({ user }: { user: User }) {
                   className={`${inputClass} pr-10`}
                 />
                 <Lock
-                  className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  className="student-text-muted pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
                   aria-hidden="true"
                 />
               </div>
             </div>
           </div>
-          <p className="text-xs leading-5 text-slate-400">
+          <p className="student-text-muted text-xs leading-5">
             Username dan password tidak dapat diubah dari halaman profil. Hubungi Guru/Tentor jika
             perlu bantuan.
           </p>
         </section>
 
-        <section className="space-y-4 border-t border-white/[0.06] pt-8">
+        <section className="student-border-soft space-y-4 border-t pt-8">
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wide text-white">Sekolah</h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <h2 className="student-heading text-sm font-bold uppercase tracking-wide">Sekolah</h2>
+            <p className="student-text-muted mt-0.5 text-xs">
               {onboarding
                 ? "Pilih sekolah dari daftar sekolah aktif yang telah dibuat Guru/Tentor."
                 : "Sekolah yang tercatat pada akunmu."}
@@ -376,12 +374,12 @@ function ProfileForm({ user }: { user: User }) {
             <>
               <div>
                 <label htmlFor="school" className={labelClass}>
-                  Sekolah <span className="text-rose-400">*</span>
+                  Sekolah <span className="student-text-danger">*</span>
                 </label>
 
                 {schoolsQuery.isPending ? (
                   <div
-                    className={`${inputClass} flex items-center gap-2 text-slate-400`}
+                    className={`${inputClass} student-text-muted flex items-center gap-2`}
                     role="status"
                   >
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -454,28 +452,28 @@ function ProfileForm({ user }: { user: User }) {
                     className={`${inputClass} pr-10`}
                   />
                   <Lock
-                    className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    className="student-text-muted pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
                     aria-hidden="true"
                   />
                 </div>
               </div>
-              <p className="text-xs leading-5 text-slate-400">
+              <p className="student-text-muted text-xs leading-5">
                 Sekolah terkunci permanen. Hubungi Guru/Tentor jika perlu perbaikan data sekolah.
               </p>
             </>
           )}
         </section>
 
-        <section className="space-y-4 border-t border-white/[0.06] pt-8">
+        <section className="student-border-soft space-y-4 border-t pt-8">
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wide text-white">Foto Profil</h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <h2 className="student-heading text-sm font-bold uppercase tracking-wide">Foto Profil</h2>
+            <p className="student-text-muted mt-0.5 text-xs">
               Foto otomatis dikompresi ke WebP sebelum diunggah agar cepat dimuat.
             </p>
           </div>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.05] ring-1 ring-white/5 sm:h-28 sm:w-28">
+            <div className="student-border student-bg-tint relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border sm:h-28 sm:w-28">
               {previewUrl ? (
                 <Image
                   src={previewUrl}
@@ -486,13 +484,16 @@ function ProfileForm({ user }: { user: User }) {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-slate-500">
+                <div className="student-text-muted flex h-full w-full items-center justify-center">
                   <UserIcon className="h-10 w-10" aria-hidden="true" />
                 </div>
               )}
               {uploading ? (
-                <span className="absolute inset-0 flex items-center justify-center bg-[#0b0d17]/70 backdrop-blur-[1px]">
-                  <Loader2 className="h-6 w-6 animate-spin text-violet-300" aria-hidden="true" />
+                <span className="student-bg-upload-overlay absolute inset-0 flex items-center justify-center backdrop-blur-[1px]">
+                  <Loader2
+                    className="student-text-accent h-6 w-6 animate-spin"
+                    aria-hidden="true"
+                  />
                 </span>
               ) : null}
             </div>
@@ -522,18 +523,18 @@ function ProfileForm({ user }: { user: User }) {
                   aria-label="Pilih foto profil"
                 />
                 {previewUrl && !uploading ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300">
+                  <span className="student-text-emerald inline-flex items-center gap-1 text-xs font-medium">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Foto siap
                   </span>
                 ) : null}
               </div>
-              <p className="text-xs leading-5 text-slate-400">
+              <p className="student-text-muted text-xs leading-5">
                 Pilih gambar JPG, PNG, WebP, atau GIF. Foto akan dikompresi menjadi WebP (maks.
                 150 KB, sisi terpanjang 400 px) lalu diunggah otomatis.
               </p>
               {uploadInfo ? (
-                <p className="flex items-start gap-1.5 text-xs font-medium leading-5 text-emerald-300">
+                <p className="student-text-emerald flex items-start gap-1.5 text-xs font-medium leading-5">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   {uploadInfo}
                 </p>
@@ -543,14 +544,14 @@ function ProfileForm({ user }: { user: User }) {
           </div>
         </section>
 
-        <div className="space-y-4 border-t border-white/[0.06] pt-8">
+        <div className="student-border-soft space-y-4 border-t pt-8">
           {formError ? <Alert tone="error">{formError}</Alert> : null}
           {successMessage ? <Alert tone="success">{successMessage}</Alert> : null}
 
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs leading-5 text-slate-400">
-              <span className="text-rose-400">*</span> Wajib diisi. Username, password, dan sekolah
-              dinonaktifkan saat edit profil.
+            <p className="student-text-muted text-xs leading-5">
+              <span className="student-text-danger">*</span> Wajib diisi. Username, password, dan
+              sekolah dinonaktifkan saat edit profil.
             </p>
             <Button
               type="submit"
