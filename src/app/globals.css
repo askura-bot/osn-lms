@@ -321,3 +321,496 @@ body {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   Student dark glassmorphism theme
+   Semua aturan di-scope ke .student-theme agar /admin/*, /login, /register,
+   dan halaman lain tetap memakai tema terang.
+   ========================================================================== */
+
+html:has(.student-theme),
+body:has(.student-theme) {
+  background-color: #0b0d17;
+  color-scheme: dark;
+}
+
+.student-theme {
+  --student-bg: #0b0d17;
+  --student-bg-alt: #0f1222;
+  --student-surface: rgba(22, 24, 42, 0.72);
+  --student-surface-soft: rgba(32, 35, 58, 0.55);
+  --student-surface-deep: rgba(9, 12, 22, 0.46);
+  --student-border: rgba(255, 255, 255, 0.08);
+  --student-border-soft: rgba(255, 255, 255, 0.06);
+  --student-text: #f8fafc;
+  --student-text-soft: #e2e8f0;
+  --student-muted: #94a3b8;
+  --student-accent: #a855f7;
+  --student-accent-strong: #7c3aed;
+  --student-emerald: #34d399;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100vh;
+  flex: 1 1 0%;
+  flex-direction: column;
+  color: var(--student-text);
+  color-scheme: dark;
+  background:
+    radial-gradient(58rem 38rem at 6% -8%, rgba(124, 58, 237, 0.2), transparent 62%),
+    radial-gradient(50rem 34rem at 102% 6%, rgba(99, 102, 241, 0.16), transparent 60%),
+    radial-gradient(44rem 32rem at 48% 112%, rgba(168, 85, 247, 0.1), transparent 64%),
+    linear-gradient(180deg, #0b0d17 0%, #0f1222 55%, #0b0d17 100%);
+}
+
+.student-theme :where(a, button, input, select, textarea):focus-visible {
+  outline-color: #c084fc;
+}
+
+/* Kontainer utama: dark indigo-slate semi transparan + blur ringan */
+.student-theme .student-glass,
+.student-theme .ui-card {
+  border: 1px solid var(--student-border);
+  background: var(--student-surface);
+  box-shadow:
+    0 24px 60px -30px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Inner surface untuk baris/item di dalam kontainer (tanpa blur) */
+.student-theme .student-glass-soft {
+  border: 1px solid var(--student-border-soft);
+  background: var(--student-surface-soft);
+}
+
+.student-theme .student-glass-inset {
+  border: 1px solid var(--student-border-soft);
+  background: var(--student-surface-deep);
+}
+
+.student-theme .student-sticky-bar {
+  border-color: var(--student-border);
+  background: rgba(11, 13, 23, 0.86);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Podium leaderboard: glow emas, perak, perunggu yang halus */
+.student-theme .student-podium-first,
+.student-theme .student-podium-second,
+.student-theme .student-podium-third {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.student-theme .student-podium-first {
+  border: 1px solid rgba(252, 211, 77, 0.32);
+  background: linear-gradient(
+    180deg,
+    rgba(251, 191, 36, 0.16) 0%,
+    rgba(22, 24, 42, 0.78) 58%,
+    rgba(15, 18, 34, 0.82) 100%
+  );
+  box-shadow:
+    0 26px 60px -28px rgba(251, 191, 36, 0.48),
+    0 0 36px -20px rgba(251, 191, 36, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.student-theme .student-podium-second {
+  border: 1px solid rgba(203, 213, 225, 0.24);
+  background: linear-gradient(
+    180deg,
+    rgba(203, 213, 225, 0.12) 0%,
+    rgba(22, 24, 42, 0.78) 58%,
+    rgba(15, 18, 34, 0.82) 100%
+  );
+  box-shadow:
+    0 24px 55px -28px rgba(148, 163, 184, 0.4),
+    0 0 32px -22px rgba(203, 213, 225, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.student-theme .student-podium-third {
+  border: 1px solid rgba(251, 146, 60, 0.28);
+  background: linear-gradient(
+    180deg,
+    rgba(251, 146, 60, 0.14) 0%,
+    rgba(22, 24, 42, 0.78) 58%,
+    rgba(15, 18, 34, 0.82) 100%
+  );
+  box-shadow:
+    0 24px 55px -28px rgba(180, 83, 9, 0.45),
+    0 0 32px -22px rgba(251, 146, 60, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Shared UI primitives, hanya aktif di dalam .student-theme */
+.student-theme .ui-button {
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out,
+    box-shadow 180ms ease-out,
+    transform 180ms ease-out;
+}
+
+.student-theme .ui-button--primary {
+  border: 1px solid rgba(196, 181, 253, 0.32);
+  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  color: #ffffff;
+  box-shadow:
+    0 12px 30px -12px rgba(168, 85, 247, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.student-theme .ui-button--primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #8b5cf6 0%, #c084fc 100%);
+  box-shadow:
+    0 16px 36px -12px rgba(168, 85, 247, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.student-theme .ui-button--primary:disabled {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.55), rgba(168, 85, 247, 0.5));
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.student-theme .ui-button--secondary {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(32, 35, 58, 0.72);
+  color: var(--student-text-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.student-theme .ui-button--secondary:hover:not(:disabled) {
+  border-color: rgba(168, 85, 247, 0.42);
+  background: rgba(48, 43, 82, 0.8);
+  color: #ffffff;
+}
+
+.student-theme .ui-button--secondary:disabled {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(32, 35, 58, 0.4);
+  color: rgba(203, 213, 225, 0.55);
+}
+
+.student-theme .ui-button--ghost {
+  color: #cbd5e1;
+}
+
+.student-theme .ui-button--ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+
+.student-theme .ui-button--danger {
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  background: linear-gradient(135deg, #e11d48 0%, #fb7185 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 28px -14px rgba(244, 63, 94, 0.8);
+}
+
+.student-theme .ui-button--danger:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f43f5e 0%, #fda4af 100%);
+  color: #ffffff;
+}
+
+.student-theme .ui-button--success {
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  background: linear-gradient(135deg, #059669 0%, #34d399 100%);
+  color: #052e1c;
+  box-shadow: 0 12px 28px -14px rgba(52, 211, 153, 0.75);
+}
+
+.student-theme .ui-button--success:hover:not(:disabled) {
+  background: linear-gradient(135deg, #10b981 0%, #6ee7b7 100%);
+  color: #052e1c;
+}
+
+.student-theme .ui-input,
+.student-theme .ui-textarea {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 18, 34, 0.72);
+  color: var(--student-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.student-theme .ui-input::placeholder,
+.student-theme .ui-textarea::placeholder {
+  color: #64748b;
+}
+
+.student-theme .ui-input:focus,
+.student-theme .ui-textarea:focus {
+  border-color: rgba(192, 132, 252, 0.72);
+  box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.14);
+}
+
+.student-theme .ui-input:disabled,
+.student-theme .ui-textarea:disabled {
+  border-color: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--student-muted);
+  opacity: 1;
+}
+
+.student-theme select.ui-input option {
+  background-color: #0f1222;
+  color: #f1f5f9;
+}
+
+.student-theme .ui-label {
+  color: #cbd5e1;
+}
+
+.student-theme .ui-alert {
+  border-width: 1px;
+  border-style: solid;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.student-theme .ui-alert--error {
+  border-color: rgba(251, 113, 133, 0.3);
+  background: rgba(244, 63, 94, 0.12);
+  color: #fecdd3;
+}
+
+.student-theme .ui-alert--error svg {
+  color: #fb7185;
+}
+
+.student-theme .ui-alert--success {
+  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(16, 185, 129, 0.12);
+  color: #a7f3d0;
+}
+
+.student-theme .ui-alert--success svg {
+  color: var(--student-emerald);
+}
+
+.student-theme .ui-alert--warning {
+  border-color: rgba(251, 191, 36, 0.3);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fde68a;
+}
+
+.student-theme .ui-alert--warning svg {
+  color: #fbbf24;
+}
+
+.student-theme .ui-alert--info {
+  border-color: rgba(56, 189, 248, 0.3);
+  background: rgba(14, 165, 233, 0.12);
+  color: #bae6fd;
+}
+
+.student-theme .ui-alert--info svg {
+  color: #38bdf8;
+}
+
+.student-theme .ui-fullpage-loader {
+  background: transparent;
+  color: var(--student-muted);
+}
+
+.student-theme .ui-fullpage-loader svg {
+  color: var(--student-accent);
+}
+
+/* Konten kaya (HTML materi, soal, pembahasan, petunjuk) */
+.student-theme .tiptap-content {
+  color: var(--student-text-soft);
+}
+
+.student-theme .tiptap-content h1,
+.student-theme .tiptap-content h2,
+.student-theme .tiptap-content h3,
+.student-theme .tiptap-content h4,
+.student-theme .tiptap-content h5,
+.student-theme .tiptap-content h6 {
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.student-theme .tiptap-content p,
+.student-theme .tiptap-content li,
+.student-theme .tiptap-content td,
+.student-theme .tiptap-content th {
+  color: inherit;
+}
+
+.student-theme .tiptap-content strong {
+  color: #ffffff;
+}
+
+.student-theme .tiptap-content a {
+  color: #c4b5fd;
+  text-decoration: underline;
+  text-decoration-color: rgba(196, 181, 253, 0.5);
+  text-underline-offset: 2px;
+}
+
+.student-theme .tiptap-content a:hover {
+  color: #ede9fe;
+}
+
+.student-theme .tiptap-content ul,
+.student-theme .tiptap-content ol {
+  padding-left: 1.35rem;
+}
+
+.student-theme .tiptap-content li::marker {
+  color: #a78bfa;
+}
+
+.student-theme .tiptap-content blockquote {
+  border-left: 3px solid #a855f7;
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: rgba(124, 58, 237, 0.08);
+  padding: 0.6rem 0.9rem;
+  color: #cbd5e1;
+}
+
+.student-theme .tiptap-content code {
+  border: 1px solid rgba(168, 85, 247, 0.18);
+  border-radius: 0.375rem;
+  background: rgba(168, 85, 247, 0.14);
+  padding: 0.1rem 0.35rem;
+  color: #ede9fe;
+}
+
+.student-theme .tiptap-content pre {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.875rem;
+  background: #090c16;
+  padding: 0.9rem 1rem;
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.student-theme .tiptap-content pre code {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+.student-theme .tiptap-content hr {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Gambar diagram/soal: pembungkus terang tipis agar garis gelap tetap jelas */
+.student-theme .tiptap-content img {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: auto;
+  margin: 0.75rem 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.875rem;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 0.375rem;
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+}
+
+.student-theme .lesson-content img:hover {
+  box-shadow:
+    0 14px 34px -16px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(168, 85, 247, 0.35);
+}
+
+.student-theme .tiptap-content th img,
+.student-theme .tiptap-content td img {
+  margin: 0.25rem 0;
+}
+
+/* Tabel konten: border halus, header kontras lembut, scroll horizontal mobile */
+.student-theme .tiptap-content .tableWrapper {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.75rem;
+  background: rgba(9, 12, 22, 0.4);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.student-theme .tiptap-content .tableWrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.student-theme .tiptap-content .tableWrapper::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.student-theme .tiptap-content table {
+  background: transparent;
+  color: #e2e8f0;
+}
+
+.student-theme .tiptap-content th,
+.student-theme .tiptap-content td {
+  border-color: rgba(255, 255, 255, 0.1);
+  color: inherit;
+}
+
+.student-theme .tiptap-content th {
+  background: rgba(124, 58, 237, 0.18);
+  color: #ede9fe;
+}
+
+.student-theme .tiptap-content tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Rumus KaTeX statis */
+.student-theme .katex,
+.student-theme .tiptap-content .katex {
+  color: #f1f5f9;
+}
+
+.student-theme .katex-display,
+.student-theme .tiptap-content .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+.student-theme .math-block {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.student-theme .math-error {
+  border-radius: 0.375rem;
+  background: rgba(244, 63, 94, 0.12);
+  padding: 0 0.25rem;
+  color: #fda4af;
+}
+
+/* Dropdown native gelap di dalam form siswa */
+.student-theme select {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-theme .student-collapse,
+  .student-theme .student-chevron {
+    transition: none !important;
+  }
+}

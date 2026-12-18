@@ -33,14 +33,14 @@ export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#05060c]/90 p-3 backdrop-blur-md sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={alt || "Pratinjau gambar"}
       onClick={onClose}
     >
       <div
-        className="flex max-h-full w-full max-w-6xl min-h-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/70 shadow-2xl"
+        className="student-glass flex max-h-full w-full max-w-6xl min-h-0 flex-col overflow-hidden rounded-2xl shadow-2xl shadow-black/60"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4 py-3 text-white">
@@ -51,7 +51,7 @@ export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
             <button
               type="button"
               onClick={() => setZoomed((current) => !current)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-3 text-xs font-semibold text-white transition hover:border-violet-400/40 hover:bg-white/[0.12] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
               aria-label={zoomed ? "Perkecil gambar" : "Perbesar gambar"}
             >
               {zoomed ? (
@@ -65,7 +65,7 @@ export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
               ref={closeButtonRef}
               type="button"
               onClick={onClose}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-xs font-semibold text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.06] px-3 text-xs font-semibold text-white transition hover:border-violet-400/40 hover:bg-white/[0.12] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
               aria-label="Tutup pratinjau gambar"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -82,8 +82,8 @@ export function ImageLightbox({ src, alt, onClose }: ImageLightboxProps) {
             onClick={() => setZoomed((current) => !current)}
             className={
               zoomed
-                ? "m-auto cursor-zoom-out rounded-lg object-contain"
-                : "m-auto max-h-[76vh] max-w-full cursor-zoom-in rounded-lg object-contain"
+                ? "m-auto cursor-zoom-out rounded-xl border border-white/15 bg-white/95 object-contain p-1.5"
+                : "m-auto max-h-[76vh] max-w-full cursor-zoom-in rounded-xl border border-white/15 bg-white/95 object-contain p-1.5"
             }
             style={
               zoomed

@@ -7,5 +7,9 @@ import StudentShell from "./student-shell";
 export const instant = false;
 
 export default function StudentLayout({ children }: { children: ReactNode }) {
-  return <StudentShell>{children}</StudentShell>;
+  return (
+    <div className="student-theme flex min-h-screen flex-1 flex-col">
+      <StudentShell>{children}</StudentShell>
+    </div>
+  );
 }
