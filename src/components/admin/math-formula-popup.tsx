@@ -44,7 +44,6 @@ export default function MathFormulaPopup({ onClose, onInsert }: MathFormulaPopup
     field.style.border = "none";
     field.style.outline = "none";
     field.style.background = "transparent";
-    field.style.color = "#0f172a";
 
     const handleInput = () => {
       setFieldValue(field.getValue("latex"));
@@ -107,10 +106,10 @@ export default function MathFormulaPopup({ onClose, onInsert }: MathFormulaPopup
               type="button"
               aria-pressed={displayMode === "inline"}
               onClick={() => setDisplayMode("inline")}
-              className={`rounded-xl border px-3 py-2 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+              className={`rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
                 displayMode === "inline"
-                  ? "border-indigo-300 bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                  ? "border-[color:var(--admin-accent-border)] bg-[color:var(--admin-accent-bg)] text-[color:var(--admin-accent-text)] ring-1 ring-[color:var(--admin-accent-border)]"
+                  : "border-[color:var(--admin-border)] bg-[color:var(--admin-surface)] text-[color:var(--admin-text-secondary)] hover:border-[color:var(--admin-accent-border)] hover:bg-[color:var(--admin-surface-hover)]"
               }`}
             >
               <span className="block text-xs font-semibold">Inline</span>
@@ -122,10 +121,10 @@ export default function MathFormulaPopup({ onClose, onInsert }: MathFormulaPopup
               type="button"
               aria-pressed={displayMode === "block"}
               onClick={() => setDisplayMode("block")}
-              className={`rounded-xl border px-3 py-2 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+              className={`rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
                 displayMode === "block"
-                  ? "border-indigo-300 bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                  ? "border-[color:var(--admin-accent-border)] bg-[color:var(--admin-accent-bg)] text-[color:var(--admin-accent-text)] ring-1 ring-[color:var(--admin-accent-border)]"
+                  : "border-[color:var(--admin-border)] bg-[color:var(--admin-surface)] text-[color:var(--admin-text-secondary)] hover:border-[color:var(--admin-accent-border)] hover:bg-[color:var(--admin-surface-hover)]"
               }`}
             >
               <span className="block text-xs font-semibold">Blok</span>
@@ -140,19 +139,26 @@ export default function MathFormulaPopup({ onClose, onInsert }: MathFormulaPopup
           <span className={labelClass}>Ekspresi Matematika</span>
           <div
             ref={containerRef}
-            className="min-h-28 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10"
+            className="min-h-28 rounded-xl border border-[color:var(--admin-input-border)] bg-[color:var(--admin-input-bg)] p-3 shadow-sm transition-[border-color,box-shadow] focus-within:border-[color:var(--admin-input-focus-border)] focus-within:ring-4 focus-within:ring-[color:var(--admin-input-focus-ring)]"
           />
-          <p className="mt-1.5 text-xs leading-5 text-slate-500">
-            Ketik LaTeX langsung (contoh: <code>\frac{"{a}{b}"}</code> atau{" "}
-            <code>x^2 + y^2</code>) atau gunakan tombol keyboard matematika pada kolom input.
+          <p className="admin-text-muted mt-1.5 text-xs leading-5">
+            Ketik LaTeX langsung (contoh:{" "}
+            <code className="rounded border border-[color:var(--admin-inline-code-border)] bg-[color:var(--admin-inline-code-bg)] px-1 py-0.5 font-mono text-[11px] text-[color:var(--admin-inline-code-text)]">
+              \frac{"{a}{b}"}
+            </code>{" "}
+            atau{" "}
+            <code className="rounded border border-[color:var(--admin-inline-code-border)] bg-[color:var(--admin-inline-code-bg)] px-1 py-0.5 font-mono text-[11px] text-[color:var(--admin-inline-code-text)]">
+              x^2 + y^2
+            </code>
+            ) atau gunakan tombol keyboard matematika pada kolom input.
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <div className="admin-surface-soft rounded-xl p-3">
+          <p className="admin-text-muted text-[11px] font-semibold uppercase tracking-wider">
             Pratinjau KaTeX Statis
           </p>
-          <div className="mt-2 overflow-x-auto text-slate-900">
+          <div className="mt-2 overflow-x-auto text-[color:var(--admin-katex)]">
             {trimmedPreview ? (
               <div
                 className={displayMode === "block" ? "text-center" : "inline-block"}
@@ -161,7 +167,7 @@ export default function MathFormulaPopup({ onClose, onInsert }: MathFormulaPopup
                 }}
               />
             ) : (
-              <p className="text-xs text-slate-400">Pratinjau rumus akan muncul di sini.</p>
+              <p className="admin-text-faint text-xs">Pratinjau rumus akan muncul di sini.</p>
             )}
           </div>
         </div>

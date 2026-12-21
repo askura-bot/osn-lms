@@ -272,7 +272,7 @@ export default function TiptapField({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm transition focus-within:border-indigo-300 focus-within:ring-4 focus-within:ring-indigo-500/10">
+    <div className="rounded-xl border border-[color:var(--admin-input-border)] bg-[color:var(--admin-input-bg)] shadow-sm transition-[border-color,box-shadow] focus-within:border-[color:var(--admin-input-focus-border)] focus-within:ring-4 focus-within:ring-[color:var(--admin-input-focus-ring)]">
       <EditorToolbar
         editor={editor}
         uploadingCount={uploadingCount}
@@ -280,7 +280,7 @@ export default function TiptapField({
         onPickImage={handlePickImage}
       />
       {uploadingCount > 0 ? (
-        <div className="flex items-center gap-2 border-b border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-xs font-medium text-indigo-700">
+        <div className="flex items-center gap-2 border-b border-[color:var(--admin-accent-border)] bg-[color:var(--admin-accent-bg)] px-3 py-1.5 text-xs font-medium text-[color:var(--admin-accent-text)]">
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           Mengompres &amp; mengunggah gambar...
         </div>
@@ -289,7 +289,7 @@ export default function TiptapField({
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center gap-2 border-b border-emerald-100 bg-emerald-50/80 px-3 py-1.5 text-xs font-medium text-emerald-700"
+          className="flex items-center gap-2 border-b border-[color:var(--admin-emerald-border)] bg-[color:var(--admin-emerald-bg)] px-3 py-1.5 text-xs font-medium text-[color:var(--admin-emerald-text)]"
         >
           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
           {latexNotice}
@@ -297,7 +297,7 @@ export default function TiptapField({
       ) : null}
       <EditorContent editor={editor} />
       {uploadError ? (
-        <div className="border-t border-slate-100 p-3">
+        <div className="border-t border-[color:var(--admin-divider)] p-3">
           <Alert tone="error">{uploadError}</Alert>
         </div>
       ) : null}
@@ -335,10 +335,8 @@ function ToolbarButton({
       disabled={disabled}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-35 ${
-        active
-          ? "bg-indigo-100 text-indigo-700"
-          : "text-slate-500 hover:bg-white hover:text-slate-800"
+      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-35 ${
+        active ? "admin-toolbar-btn-active" : "admin-toolbar-btn"
       }`}
     >
       {children}
@@ -347,7 +345,7 @@ function ToolbarButton({
 }
 
 function ToolbarDivider() {
-  return <span className="mx-1 h-5 w-px bg-slate-200" aria-hidden="true" />;
+  return <span className="mx-1 h-5 w-px bg-[color:var(--admin-border)]" aria-hidden="true" />;
 }
 
 function TableActionButton({
@@ -373,10 +371,10 @@ function TableActionButton({
       disabled={disabled}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className={`inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 text-[11px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-35 ${
+      className={`inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 text-[11px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-35 ${
         danger
-          ? "text-rose-600 hover:bg-rose-50 hover:text-rose-700"
-          : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+          ? "text-[color:var(--admin-danger-text)] hover:bg-[color:var(--admin-danger-bg)] hover:text-[color:var(--admin-danger-text-strong)]"
+          : "text-[color:var(--admin-text-secondary)] hover:bg-[color:var(--admin-accent-bg)] hover:text-[color:var(--admin-accent-text)]"
       }`}
     >
       {children}
@@ -394,15 +392,15 @@ function TableContextBar({ editor, state }: { editor: Editor; state: { canMerge:
     <div
       role="toolbar"
       aria-label="Kontrol tabel"
-      className="table-controls-scroll flex flex-nowrap items-center gap-1 overflow-x-auto border-t border-indigo-100 bg-indigo-50 px-2 py-1.5"
+      className="table-controls-scroll flex flex-nowrap items-center gap-1 overflow-x-auto border-t border-[color:var(--admin-border)] bg-[color:var(--admin-accent-bg-soft)] px-2 py-1.5"
     >
-      <span className="mr-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-1 text-[10px] font-bold uppercase tracking-wider text-indigo-700">
+      <span className="mr-1 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-1 text-[10px] font-bold uppercase tracking-wider text-[color:var(--admin-accent-text)]">
         <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
         Tabel
       </span>
 
-      <div className="flex shrink-0 items-center gap-0.5 rounded-lg bg-white/70 p-0.5 ring-1 ring-indigo-100">
-        <span className="whitespace-nowrap px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="admin-toolbar-chip flex shrink-0 items-center gap-0.5 rounded-lg p-0.5">
+        <span className="whitespace-nowrap px-1 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--admin-faint)]">
           Baris
         </span>
         <TableActionButton
@@ -428,8 +426,8 @@ function TableContextBar({ editor, state }: { editor: Editor; state: { canMerge:
         </TableActionButton>
       </div>
 
-      <div className="flex shrink-0 items-center gap-0.5 rounded-lg bg-white/70 p-0.5 ring-1 ring-indigo-100">
-        <span className="whitespace-nowrap px-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="admin-toolbar-chip flex shrink-0 items-center gap-0.5 rounded-lg p-0.5">
+        <span className="whitespace-nowrap px-1 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--admin-faint)]">
           Kolom
         </span>
         <TableActionButton
@@ -455,7 +453,7 @@ function TableContextBar({ editor, state }: { editor: Editor; state: { canMerge:
         </TableActionButton>
       </div>
 
-      <div className="flex shrink-0 items-center gap-0.5 rounded-lg bg-white/70 p-0.5 ring-1 ring-indigo-100">
+      <div className="admin-toolbar-chip flex shrink-0 items-center gap-0.5 rounded-lg p-0.5">
         <TableActionButton
           label="Gabung"
           title="Gabung sel terpilih"
@@ -545,8 +543,8 @@ function EditorToolbar({
   const disabled = !editor;
 
   return (
-    <div className="sticky top-[var(--admin-header-offset,6.8125rem)] z-10 rounded-t-xl border-b border-slate-200 bg-white/95 shadow-[0_4px_12px_-6px_rgba(15,23,42,0.18)] backdrop-blur-sm">
-      <div className="flex flex-wrap items-center gap-0.5 bg-slate-50 px-2 py-1.5">
+    <div className="admin-toolbar sticky top-[var(--admin-sticky-offset)] z-10 rounded-t-xl border-b">
+      <div className="admin-toolbar-row flex flex-wrap items-center gap-0.5 px-2 py-1.5">
       <ToolbarButton
         label="Urungkan"
         disabled={disabled || !active.canUndo}
@@ -673,7 +671,7 @@ function EditorToolbar({
 
       <div className="ml-auto flex flex-wrap items-center gap-1.5">
         {uploadingCount > 0 ? (
-          <span className="inline-flex items-center gap-1.5 px-1 text-[11px] font-medium text-indigo-600">
+          <span className="inline-flex items-center gap-1.5 px-1 text-[11px] font-medium text-[color:var(--admin-accent-text)]">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             Mengunggah
           </span>
@@ -684,7 +682,7 @@ function EditorToolbar({
           onClick={onPickImage}
           disabled={disabled}
           title="Sisipkan gambar (klik tombol, drag & drop, atau paste screenshot)"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-2.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[color:var(--admin-surface)] px-2.5 text-xs font-semibold text-[color:var(--admin-text-secondary)] ring-1 ring-[color:var(--admin-border-soft)] transition-colors hover:bg-[color:var(--admin-accent-bg)] hover:text-[color:var(--admin-accent-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
           Gambar
@@ -695,7 +693,7 @@ function EditorToolbar({
           onClick={onOpenFormula}
           disabled={disabled}
           title="Sisipkan rumus matematika"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-2.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[color:var(--admin-surface)] px-2.5 text-xs font-semibold text-[color:var(--admin-text-secondary)] ring-1 ring-[color:var(--admin-border-soft)] transition-colors hover:bg-[color:var(--admin-accent-bg)] hover:text-[color:var(--admin-accent-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Sigma className="h-3.5 w-3.5" aria-hidden="true" />
           Rumus

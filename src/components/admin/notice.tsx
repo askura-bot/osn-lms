@@ -26,7 +26,7 @@ export function AdminNotice({
           type="button"
           onClick={onDismiss}
           aria-label="Tutup notifikasi"
-          className="-mr-1 -mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-current/70 transition hover:bg-black/5 hover:text-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
+          className="-mr-1 -mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-current/70 transition-colors hover:bg-[color:var(--admin-surface-hover)] hover:text-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

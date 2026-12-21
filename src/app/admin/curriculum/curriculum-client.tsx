@@ -30,6 +30,7 @@ import {
   type LessonModalTarget,
 } from "@/components/admin/curriculum-modals";
 import { AdminNotice, type AdminNoticeData } from "@/components/admin/notice";
+import WelcomeBanner from "@/components/admin/welcome-banner";
 import { Alert, Button } from "@/components/ui";
 import { api, getErrorMessage } from "@/lib/api";
 
@@ -165,20 +166,8 @@ export default function AdminCurriculumPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-          Manajemen Kurikulum
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          Kurikulum &amp; Materi
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">
-          Kelola hierarki Sekolah → Bidang Utama → Sub-Bidang → Materi. Pilih item pada tiap kolom
-          untuk menelusuri isi folder, atau gunakan tombol aksi untuk menambah, mengedit, mengatur
-          urutan, menduplikasi, dan menghapus.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <WelcomeBanner />
 
       <AdminNotice notice={notice} onDismiss={() => setNotice(null)} />
 
@@ -212,21 +201,21 @@ export default function AdminCurriculumPage() {
                 return (
                   <li
                     key={school.id}
-                    className={`rounded-xl border p-1.5 transition ${
-                      active
-                        ? "border-indigo-200 bg-indigo-50"
-                        : "border-transparent hover:border-slate-200 hover:bg-slate-50/70"
+                    className={`admin-list-row rounded-xl border p-1.5 ${
+                      active ? "admin-list-row-active" : "admin-list-row-idle"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => selectSchool(school.id)}
                       aria-pressed={active}
-                      className="flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                      className="flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                       <span
                         className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
-                          active ? "bg-white text-indigo-600 shadow-sm" : "bg-slate-100 text-slate-500"
+                          active
+                            ? "bg-[color:var(--admin-surface-solid)] text-[color:var(--admin-accent-text)] shadow-sm"
+                            : "bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-text-secondary)]"
                         }`}
                       >
                         <School className="h-3.5 w-3.5" aria-hidden="true" />
@@ -234,18 +223,18 @@ export default function AdminCurriculumPage() {
                       <span className="min-w-0 flex-1">
                         <span
                           className={`block break-words text-sm font-semibold leading-5 ${
-                            active ? "text-indigo-800" : "text-slate-800"
+                            active ? "admin-text-accent" : "admin-heading"
                           }`}
                         >
                           {school.name}
                         </span>
                         {school.description ? (
-                          <span className="mt-0.5 line-clamp-1 block text-xs text-slate-500">
+                          <span className="admin-text-muted mt-0.5 line-clamp-1 block text-xs">
                             {school.description}
                           </span>
                         ) : null}
                         {!school.is_active ? (
-                          <span className="mt-1 inline-flex items-center rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200">
+                          <span className="admin-badge admin-badge-neutral mt-1 inline-flex items-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold">
                             Nonaktif
                           </span>
                         ) : null}
@@ -337,28 +326,28 @@ export default function AdminCurriculumPage() {
                 return (
                   <li
                     key={category.id}
-                    className={`rounded-xl border p-1.5 transition ${
-                      active
-                        ? "border-indigo-200 bg-indigo-50"
-                        : "border-transparent hover:border-slate-200 hover:bg-slate-50/70"
+                    className={`admin-list-row rounded-xl border p-1.5 ${
+                      active ? "admin-list-row-active" : "admin-list-row-idle"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => selectCategory(category.id)}
                       aria-pressed={active}
-                      className="flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                      className="flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                       <span
                         className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
-                          active ? "bg-white text-indigo-600 shadow-sm" : "bg-slate-100 text-slate-500"
+                          active
+                            ? "bg-[color:var(--admin-surface-solid)] text-[color:var(--admin-accent-text)] shadow-sm"
+                            : "bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-text-secondary)]"
                         }`}
                       >
                         <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                       <span
                         className={`min-w-0 flex-1 break-words text-sm font-semibold leading-5 ${
-                          active ? "text-indigo-800" : "text-slate-800"
+                          active ? "admin-text-accent" : "admin-heading"
                         }`}
                       >
                         {category.title}
@@ -470,28 +459,28 @@ export default function AdminCurriculumPage() {
                 return (
                   <li
                     key={subcategory.id}
-                    className={`rounded-xl border p-1.5 transition ${
-                      active
-                        ? "border-indigo-200 bg-indigo-50"
-                        : "border-transparent hover:border-slate-200 hover:bg-slate-50/70"
+                    className={`admin-list-row rounded-xl border p-1.5 ${
+                      active ? "admin-list-row-active" : "admin-list-row-idle"
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => selectSubcategory(subcategory.id)}
                       aria-pressed={active}
-                      className="flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                      className="flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                       <span
                         className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
-                          active ? "bg-white text-indigo-600 shadow-sm" : "bg-slate-100 text-slate-500"
+                          active
+                            ? "bg-[color:var(--admin-surface-solid)] text-[color:var(--admin-accent-text)] shadow-sm"
+                            : "bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-text-secondary)]"
                         }`}
                       >
                         <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                       <span
                         className={`min-w-0 flex-1 break-words text-sm font-semibold leading-5 ${
-                          active ? "text-indigo-800" : "text-slate-800"
+                          active ? "admin-text-accent" : "admin-heading"
                         }`}
                       >
                         {subcategory.title}
@@ -601,25 +590,23 @@ export default function AdminCurriculumPage() {
                 return (
                   <li
                     key={lesson.id}
-                    className="rounded-xl border border-slate-200/80 bg-white p-2.5 shadow-sm shadow-slate-900/[0.02] transition hover:border-slate-300"
+                    className="admin-card admin-hover-border-accent rounded-xl p-2.5"
                   >
                     <Link
                       href={`/admin/lessons/${lesson.id}/edit`}
-                      className="line-clamp-2 break-words text-sm font-semibold leading-5 text-slate-800 transition hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                      className="admin-heading admin-hover-accent line-clamp-2 break-words text-sm font-semibold leading-5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                       {lesson.title}
                     </Link>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${
-                          published
-                            ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-                            : "bg-amber-50 text-amber-700 ring-amber-200"
+                        className={`admin-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          published ? "admin-badge-emerald" : "admin-badge-amber"
                         }`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
-                            published ? "bg-emerald-500" : "bg-amber-500"
+                            published ? "admin-dot-emerald" : "admin-dot-amber"
                           }`}
                           aria-hidden="true"
                         />
@@ -627,13 +614,13 @@ export default function AdminCurriculumPage() {
                       </span>
                       <span
                         title={`1 poin dasar + ${lesson.hint_count} petunjuk`}
-                        className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-indigo-100"
+                        className="admin-badge admin-badge-accent inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold"
                       >
                         <Star className="h-3 w-3" aria-hidden="true" />
                         Maks. {maxPoints} poin
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-500">
+                    <p className="admin-text-muted mt-1 text-[11px]">
                       {lesson.hint_count} petunjuk · Total poin maksimal 1 + {lesson.hint_count}
                     </p>
                     <RowActions
@@ -747,15 +734,17 @@ function ColumnShell({
   children: ReactNode;
 }) {
   return (
-    <section className="flex min-h-[24rem] flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03]">
-      <div className="flex items-start justify-between gap-2 border-b border-slate-100 px-4 py-3">
+    <section className="admin-card flex min-h-[24rem] flex-col overflow-hidden rounded-2xl">
+      <div className="flex items-start justify-between gap-2 border-b border-[color:var(--admin-divider)] px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color:var(--admin-accent-bg)] text-[color:var(--admin-accent-text)]">
             {icon}
           </span>
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-bold tracking-tight text-slate-900">{title}</h2>
-            {countLabel ? <p className="text-[11px] text-slate-500">{countLabel}</p> : null}
+            <h2 className="admin-heading truncate text-sm font-bold tracking-tight">{title}</h2>
+            {countLabel ? (
+              <p className="admin-text-muted text-[11px]">{countLabel}</p>
+            ) : null}
           </div>
         </div>
         <Button
@@ -778,18 +767,18 @@ function ColumnShell({
 function ColumnEmpty({ icon, text }: { icon: ReactNode; text: string }) {
   return (
     <div className="flex h-full min-h-52 flex-col items-center justify-center gap-2 px-4 py-8 text-center">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-400 ring-1 ring-slate-100">
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-faint)] ring-1 ring-[color:var(--admin-border-soft)]">
         {icon}
       </span>
-      <p className="max-w-[15rem] text-xs leading-5 text-slate-500">{text}</p>
+      <p className="admin-text-muted max-w-[15rem] text-xs leading-5">{text}</p>
     </div>
   );
 }
 
 function ColumnLoading({ label }: { label: string }) {
   return (
-    <div className="flex min-h-52 flex-col items-center justify-center gap-2 text-xs text-slate-500">
-      <Loader2 className="h-5 w-5 animate-spin text-indigo-600" aria-hidden="true" />
+    <div className="admin-text-muted flex min-h-52 flex-col items-center justify-center gap-2 text-xs">
+      <Loader2 className="h-5 w-5 animate-spin text-[color:var(--admin-accent)]" aria-hidden="true" />
       <p>{label}</p>
     </div>
   );
@@ -817,7 +806,7 @@ interface RowAction {
 
 function RowActions({ actions }: { actions: RowAction[] }) {
   return (
-    <div className="mt-1 flex items-center justify-end gap-0.5 border-t border-slate-100 pt-1">
+    <div className="mt-1 flex items-center justify-end gap-0.5 border-t border-[color:var(--admin-divider)] pt-1">
       {actions.map((action) => (
         <button
           key={action.label}
@@ -826,12 +815,12 @@ function RowActions({ actions }: { actions: RowAction[] }) {
           aria-label={action.label}
           onClick={action.onClick}
           disabled={action.disabled}
-          className={`flex h-7 w-7 items-center justify-center rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-35 ${
+          className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-35 ${
             action.tone === "danger"
-              ? "text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+              ? "text-[color:var(--admin-faint)] hover:bg-[color:var(--admin-danger-bg)] hover:text-[color:var(--admin-danger-text)]"
               : action.tone === "primary"
-                ? "text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"
-                : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                ? "text-[color:var(--admin-faint)] hover:bg-[color:var(--admin-accent-bg)] hover:text-[color:var(--admin-accent-text)]"
+                : "text-[color:var(--admin-faint)] hover:bg-[color:var(--admin-surface-hover)] hover:text-[color:var(--admin-text)]"
           }`}
         >
           {action.icon}

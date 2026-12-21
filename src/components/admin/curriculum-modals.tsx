@@ -153,7 +153,7 @@ export function FolderFormModal({
       <form id="folder-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div>
           <label htmlFor="folder-title" className={labelClass}>
-            {titleLabel} <span className="text-rose-500">*</span>
+            {titleLabel} <span className="text-[color:var(--admin-danger)]">*</span>
           </label>
           <input
             id="folder-title"
@@ -174,7 +174,7 @@ export function FolderFormModal({
           <>
             <div>
               <label htmlFor="folder-description" className={labelClass}>
-                Deskripsi <span className="font-normal text-slate-400">(opsional)</span>
+                Deskripsi <span className="admin-text-faint font-normal">(opsional)</span>
               </label>
               <textarea
                 id="folder-description"
@@ -187,17 +187,17 @@ export function FolderFormModal({
               />
             </div>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+            <label className="admin-surface-soft flex cursor-pointer items-start gap-3 rounded-xl p-3.5">
               <input
                 type="checkbox"
                 checked={isActive}
                 disabled={submitting}
                 onChange={(event) => setIsActive(event.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-indigo-600"
+                className="mt-0.5 h-4 w-4 rounded border-[color:var(--admin-border-strong)] accent-[color:var(--admin-accent)]"
               />
               <span>
-                <span className="block text-sm font-medium text-slate-800">Sekolah aktif</span>
-                <span className="mt-0.5 block text-xs leading-5 text-slate-500">
+                <span className="admin-heading block text-sm font-medium">Sekolah aktif</span>
+                <span className="admin-text-muted mt-0.5 block text-xs leading-5">
                   Sekolah aktif muncul di pilihan onboarding siswa dan dapat dipilih sebagai sekolah
                   asal siswa.
                 </span>
@@ -301,11 +301,11 @@ export function DeleteConfirmModal({
       }
     >
       <div className="space-y-4">
-        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="admin-surface-soft rounded-xl px-4 py-3">
+          <p className="admin-text-muted text-xs font-semibold uppercase tracking-wide">
             {config.entity}
           </p>
-          <p className="mt-0.5 break-words text-sm font-semibold text-slate-900">{target.title}</p>
+          <p className="admin-heading mt-0.5 break-words text-sm font-semibold">{target.title}</p>
         </div>
         <Alert tone="warning">{config.cascade}</Alert>
         {error ? <Alert tone="error">{error}</Alert> : null}
@@ -398,7 +398,7 @@ export function LessonFormModal({
       <form id="lesson-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div>
           <label htmlFor="lesson-title" className={labelClass}>
-            Judul Materi <span className="text-rose-500">*</span>
+            Judul Materi <span className="text-[color:var(--admin-danger)]">*</span>
           </label>
           <input
             id="lesson-title"
@@ -431,7 +431,7 @@ export function LessonFormModal({
               <option value="draft">Draft</option>
               <option value="published">Published</option>
             </select>
-            <p className="mt-1.5 text-xs leading-5 text-slate-500">
+            <p className="admin-text-muted mt-1.5 text-xs leading-5">
               Status Published hanya dapat dipilih jika materi sudah memiliki soal dan kunci
               jawaban.
             </p>
@@ -519,11 +519,14 @@ function DestinationField({
   return (
     <div>
       <label htmlFor={id} className={labelClass}>
-        {label} <span className="text-rose-500">*</span>
+        {label} <span className="text-[color:var(--admin-danger)]">*</span>
       </label>
       {loading ? (
-        <div className={`${inputClass} flex items-center gap-2 text-slate-500`} role="status">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        <div className={`${inputClass} flex items-center gap-2`} role="status">
+          <Loader2
+            className="h-4 w-4 animate-spin text-[color:var(--admin-accent)]"
+            aria-hidden="true"
+          />
           Memuat pilihan...
         </div>
       ) : error ? (
@@ -688,19 +691,19 @@ export function DuplicateModal({
       }
     >
       <form id="duplicate-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <div className="admin-surface-soft rounded-xl px-4 py-3">
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-indigo-600 ring-1 ring-slate-200">
+            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color:var(--admin-surface-solid)] text-[color:var(--admin-accent-text)] ring-1 ring-[color:var(--admin-border)]">
               <CopyPlus className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <p className="admin-text-muted text-[11px] font-semibold uppercase tracking-wide">
                 Sumber: {sourceLabel}
               </p>
-              <p className="mt-0.5 break-words text-sm font-semibold text-slate-900">
+              <p className="admin-heading mt-0.5 break-words text-sm font-semibold">
                 {target.title}
               </p>
-              <p className="mt-1 text-xs leading-5 text-slate-500">
+              <p className="admin-text-muted mt-1 text-xs leading-5">
                 {copyDescriptions[target.sourceType]}
               </p>
             </div>
@@ -777,7 +780,7 @@ export function DuplicateModal({
           />
         ) : null}
 
-        <p className="text-xs leading-5 text-slate-500">
+        <p className="admin-text-muted text-xs leading-5">
           Kamu dapat menyalin ke sekolah atau folder yang sama; hasil salinan akan ditambahkan
           sebagai item baru.
         </p>

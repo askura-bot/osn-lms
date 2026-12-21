@@ -401,7 +401,7 @@ function SidebarNavLinks({
             aria-current={active ? "page" : undefined}
             aria-label={collapsed ? item.label : undefined}
             title={collapsed ? item.label : undefined}
-            className={`group relative flex h-11 items-center rounded-2xl text-sm font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+            className={`group relative flex h-11 items-center rounded-2xl text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
               collapsed ? "mx-auto w-11 justify-center" : "w-full gap-3 px-3.5"
             } ${
               active

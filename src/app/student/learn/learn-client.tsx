@@ -157,7 +157,7 @@ export default function StudentLearnClient() {
       <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-4 sm:px-6 sm:pb-10 md:pt-3">
         <section
           aria-labelledby="student-greeting"
-          className="student-glass relative overflow-hidden rounded-3xl p-5 sm:p-6 lg:p-8"
+          className="student-glass student-hero-surface relative overflow-hidden rounded-3xl p-5 sm:p-6 lg:p-8"
         >
           <div
             className="student-glow pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full blur-3xl"
@@ -206,7 +206,7 @@ export default function StudentLearnClient() {
                 aria-label="Progres materi belajar"
               >
                 <div
-                  className="student-progress-fill h-full rounded-full transition-all duration-500 ease-out"
+                  className="student-progress-fill h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>

@@ -658,6 +658,13 @@ html[data-student-theme="light"] body:has(.student-theme) {
    Satu file /images/mountain-bg.webp dipakai oleh layer siang & malam.
    Pergantian tema hanya mentransisikan opacity; filter sepenuhnya statis.
    -------------------------------------------------------------------------- */
+.student-theme .student-bg {
+  contain: strict;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
 .student-theme .student-bg-day {
   opacity: 0;
 }
@@ -691,11 +698,11 @@ html[data-student-theme="light"] body:has(.student-theme) {
 }
 
 .student-theme .student-bg-img-day {
-  filter: saturate(0.75) brightness(1.03) blur(1.5px);
+  filter: saturate(0.75) brightness(1.03);
 }
 
 .student-theme .student-bg-img-night {
-  filter: brightness(0.3) contrast(1.12) saturate(0.38) blur(1.5px);
+  filter: brightness(0.3) contrast(1.12) saturate(0.38);
 }
 
 .student-theme .student-bg-scrim-day {
@@ -790,10 +797,20 @@ html[data-student-theme="light"] body:has(.student-theme) {
 .student-theme .student-glass-inset {
   border: 1px solid var(--student-border-soft);
   background: var(--student-surface-deep);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   transition:
     background-color 200ms ease,
     border-color 200ms ease,
     color 200ms ease;
+}
+
+/* Hero dashboard: layer kompositor stabil agar tile tidak mudah di-drop saat resize */
+.student-theme .student-hero-surface {
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 
 .student-theme .student-sticky-bar {
@@ -1668,4 +1685,1003 @@ html[data-student-theme="light"] body:has(.student-theme) {
 
 .student-theme .student-sidebar-surface {
   box-shadow: var(--student-shadow-sidebar);
+}
+
+/* ==========================================================================
+   Admin theme: Light (default) + Dark
+   Semua aturan di-scope ke .admin-theme (+ atribut data-admin-theme pada <html>)
+   sehingga /student/*, /login, /register, backend, dan skema database tidak
+   terpengaruh. Tanpa gambar latar pegunungan dan tanpa backdrop-filter bertumpuk.
+   ========================================================================== */
+
+html:has(.admin-theme),
+body:has(.admin-theme) {
+  background-color: #f4f5fb;
+  color-scheme: light;
+}
+
+html[data-admin-theme="light"]:has(.admin-theme),
+html[data-admin-theme="light"] body:has(.admin-theme) {
+  background-color: #f4f5fb;
+  color-scheme: light;
+}
+
+html[data-admin-theme="dark"]:has(.admin-theme),
+html[data-admin-theme="dark"] body:has(.admin-theme) {
+  background-color: #0b0d17;
+  color-scheme: dark;
+}
+
+.admin-theme,
+[data-admin-theme="light"] .admin-theme {
+  --admin-bg: #f4f5fb;
+  --admin-bg-alt: #f8fafc;
+  --admin-surface: #ffffff;
+  --admin-surface-solid: #ffffff;
+  --admin-surface-soft: #f1f5f9;
+  --admin-surface-deep: #f3f4fc;
+  --admin-surface-hover: rgba(79, 70, 229, 0.05);
+  --admin-tint-bg: #f3f4fc;
+  --admin-tint-bg-soft: rgba(243, 244, 252, 0.7);
+  --admin-border: #e2e8f0;
+  --admin-border-soft: rgba(99, 102, 241, 0.14);
+  --admin-border-strong: #cbd5e1;
+  --admin-divider: rgba(15, 23, 42, 0.07);
+  --admin-text: #0f172a;
+  --admin-text-soft: #334155;
+  --admin-text-secondary: #475569;
+  --admin-muted: #64748b;
+  --admin-faint: #94a3b8;
+  --admin-accent: #4f46e5;
+  --admin-accent-strong: #6366f1;
+  --admin-accent-text: #4338ca;
+  --admin-accent-text-strong: #3730a3;
+  --admin-accent-bg: rgba(79, 70, 229, 0.08);
+  --admin-accent-bg-soft: rgba(79, 70, 229, 0.05);
+  --admin-accent-border: rgba(99, 102, 241, 0.22);
+  --admin-accent-glow: rgba(79, 70, 229, 0.35);
+  --admin-cta-gradient: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  --admin-cta-gradient-hover: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+  --admin-cta-border: rgba(79, 70, 229, 0.32);
+  --admin-cta-shadow: 0 12px 28px -14px rgba(79, 70, 229, 0.55);
+  --admin-cta-shadow-hover: 0 16px 32px -14px rgba(79, 70, 229, 0.65);
+  --admin-cta-disabled-bg: linear-gradient(
+    135deg,
+    rgba(79, 70, 229, 0.45),
+    rgba(99, 102, 241, 0.4)
+  );
+  --admin-cta-disabled-text: rgba(255, 255, 255, 0.8);
+  --admin-cta-text: #ffffff;
+  --admin-nav-gradient: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  --admin-focus-outline: #4f46e5;
+  --admin-emerald: #059669;
+  --admin-emerald-text: #047857;
+  --admin-emerald-text-strong: #065f46;
+  --admin-emerald-bg: #ecfdf5;
+  --admin-emerald-border: #a7f3d0;
+  --admin-emerald-dot: #10b981;
+  --admin-amber: #d97706;
+  --admin-amber-text: #b45309;
+  --admin-amber-text-strong: #92400e;
+  --admin-amber-bg: #fffbeb;
+  --admin-amber-border: #fde68a;
+  --admin-amber-dot: #f59e0b;
+  --admin-danger: #e11d48;
+  --admin-danger-text: #be123c;
+  --admin-danger-text-strong: #9f1239;
+  --admin-danger-bg: #fff1f2;
+  --admin-danger-border: #fecdd3;
+  --admin-danger-dot: #f43f5e;
+  --admin-info: #0284c7;
+  --admin-info-text: #0369a1;
+  --admin-info-bg: #f0f9ff;
+  --admin-info-border: #bae6fd;
+  --admin-input-bg: #ffffff;
+  --admin-input-border: #e2e8f0;
+  --admin-input-placeholder: #94a3b8;
+  --admin-input-disabled-bg: #f1f5f9;
+  --admin-input-disabled-border: #e2e8f0;
+  --admin-input-disabled-text: #64748b;
+  --admin-input-focus-border: #6366f1;
+  --admin-input-focus-ring: rgba(99, 102, 241, 0.14);
+  --admin-select-option-bg: #ffffff;
+  --admin-select-option-text: #0f172a;
+  --admin-secondary-bg: #ffffff;
+  --admin-secondary-bg-hover: #f3f4fc;
+  --admin-secondary-border: #e2e8f0;
+  --admin-secondary-disabled-bg: #f8fafc;
+  --admin-secondary-disabled-border: #e2e8f0;
+  --admin-secondary-disabled-text: #94a3b8;
+  --admin-ghost-text: #475569;
+  --admin-ghost-hover-bg: #f1f5f9;
+  --admin-ghost-hover-text: #0f172a;
+  --admin-shadow-card:
+    0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 30px -22px rgba(79, 70, 229, 0.22);
+  --admin-shadow-sidebar: 0 10px 34px -22px rgba(79, 70, 229, 0.28);
+  --admin-shadow-modal: 0 30px 70px -30px rgba(15, 23, 42, 0.35);
+  --admin-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --admin-glow-soft: rgba(99, 102, 241, 0.12);
+  --admin-glow-secondary: rgba(139, 92, 246, 0.08);
+  --admin-ambient-1: rgba(99, 102, 241, 0.08);
+  --admin-ambient-2: rgba(139, 92, 246, 0.06);
+  --admin-sticky-bg: rgba(255, 255, 255, 0.96);
+  --admin-backdrop: rgba(15, 23, 42, 0.4);
+  --admin-scrollbar: rgba(100, 116, 139, 0.32);
+  --admin-row-active-bg: rgba(79, 70, 229, 0.07);
+  --admin-row-active-border: rgba(99, 102, 241, 0.28);
+  --admin-row-hover-bg: rgba(243, 244, 252, 0.85);
+  --admin-row-hover-border: #e2e8f0;
+  --admin-heading: #0f172a;
+  --admin-strong: #0f172a;
+  --admin-link: #4f46e5;
+  --admin-link-hover: #4338ca;
+  --admin-marker: #6366f1;
+  --admin-blockquote-border: #a5b4fc;
+  --admin-blockquote-bg: rgba(99, 102, 241, 0.05);
+  --admin-blockquote-text: #475569;
+  --admin-inline-code-bg: #f1f5f9;
+  --admin-inline-code-border: #e2e8f0;
+  --admin-inline-code-text: #3730a3;
+  --admin-pre-bg: #0f172a;
+  --admin-pre-border: rgba(15, 23, 42, 0.12);
+  --admin-pre-text: #e2e8f0;
+  --admin-pre-inset: rgba(255, 255, 255, 0.05);
+  --admin-hr: #e2e8f0;
+  --admin-table-wrapper-bg: #ffffff;
+  --admin-table-wrapper-border: #e2e8f0;
+  --admin-table-bg: #ffffff;
+  --admin-table-text: #0f172a;
+  --admin-table-border: #cbd5e1;
+  --admin-table-head-bg: #eef2ff;
+  --admin-table-head-text: #312e81;
+  --admin-table-even-bg: #f8fafc;
+  --admin-katex: #0f172a;
+  --admin-math-error-bg: #fef2f2;
+  --admin-math-error-text: #dc2626;
+  --admin-img-border: #e2e8f0;
+  --admin-img-plate-bg: transparent;
+  --admin-img-plate-padding: 0px;
+  --admin-img-shadow: none;
+  --admin-img-hover-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.3);
+  --admin-tiptap-placeholder: #94a3b8;
+  --admin-upload-overlay: rgba(15, 23, 42, 0.35);
+  --admin-sticky-offset: 1rem;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100vh;
+  flex: 1 1 0%;
+  flex-direction: column;
+  color: var(--admin-text);
+  color-scheme: light;
+  background-color: var(--admin-bg);
+}
+
+[data-admin-theme="dark"] .admin-theme {
+  --admin-bg: #0b0d17;
+  --admin-bg-alt: #0f1222;
+  --admin-surface: rgba(22, 24, 42, 0.92);
+  --admin-surface-solid: #141729;
+  --admin-surface-soft: rgba(32, 35, 58, 0.85);
+  --admin-surface-deep: rgba(32, 35, 58, 0.85);
+  --admin-surface-hover: rgba(255, 255, 255, 0.06);
+  --admin-tint-bg: rgba(255, 255, 255, 0.04);
+  --admin-tint-bg-soft: rgba(255, 255, 255, 0.03);
+  --admin-border: rgba(255, 255, 255, 0.08);
+  --admin-border-soft: rgba(255, 255, 255, 0.06);
+  --admin-border-strong: rgba(255, 255, 255, 0.12);
+  --admin-divider: rgba(255, 255, 255, 0.07);
+  --admin-text: #f8fafc;
+  --admin-text-soft: #cbd5e1;
+  --admin-text-secondary: #94a3b8;
+  --admin-muted: #94a3b8;
+  --admin-faint: #64748b;
+  --admin-accent: #8b5cf6;
+  --admin-accent-strong: #6366f1;
+  --admin-accent-text: #c4b5fd;
+  --admin-accent-text-strong: #ddd6fe;
+  --admin-accent-bg: rgba(139, 92, 246, 0.14);
+  --admin-accent-bg-soft: rgba(99, 102, 241, 0.12);
+  --admin-accent-border: rgba(139, 92, 246, 0.28);
+  --admin-accent-glow: rgba(139, 92, 246, 0.5);
+  --admin-cta-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --admin-cta-gradient-hover: linear-gradient(135deg, #818cf8 0%, #a78bfa 100%);
+  --admin-cta-border: rgba(196, 181, 253, 0.28);
+  --admin-cta-shadow: 0 12px 30px -12px rgba(139, 92, 246, 0.7);
+  --admin-cta-shadow-hover: 0 16px 36px -12px rgba(139, 92, 246, 0.85);
+  --admin-cta-disabled-bg: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.5),
+    rgba(139, 92, 246, 0.45)
+  );
+  --admin-cta-disabled-text: rgba(255, 255, 255, 0.7);
+  --admin-cta-text: #ffffff;
+  --admin-nav-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --admin-focus-outline: #a78bfa;
+  --admin-emerald: #34d399;
+  --admin-emerald-text: #6ee7b7;
+  --admin-emerald-text-strong: #a7f3d0;
+  --admin-emerald-bg: rgba(52, 211, 153, 0.12);
+  --admin-emerald-border: rgba(52, 211, 153, 0.3);
+  --admin-emerald-dot: #34d399;
+  --admin-amber: #fbbf24;
+  --admin-amber-text: #fcd34d;
+  --admin-amber-text-strong: #fde68a;
+  --admin-amber-bg: rgba(245, 158, 11, 0.12);
+  --admin-amber-border: rgba(251, 191, 36, 0.3);
+  --admin-amber-dot: #fbbf24;
+  --admin-danger: #fb7185;
+  --admin-danger-text: #fda4af;
+  --admin-danger-text-strong: #fecdd3;
+  --admin-danger-bg: rgba(244, 63, 94, 0.12);
+  --admin-danger-border: rgba(251, 113, 133, 0.3);
+  --admin-danger-dot: #fb7185;
+  --admin-info: #38bdf8;
+  --admin-info-text: #bae6fd;
+  --admin-info-bg: rgba(14, 165, 233, 0.12);
+  --admin-info-border: rgba(56, 189, 248, 0.3);
+  --admin-input-bg: rgba(15, 18, 34, 0.72);
+  --admin-input-border: rgba(255, 255, 255, 0.1);
+  --admin-input-placeholder: #64748b;
+  --admin-input-disabled-bg: rgba(255, 255, 255, 0.04);
+  --admin-input-disabled-border: rgba(255, 255, 255, 0.06);
+  --admin-input-disabled-text: #94a3b8;
+  --admin-input-focus-border: rgba(192, 132, 252, 0.72);
+  --admin-input-focus-ring: rgba(139, 92, 246, 0.18);
+  --admin-select-option-bg: #0f1222;
+  --admin-select-option-text: #f1f5f9;
+  --admin-secondary-bg: rgba(32, 35, 58, 0.72);
+  --admin-secondary-bg-hover: rgba(48, 43, 82, 0.8);
+  --admin-secondary-border: rgba(255, 255, 255, 0.12);
+  --admin-secondary-disabled-bg: rgba(32, 35, 58, 0.4);
+  --admin-secondary-disabled-border: rgba(255, 255, 255, 0.08);
+  --admin-secondary-disabled-text: rgba(203, 213, 225, 0.55);
+  --admin-ghost-text: #cbd5e1;
+  --admin-ghost-hover-bg: rgba(255, 255, 255, 0.07);
+  --admin-ghost-hover-text: #ffffff;
+  --admin-shadow-card:
+    0 24px 60px -32px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --admin-shadow-sidebar:
+    0 28px 70px -32px rgba(99, 102, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --admin-shadow-modal:
+    0 30px 80px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --admin-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --admin-glow-soft: rgba(139, 92, 246, 0.25);
+  --admin-glow-secondary: rgba(99, 102, 241, 0.18);
+  --admin-ambient-1: rgba(99, 102, 241, 0.16);
+  --admin-ambient-2: rgba(139, 92, 246, 0.12);
+  --admin-sticky-bg: rgba(20, 23, 41, 0.96);
+  --admin-backdrop: rgba(5, 6, 13, 0.7);
+  --admin-scrollbar: rgba(148, 163, 184, 0.35);
+  --admin-row-active-bg: rgba(139, 92, 246, 0.14);
+  --admin-row-active-border: rgba(139, 92, 246, 0.3);
+  --admin-row-hover-bg: rgba(255, 255, 255, 0.04);
+  --admin-row-hover-border: rgba(255, 255, 255, 0.1);
+  --admin-heading: #f8fafc;
+  --admin-strong: #ffffff;
+  --admin-link: #c4b5fd;
+  --admin-link-hover: #ede9fe;
+  --admin-marker: #a78bfa;
+  --admin-blockquote-border: #8b5cf6;
+  --admin-blockquote-bg: rgba(99, 102, 241, 0.1);
+  --admin-blockquote-text: #cbd5e1;
+  --admin-inline-code-bg: rgba(139, 92, 246, 0.16);
+  --admin-inline-code-border: rgba(139, 92, 246, 0.22);
+  --admin-inline-code-text: #ede9fe;
+  --admin-pre-bg: #090c16;
+  --admin-pre-border: rgba(255, 255, 255, 0.1);
+  --admin-pre-text: #e2e8f0;
+  --admin-pre-inset: rgba(255, 255, 255, 0.04);
+  --admin-hr: rgba(255, 255, 255, 0.1);
+  --admin-table-wrapper-bg: rgba(9, 12, 22, 0.4);
+  --admin-table-wrapper-border: rgba(255, 255, 255, 0.08);
+  --admin-table-bg: transparent;
+  --admin-table-text: #e2e8f0;
+  --admin-table-border: rgba(255, 255, 255, 0.1);
+  --admin-table-head-bg: rgba(124, 58, 237, 0.18);
+  --admin-table-head-text: #ede9fe;
+  --admin-table-even-bg: rgba(255, 255, 255, 0.03);
+  --admin-katex: #f1f5f9;
+  --admin-math-error-bg: rgba(244, 63, 94, 0.12);
+  --admin-math-error-text: #fda4af;
+  --admin-img-border: rgba(255, 255, 255, 0.18);
+  --admin-img-plate-bg: rgba(255, 255, 255, 0.95);
+  --admin-img-plate-padding: 0.375rem;
+  --admin-img-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+  --admin-img-hover-shadow: 0 14px 34px -16px rgba(0, 0, 0, 0.9);
+  --admin-tiptap-placeholder: #64748b;
+  --admin-upload-overlay: rgba(11, 13, 23, 0.7);
+
+  color-scheme: dark;
+}
+
+/* Ambient gradient CSS-only (tanpa foto/gambar latar) */
+.admin-theme .admin-ambient {
+  background:
+    radial-gradient(48rem 34rem at 82% -6%, var(--admin-ambient-1), transparent 62%),
+    radial-gradient(42rem 30rem at 4% 100%, var(--admin-ambient-2), transparent 60%),
+    linear-gradient(180deg, var(--admin-bg-alt) 0%, var(--admin-bg) 42%, var(--admin-bg) 100%);
+}
+
+.admin-theme :where(a, button, input, select, textarea):focus-visible {
+  outline-color: var(--admin-focus-outline);
+}
+
+.admin-theme select {
+  color-scheme: inherit;
+}
+
+/* Helper semantik komponen admin */
+.admin-theme .admin-card {
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-surface);
+  box-shadow: var(--admin-shadow-card);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.admin-theme .admin-surface-soft {
+  border: 1px solid var(--admin-border-soft);
+  background-color: var(--admin-surface-soft);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.admin-theme .admin-heading {
+  color: var(--admin-text);
+}
+.admin-theme .admin-text-primary {
+  color: var(--admin-text);
+}
+.admin-theme .admin-text-soft {
+  color: var(--admin-text-soft);
+}
+.admin-theme .admin-text-secondary {
+  color: var(--admin-text-secondary);
+}
+.admin-theme .admin-text-muted {
+  color: var(--admin-muted);
+}
+.admin-theme .admin-text-faint {
+  color: var(--admin-faint);
+}
+.admin-theme .admin-text-accent {
+  color: var(--admin-accent-text);
+}
+.admin-theme .admin-text-emerald {
+  color: var(--admin-emerald-text);
+}
+.admin-theme .admin-text-amber {
+  color: var(--admin-amber-text);
+}
+.admin-theme .admin-text-danger {
+  color: var(--admin-danger-text);
+}
+
+.admin-theme .admin-border {
+  border-color: var(--admin-border);
+}
+.admin-theme .admin-border-soft {
+  border-color: var(--admin-border-soft);
+}
+.admin-theme .admin-bg-surface {
+  background-color: var(--admin-surface);
+}
+.admin-theme .admin-bg-soft {
+  background-color: var(--admin-surface-soft);
+}
+.admin-theme .admin-bg-tint {
+  background-color: var(--admin-tint-bg);
+}
+.admin-theme .admin-divider {
+  background-color: var(--admin-divider);
+}
+
+.admin-theme .admin-hover-tint:hover {
+  background-color: var(--admin-surface-hover);
+}
+.admin-theme .admin-hover-accent-soft:hover {
+  background-color: var(--admin-accent-bg-soft);
+}
+.admin-theme .admin-hover-heading:hover {
+  color: var(--admin-text);
+}
+.admin-theme .admin-hover-accent:hover {
+  color: var(--admin-accent-text);
+}
+.admin-theme .admin-hover-border-accent:hover {
+  border-color: var(--admin-accent-border);
+}
+
+.admin-theme .admin-sidebar-surface {
+  border: 1px solid var(--admin-border);
+  background-color: var(--admin-surface);
+  box-shadow: var(--admin-shadow-sidebar);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.admin-theme .admin-gradient-cta {
+  background-image: var(--admin-cta-gradient);
+  color: var(--admin-cta-text);
+}
+
+.admin-theme .admin-nav-active {
+  background-image: var(--admin-nav-gradient);
+  color: var(--admin-cta-text);
+  box-shadow:
+    0 10px 30px -12px var(--admin-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.admin-theme .admin-glow {
+  background-color: var(--admin-glow-soft);
+}
+.admin-theme .admin-glow-secondary {
+  background-color: var(--admin-glow-secondary);
+}
+
+.admin-theme .admin-logout-action:hover {
+  background-color: var(--admin-danger-bg);
+  color: var(--admin-danger-text);
+}
+
+.admin-theme .admin-badge {
+  border: 1px solid transparent;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.admin-theme .admin-badge-emerald {
+  border-color: var(--admin-emerald-border);
+  background-color: var(--admin-emerald-bg);
+  color: var(--admin-emerald-text);
+}
+.admin-theme .admin-badge-amber {
+  border-color: var(--admin-amber-border);
+  background-color: var(--admin-amber-bg);
+  color: var(--admin-amber-text);
+}
+.admin-theme .admin-badge-rose {
+  border-color: var(--admin-danger-border);
+  background-color: var(--admin-danger-bg);
+  color: var(--admin-danger-text);
+}
+.admin-theme .admin-badge-accent {
+  border-color: var(--admin-accent-border);
+  background-color: var(--admin-accent-bg);
+  color: var(--admin-accent-text-strong);
+}
+.admin-theme .admin-badge-neutral {
+  border-color: var(--admin-border);
+  background-color: var(--admin-tint-bg);
+  color: var(--admin-text-secondary);
+}
+
+.admin-theme .admin-dot-emerald {
+  background-color: var(--admin-emerald-dot);
+}
+.admin-theme .admin-dot-amber {
+  background-color: var(--admin-amber-dot);
+}
+.admin-theme .admin-dot-rose {
+  background-color: var(--admin-danger-dot);
+}
+.admin-theme .admin-dot-neutral {
+  background-color: var(--admin-faint);
+}
+
+.admin-theme .admin-list-row {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.admin-theme .admin-list-row-active {
+  border-color: var(--admin-row-active-border);
+  background-color: var(--admin-row-active-bg);
+}
+.admin-theme .admin-list-row-idle {
+  border-color: transparent;
+}
+.admin-theme .admin-list-row-idle:hover {
+  border-color: var(--admin-row-hover-border);
+  background-color: var(--admin-row-hover-bg);
+}
+
+.admin-theme .admin-toolbar {
+  border-color: var(--admin-border);
+  background-color: var(--admin-sticky-bg);
+  box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.32);
+}
+.admin-theme .admin-toolbar-row {
+  background-color: var(--admin-surface-soft);
+}
+.admin-theme .admin-toolbar-btn {
+  color: var(--admin-text-secondary);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.admin-theme .admin-toolbar-btn:hover:not(:disabled) {
+  background-color: var(--admin-surface-hover);
+  color: var(--admin-text);
+}
+.admin-theme .admin-toolbar-btn-active {
+  background-color: var(--admin-accent-bg);
+  color: var(--admin-accent-text);
+}
+.admin-theme .admin-toolbar-chip {
+  background-color: var(--admin-surface);
+  box-shadow: 0 0 0 1px var(--admin-border-soft);
+}
+
+.admin-theme .group:hover .admin-group-hover-accent {
+  color: var(--admin-accent-text);
+}
+
+.admin-theme .admin-skeleton {
+  background-color: var(--admin-border);
+  animation: admin-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes admin-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Shared UI primitives, hanya aktif di dalam .admin-theme */
+.admin-theme .ui-button {
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
+.admin-theme .ui-button--primary {
+  border: 1px solid var(--admin-cta-border);
+  background: var(--admin-cta-gradient);
+  color: var(--admin-cta-text);
+  box-shadow: var(--admin-cta-shadow), var(--admin-shadow-inset);
+}
+.admin-theme .ui-button--primary:hover:not(:disabled) {
+  background: var(--admin-cta-gradient-hover);
+  box-shadow: var(--admin-cta-shadow-hover), var(--admin-shadow-inset);
+  color: var(--admin-cta-text);
+}
+.admin-theme .ui-button--primary:disabled {
+  background: var(--admin-cta-disabled-bg);
+  box-shadow: none;
+  color: var(--admin-cta-disabled-text);
+}
+
+.admin-theme .ui-button--secondary {
+  border: 1px solid var(--admin-secondary-border);
+  background: var(--admin-secondary-bg);
+  color: var(--admin-text-secondary);
+  box-shadow: var(--admin-shadow-inset);
+}
+.admin-theme .ui-button--secondary:hover:not(:disabled) {
+  border-color: var(--admin-accent-border);
+  background: var(--admin-secondary-bg-hover);
+  color: var(--admin-text);
+}
+.admin-theme .ui-button--secondary:disabled {
+  border-color: var(--admin-secondary-disabled-border);
+  background: var(--admin-secondary-disabled-bg);
+  color: var(--admin-secondary-disabled-text);
+}
+
+.admin-theme .ui-button--ghost {
+  color: var(--admin-ghost-text);
+}
+.admin-theme .ui-button--ghost:hover:not(:disabled) {
+  background: var(--admin-ghost-hover-bg);
+  color: var(--admin-ghost-hover-text);
+}
+
+.admin-theme .ui-button--danger {
+  border: 1px solid var(--admin-danger-border);
+  background: linear-gradient(135deg, #e11d48 0%, #fb7185 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 28px -14px rgba(244, 63, 94, 0.8);
+}
+.admin-theme .ui-button--danger:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f43f5e 0%, #fda4af 100%);
+  color: #ffffff;
+}
+
+.admin-theme .ui-button--success {
+  border: 1px solid var(--admin-emerald-border);
+  background: linear-gradient(135deg, #059669 0%, #34d399 100%);
+  color: var(--admin-cta-text);
+  box-shadow: 0 12px 28px -14px rgba(52, 211, 153, 0.75);
+}
+.admin-theme .ui-button--success:hover:not(:disabled) {
+  background: linear-gradient(135deg, #10b981 0%, #6ee7b7 100%);
+  color: var(--admin-cta-text);
+}
+
+.admin-theme .ui-input,
+.admin-theme .ui-textarea {
+  border: 1px solid var(--admin-input-border);
+  background-color: var(--admin-input-bg);
+  color: var(--admin-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+.admin-theme .ui-input::placeholder,
+.admin-theme .ui-textarea::placeholder {
+  color: var(--admin-input-placeholder);
+  opacity: 1;
+}
+.admin-theme .ui-input:focus,
+.admin-theme .ui-textarea:focus {
+  border-color: var(--admin-input-focus-border);
+  box-shadow: 0 0 0 4px var(--admin-input-focus-ring);
+}
+.admin-theme .ui-input:disabled,
+.admin-theme .ui-textarea:disabled {
+  border-color: var(--admin-input-disabled-border);
+  background-color: var(--admin-input-disabled-bg);
+  color: var(--admin-input-disabled-text);
+  opacity: 1;
+}
+.admin-theme select.ui-input option {
+  background-color: var(--admin-select-option-bg);
+  color: var(--admin-select-option-text);
+}
+.admin-theme .ui-label {
+  color: var(--admin-text-secondary);
+}
+
+.admin-theme .ui-alert {
+  border-width: 1px;
+  box-shadow: var(--admin-shadow-inset);
+}
+.admin-theme .ui-alert--error {
+  border-color: var(--admin-danger-border);
+  background-color: var(--admin-danger-bg);
+  color: var(--admin-danger-text);
+}
+.admin-theme .ui-alert--error svg {
+  color: var(--admin-danger);
+}
+.admin-theme .ui-alert--success {
+  border-color: var(--admin-emerald-border);
+  background-color: var(--admin-emerald-bg);
+  color: var(--admin-emerald-text-strong);
+}
+.admin-theme .ui-alert--success svg {
+  color: var(--admin-emerald);
+}
+.admin-theme .ui-alert--warning {
+  border-color: var(--admin-amber-border);
+  background-color: var(--admin-amber-bg);
+  color: var(--admin-amber-text-strong);
+}
+.admin-theme .ui-alert--warning svg {
+  color: var(--admin-amber);
+}
+.admin-theme .ui-alert--info {
+  border-color: var(--admin-info-border);
+  background-color: var(--admin-info-bg);
+  color: var(--admin-info-text);
+}
+.admin-theme .ui-alert--info svg {
+  color: var(--admin-info);
+}
+
+.admin-theme .ui-fullpage-loader {
+  background-color: var(--admin-bg);
+  color: var(--admin-muted);
+}
+.admin-theme .ui-fullpage-loader svg {
+  color: var(--admin-accent);
+}
+
+.admin-theme .ui-card {
+  border-color: var(--admin-border);
+  background-color: var(--admin-surface);
+  box-shadow: var(--admin-shadow-card);
+}
+
+.admin-theme .ui-modal-backdrop {
+  background-color: var(--admin-backdrop);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.admin-theme .ui-modal-panel {
+  border-color: var(--admin-border);
+  background-color: var(--admin-surface-solid);
+  color: var(--admin-text);
+  box-shadow: var(--admin-shadow-modal);
+}
+.admin-theme .ui-modal-header {
+  border-color: var(--admin-divider);
+}
+.admin-theme .ui-modal-footer {
+  border-color: var(--admin-divider);
+  background-color: var(--admin-surface-soft);
+}
+.admin-theme .ui-modal-title {
+  color: var(--admin-text);
+}
+.admin-theme .ui-modal-description {
+  color: var(--admin-text-secondary);
+}
+.admin-theme .ui-modal-close {
+  color: var(--admin-muted);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.admin-theme .ui-modal-close:hover:not(:disabled) {
+  background-color: var(--admin-surface-hover);
+  color: var(--admin-text);
+}
+
+/* Konten kaya editor admin (Tiptap, KaTeX, tabel, gambar, blok kode) */
+.admin-theme .tiptap-content {
+  color: var(--admin-text-soft);
+}
+.admin-theme .tiptap-content h1,
+.admin-theme .tiptap-content h2,
+.admin-theme .tiptap-content h3,
+.admin-theme .tiptap-content h4,
+.admin-theme .tiptap-content h5,
+.admin-theme .tiptap-content h6 {
+  color: var(--admin-heading);
+}
+.admin-theme .tiptap-content p,
+.admin-theme .tiptap-content li,
+.admin-theme .tiptap-content td,
+.admin-theme .tiptap-content th {
+  color: inherit;
+}
+.admin-theme .tiptap-content strong {
+  color: var(--admin-strong);
+}
+.admin-theme .tiptap-content a {
+  color: var(--admin-link);
+  text-decoration: underline;
+  text-decoration-color: var(--admin-link);
+  text-underline-offset: 2px;
+}
+.admin-theme .tiptap-content a:hover {
+  color: var(--admin-link-hover);
+}
+.admin-theme .tiptap-content li::marker {
+  color: var(--admin-marker);
+}
+.admin-theme .tiptap-content blockquote {
+  border-left-color: var(--admin-blockquote-border);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background-color: var(--admin-blockquote-bg);
+  padding: 0.6rem 0.9rem;
+  color: var(--admin-blockquote-text);
+}
+.admin-theme .tiptap-content code {
+  border: 1px solid var(--admin-inline-code-border);
+  border-radius: 0.375rem;
+  background-color: var(--admin-inline-code-bg);
+  padding: 0.1rem 0.35rem;
+  color: var(--admin-inline-code-text);
+}
+.admin-theme .tiptap-content pre {
+  border: 1px solid var(--admin-pre-border);
+  border-radius: 0.875rem;
+  background-color: var(--admin-pre-bg);
+  padding: 0.9rem 1rem;
+  color: var(--admin-pre-text);
+  box-shadow: inset 0 1px 0 var(--admin-pre-inset);
+}
+.admin-theme .tiptap-content pre code {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.admin-theme .tiptap-content hr {
+  border-top-color: var(--admin-hr);
+}
+.admin-theme .tiptap-content img {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: auto;
+  margin: 0.75rem 0;
+  border: 1px solid var(--admin-img-border);
+  border-radius: 0.75rem;
+  background-color: var(--admin-img-plate-bg);
+  padding: var(--admin-img-plate-padding);
+  box-shadow: var(--admin-img-shadow);
+}
+.admin-theme .tiptap-content img.ProseMirror-selectednode {
+  outline: 3px solid #818cf8;
+  outline-offset: 2px;
+}
+.admin-theme .tiptap-content p.is-editor-empty:first-child::before {
+  color: var(--admin-tiptap-placeholder);
+}
+.admin-theme .tiptap-content .tableWrapper {
+  border: 1px solid var(--admin-table-wrapper-border);
+  background-color: var(--admin-table-wrapper-bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--admin-scrollbar) transparent;
+}
+.admin-theme .tiptap-content .tableWrapper::-webkit-scrollbar {
+  height: 6px;
+}
+.admin-theme .tiptap-content .tableWrapper::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: var(--admin-scrollbar);
+}
+.admin-theme .tiptap-content table {
+  background-color: var(--admin-table-bg);
+  color: var(--admin-table-text);
+}
+.admin-theme .tiptap-content th,
+.admin-theme .tiptap-content td {
+  border-color: var(--admin-table-border);
+  color: inherit;
+}
+.admin-theme .tiptap-content th {
+  background-color: var(--admin-table-head-bg);
+  color: var(--admin-table-head-text);
+}
+.admin-theme .tiptap-content tbody tr:nth-child(even) td {
+  background-color: var(--admin-table-even-bg);
+}
+.admin-theme .tiptap-content .selectedCell::after {
+  background: var(--admin-accent-bg);
+}
+.admin-theme .tiptap-content .column-resize-handle {
+  background-color: var(--admin-accent-strong);
+}
+.admin-theme .table-controls-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--admin-scrollbar) transparent;
+}
+.admin-theme .table-controls-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+.admin-theme .table-controls-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: var(--admin-scrollbar);
+}
+
+.admin-theme .katex,
+.admin-theme .tiptap-content .katex {
+  color: var(--admin-katex);
+}
+.admin-theme .math-error {
+  border-radius: 0.375rem;
+  background-color: var(--admin-math-error-bg);
+  color: var(--admin-math-error-text);
+}
+.admin-theme .math-block {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Scrollbar lembut area admin */
+.admin-theme * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--admin-scrollbar) transparent;
+}
+.admin-theme *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.admin-theme *::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-theme *::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: var(--admin-scrollbar);
+}
+
+/* MathLive: kontras field & keyboard di kedua tema admin */
+.admin-theme math-field {
+  --caret-color: var(--admin-accent);
+  --selection-background-color: var(--admin-accent-bg);
+  --selection-color: var(--admin-text);
+  --text-color: var(--admin-text);
+  --placeholder-color: var(--admin-input-placeholder);
+  --smart-fence-color: var(--admin-accent);
+  --contains-highlight-background-color: transparent;
+  color: var(--admin-text);
+  background-color: transparent;
+}
+
+/* Keyboard MathLive dipasang langsung di <body>, sehingga di-scope lewat atribut <html> */
+html[data-admin-theme="light"] body > .ML__keyboard {
+  --keyboard-zindex: 60;
+  --keyboard-background: #eef2ff;
+  --keyboard-border: #e2e8f0;
+  --keyboard-accent-color: #4f46e5;
+  --keyboard-toolbar-text: #475569;
+  --keyboard-toolbar-background: #eef2ff;
+  --keyboard-toolbar-background-hover: #e2e8f0;
+  --keyboard-horizontal-rule: 1px solid #e2e8f0;
+  --keycap-background: #ffffff;
+  --keycap-background-hover: #f3f4fc;
+  --keycap-border: #e2e8f0;
+  --keycap-border-bottom: #cbd5e1;
+  --keycap-text: #0f172a;
+  --keycap-primary-text: #ffffff;
+  --keycap-secondary-background: #e2e8f0;
+  --keycap-secondary-background-hover: #cbd5e1;
+  --keycap-secondary-text: #1e293b;
+  --keycap-secondary-border: #cbd5e1;
+  --keycap-secondary-border-bottom: #94a3b8;
+  --variant-panel-background: #ffffff;
+}
+
+html[data-admin-theme="dark"] body > .ML__keyboard {
+  --keyboard-zindex: 60;
+  --keyboard-background: #1d2138;
+  --keyboard-border: rgba(255, 255, 255, 0.1);
+  --keyboard-accent-color: #8b5cf6;
+  --keyboard-toolbar-text: #cbd5e1;
+  --keyboard-toolbar-background: #1d2138;
+  --keyboard-toolbar-background-hover: rgba(255, 255, 255, 0.08);
+  --keyboard-horizontal-rule: 1px solid rgba(255, 255, 255, 0.08);
+  --keycap-background: #262b47;
+  --keycap-background-hover: #303657;
+  --keycap-border: rgba(255, 255, 255, 0.08);
+  --keycap-border-bottom: #141729;
+  --keycap-text: #f1f5f9;
+  --keycap-primary-text: #ffffff;
+  --keycap-secondary-background: #1b2039;
+  --keycap-secondary-background-hover: #242a47;
+  --keycap-secondary-text: #cbd5e1;
+  --keycap-secondary-border: rgba(255, 255, 255, 0.1);
+  --keycap-secondary-border-bottom: rgba(0, 0, 0, 0.4);
+  --variant-panel-background: #1d2138;
+}
+
+@media (max-width: 767px) {
+  .admin-theme {
+    --admin-sticky-offset: 4.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-theme .admin-card,
+  .admin-theme .admin-surface-soft,
+  .admin-theme .admin-sidebar-surface,
+  .admin-theme .admin-list-row,
+  .admin-theme .admin-badge,
+  .admin-theme .admin-toolbar-btn,
+  .admin-theme .ui-button,
+  .admin-theme .ui-input,
+  .admin-theme .ui-textarea {
+    transition: none;
+  }
+  .admin-theme .admin-skeleton {
+    animation: none;
+  }
 }

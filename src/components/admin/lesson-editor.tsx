@@ -29,9 +29,12 @@ import type { Lesson, LessonAutosaveInput, LessonUpdateInput } from "@/lib/types
 const MathFormulaPopup = dynamic(() => import("@/components/admin/math-formula-popup"), {
   ssr: false,
   loading: () => (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30">
-      <div className="flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-medium text-slate-600 shadow-xl">
-        <Loader2 className="h-4 w-4 animate-spin text-indigo-600" aria-hidden="true" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--admin-backdrop)]">
+      <div className="admin-card admin-text-soft flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-medium">
+        <Loader2
+          className="h-4 w-4 animate-spin text-[color:var(--admin-accent)]"
+          aria-hidden="true"
+        />
         Memuat editor rumus...
       </div>
     </div>
@@ -524,30 +527,30 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
         <div className="min-w-0">
           <Link
             href="/admin/curriculum"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 transition hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+            className="admin-text-accent admin-hover-accent inline-flex items-center gap-1.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Kembali ke Kurikulum
           </Link>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="admin-heading text-2xl font-bold tracking-tight sm:text-3xl">
               Editor Materi
             </h1>
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${
-                isPublished
-                  ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-                  : "bg-amber-50 text-amber-700 ring-amber-200"
+              className={`admin-badge inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                isPublished ? "admin-badge-emerald" : "admin-badge-amber"
               }`}
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${isPublished ? "bg-emerald-500" : "bg-amber-500"}`}
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isPublished ? "admin-dot-emerald" : "admin-dot-amber"
+                }`}
                 aria-hidden="true"
               />
               {isPublished ? "Published" : "Draft"}
             </span>
           </div>
-          <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
+          <p className="admin-text-muted mt-1 max-w-3xl text-sm leading-6">
             Susun penjelasan materi, soal latihan, pembahasan, kunci jawaban OSN, dan petunjuk
             berurutan. Rumus dan gambar dirender menjadi HTML statis agar ringan bagi siswa.
           </p>
@@ -561,7 +564,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
             errorText={saveError}
             savingLabel={savingLabel}
           />
-          <p className="max-w-[16rem] text-[11px] leading-4 text-slate-500 sm:text-right">
+          <p className="admin-text-muted max-w-[16rem] text-[11px] leading-4 sm:text-right">
             {isPublished
               ? "Materi sudah Published. Perubahan disimpan secara manual."
               : "Auto-save draft berjalan 3 detik setelah berhenti mengetik."}
@@ -574,9 +577,9 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-5">
-          <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/[0.03] sm:p-5">
-            <label htmlFor="lesson-title" className="mb-1.5 block text-sm font-bold text-slate-900">
-              Judul Materi <span className="text-rose-500">*</span>
+          <section className="admin-card rounded-2xl p-4 sm:p-5">
+            <label htmlFor="lesson-title" className="admin-heading mb-1.5 block text-sm font-bold">
+              Judul Materi <span className="text-[color:var(--admin-danger)]">*</span>
             </label>
             <input
               id="lesson-title"
@@ -591,7 +594,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
               placeholder="Contoh: Pengenalan Algoritma dan Kompleksitas"
               className={inputClass}
             />
-            <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <div className="admin-text-muted mt-1.5 flex items-center justify-between gap-2 text-[11px]">
               <span>Judul tampil pada daftar materi siswa.</span>
               <span className="font-mono">
                 {Array.from(title).length}/{MAX_TITLE_LENGTH}
@@ -653,18 +656,18 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
             <div
               role="status"
               aria-live="polite"
-              className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-xs font-semibold text-indigo-800"
+              className="rounded-xl border border-[color:var(--admin-accent-border)] bg-[color:var(--admin-accent-bg)] px-3 py-2 text-xs font-semibold text-[color:var(--admin-accent-text-strong)]"
             >
               Total Poin Maksimal: 1 + {filledHintCount} = {maxPoints} Poin
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                <span className="admin-badge admin-badge-neutral rounded-full px-2 py-0.5 text-[10px] font-semibold">
                   {hints.length} petunjuk
                 </span>
                 {hints.length > filledHintCount ? (
-                  <span className="text-[11px] text-slate-500">
+                  <span className="admin-text-muted text-[11px]">
                     {hints.length - filledHintCount} masih kosong dan akan diabaikan
                   </span>
                 ) : null}
@@ -680,30 +683,27 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
                 Tambah Petunjuk
               </Button>
             </div>
-            <p className="mt-1.5 text-[11px] leading-4 text-slate-500">
+            <p className="admin-text-muted mt-1.5 text-[11px] leading-4">
               Setiap petunjuk yang dibuka mengurangi 1 poin, dengan poin minimal 1. Petunjuk kosong
               tidak disimpan dan tidak dihitung.
             </p>
 
             {hints.length === 0 ? (
-              <div className="mt-3 rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs leading-5 text-slate-500">
+              <div className="admin-text-muted mt-3 rounded-xl border border-dashed border-[color:var(--admin-border)] px-3 py-4 text-center text-xs leading-5">
                 Belum ada petunjuk. Siswa dapat langsung menjawab dan mendapatkan 1 poin penuh.
               </div>
             ) : (
               <div className="mt-3 space-y-3">
                 {hints.map((hint, index) => (
-                  <div
-                    key={hint.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-2.5"
-                  >
+                  <div key={hint.id} className="admin-surface-soft rounded-xl p-2.5">
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-50 text-[10px] font-bold text-indigo-700">
+                      <span className="admin-text-soft inline-flex items-center gap-1.5 text-xs font-semibold">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[color:var(--admin-accent-bg)] text-[10px] font-bold text-[color:var(--admin-accent-text)]">
                           {index + 1}
                         </span>
                         Petunjuk {index + 1}
                         {!hasRichContent(hint.html) ? (
-                          <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                          <span className="admin-badge admin-badge-neutral rounded-full px-1.5 py-0.5 text-[10px] font-medium">
                             Kosong
                           </span>
                         ) : null}
@@ -749,27 +749,27 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
             )}
 
             {hints.length >= MAX_HINTS ? (
-              <p className="mt-2 text-[11px] font-medium text-amber-700">
+              <p className="admin-text-amber mt-2 text-[11px] font-medium">
                 Maksimal {MAX_HINTS} petunjuk per materi telah tercapai.
               </p>
             ) : null}
           </ContentSection>
         </div>
 
-        <aside className="space-y-4 xl:sticky xl:top-[calc(var(--admin-header-offset)_+_0.75rem)] xl:max-h-[calc(100vh_-_var(--admin-header-offset)_-_1.5rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain xl:pr-1">
-          <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/[0.03] sm:p-5">
+        <aside className="space-y-4 xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain xl:pr-1">
+          <section className="admin-card rounded-2xl p-4 sm:p-5">
             <div>
-              <h2 className="text-sm font-bold tracking-tight text-slate-900">Kunci Jawaban OSN</h2>
-              <p className="mt-0.5 text-xs leading-5 text-slate-500">
+              <h2 className="admin-heading text-sm font-bold tracking-tight">Kunci Jawaban OSN</h2>
+              <p className="admin-text-muted mt-0.5 text-xs leading-5">
                 Isian singkat dengan format OSN.
               </p>
             </div>
             <div className="mt-3">
               <label
                 htmlFor="lesson-answer-key"
-                className="mb-1.5 block text-xs font-semibold text-slate-700"
+                className="admin-text-secondary mb-1.5 block text-xs font-semibold"
               >
-                Kunci Jawaban <span className="text-rose-500">*</span>
+                Kunci Jawaban <span className="text-[color:var(--admin-danger)]">*</span>
               </label>
               <input
                 id="lesson-answer-key"
@@ -784,20 +784,20 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
                 placeholder="Contoh: 128 atau YA"
                 className={`${inputClass} font-mono uppercase tracking-wider`}
               />
-              <p className="mt-1.5 text-xs leading-5 text-slate-500">
+              <p className="admin-text-muted mt-1.5 text-xs leading-5">
                 Jawaban hanya berupa angka atau huruf kapital tanpa spasi (contoh: 128 atau YA).
                 Spasi dan huruf kecil otomatis diubah saat mengetik.
               </p>
-              <div className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500">
+              <div className="admin-text-muted mt-2 flex items-center justify-between gap-2 rounded-lg bg-[color:var(--admin-tint-bg)] px-3 py-2 text-[11px]">
                 <span>Nilai tersimpan</span>
-                <span className="font-mono text-xs font-semibold text-slate-800">
+                <span className="admin-heading font-mono text-xs font-semibold">
                   {answerKey || "—"}
                 </span>
               </div>
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/[0.03] sm:p-5">
+          <section className="admin-card rounded-2xl p-4 sm:p-5">
             <div className="flex flex-col gap-3">
               <SaveIndicator
                 state={saveState}
@@ -860,14 +860,17 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
                   role="alertdialog"
                   aria-labelledby="confirm-draft-title"
                   aria-describedby="confirm-draft-description"
-                  className="rounded-xl border border-amber-200 bg-amber-50 p-3"
+                  className="rounded-xl border border-[color:var(--admin-amber-border)] bg-[color:var(--admin-amber-bg)] p-3"
                 >
-                  <p id="confirm-draft-title" className="text-xs font-semibold text-amber-900">
+                  <p
+                    id="confirm-draft-title"
+                    className="text-xs font-semibold text-[color:var(--admin-amber-text-strong)]"
+                  >
                     Simpan sebagai draft?
                   </p>
                   <p
                     id="confirm-draft-description"
-                    className="mt-1 text-[11px] leading-4 text-amber-800"
+                    className="admin-text-amber mt-1 text-[11px] leading-4"
                   >
                     Materi akan disembunyikan sementara dari siswa sampai dipublikasikan kembali.
                   </p>
@@ -893,7 +896,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
                 </div>
               ) : null}
 
-              <p className="text-[11px] leading-4 text-slate-500">
+              <p className="admin-text-muted text-[11px] leading-4">
                 {isPublished
                   ? "Materi Published. Simpan Perubahan tetap menampilkan materi ke siswa; Simpan sebagai Draft menyembunyikannya sementara."
                   : "Auto-save draft berjalan 3 detik setelah berhenti mengetik. Simpan Draft menyimpan langsung tanpa menunggu dan tanpa mewajibkan soal atau kunci jawaban."}
@@ -927,17 +930,19 @@ function ContentSection({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-slate-900/[0.03] sm:p-5">
+    <section className="admin-card rounded-2xl p-4 sm:p-5">
       <div className="mb-3 flex items-start gap-3">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-700 ring-1 ring-indigo-100">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[color:var(--admin-accent-bg)] text-xs font-bold text-[color:var(--admin-accent-text)] ring-1 ring-[color:var(--admin-border-soft)]">
           {step}
         </span>
         <div className="min-w-0">
-          <h2 className="text-sm font-bold tracking-tight text-slate-900">
+          <h2 className="admin-heading text-sm font-bold tracking-tight">
             {title}
-            {required ? <span className="ml-0.5 text-rose-500">*</span> : null}
+            {required ? (
+              <span className="ml-0.5 text-[color:var(--admin-danger)]">*</span>
+            ) : null}
           </h2>
-          <p className="mt-0.5 text-xs leading-5 text-slate-500">{description}</p>
+          <p className="admin-text-muted mt-0.5 text-xs leading-5">{description}</p>
         </div>
       </div>
       {children}
@@ -965,10 +970,10 @@ function MiniIconButton({
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-7 w-7 items-center justify-center rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-35 ${
+      className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-35 ${
         tone === "danger"
-          ? "text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-          : "text-slate-400 hover:bg-indigo-50 hover:text-indigo-600"
+          ? "text-[color:var(--admin-faint)] hover:bg-[color:var(--admin-danger-bg)] hover:text-[color:var(--admin-danger-text)]"
+          : "text-[color:var(--admin-faint)] hover:bg-[color:var(--admin-accent-bg)] hover:text-[color:var(--admin-accent-text)]"
       }`}
     >
       {children}
@@ -991,27 +996,27 @@ function SaveIndicator({
 }) {
   let icon: ReactNode;
   let text: string;
-  let tone = "text-slate-500";
+  let tone = "text-[color:var(--admin-muted)]";
 
   if (state === "saving") {
     icon = <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />;
-    tone = "text-indigo-600";
+    tone = "text-[color:var(--admin-accent)]";
     text = savingLabel ?? (isPublished ? "Menyimpan perubahan..." : "Menyimpan draft...");
   } else if (state === "pending") {
     icon = <CloudUpload className="h-4 w-4" aria-hidden="true" />;
-    tone = "text-amber-600";
+    tone = "text-[color:var(--admin-amber)]";
     text = isPublished
       ? "Perubahan belum disimpan"
       : "Perubahan belum disimpan · auto-save 3 detik";
   } else if (state === "saved") {
     icon = <Check className="h-4 w-4" aria-hidden="true" />;
-    tone = "text-emerald-600";
+    tone = "text-[color:var(--admin-emerald)]";
     text = isPublished
       ? `Tersimpan pukul ${formatClock(lastSavedAt)}`
       : `Draft tersimpan pukul ${formatClock(lastSavedAt)}`;
   } else if (state === "error") {
     icon = <CircleAlert className="h-4 w-4" aria-hidden="true" />;
-    tone = "text-rose-600";
+    tone = "text-[color:var(--admin-danger)]";
     text = `Gagal menyimpan draft${errorText ? `: ${errorText}` : ""}`;
   } else if (isPublished) {
     icon = <Check className="h-4 w-4" aria-hidden="true" />;

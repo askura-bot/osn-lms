@@ -37,23 +37,23 @@ const TABS: Array<{ key: StudentTab; label: string }> = [
 const STATUS_META: Record<string, { label: string; badge: string; dot: string }> = {
   pending: {
     label: "Menunggu Approval",
-    badge: "bg-amber-50 text-amber-700 ring-amber-200",
-    dot: "bg-amber-500",
+    badge: "admin-badge-amber",
+    dot: "admin-dot-amber",
   },
   approved: {
     label: "Aktif",
-    badge: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-    dot: "bg-emerald-500",
+    badge: "admin-badge-emerald",
+    dot: "admin-dot-emerald",
   },
   suspended: {
     label: "Suspended",
-    badge: "bg-rose-50 text-rose-700 ring-rose-200",
-    dot: "bg-rose-500",
+    badge: "admin-badge-rose",
+    dot: "admin-dot-rose",
   },
   rejected: {
     label: "Ditolak",
-    badge: "bg-slate-100 text-slate-600 ring-slate-200",
-    dot: "bg-slate-400",
+    badge: "admin-badge-neutral",
+    dot: "admin-dot-neutral",
   },
 };
 
@@ -61,8 +61,8 @@ function getStatusMeta(status: string) {
   return (
     STATUS_META[status] ?? {
       label: status,
-      badge: "bg-slate-100 text-slate-600 ring-slate-200",
-      dot: "bg-slate-400",
+      badge: "admin-badge-neutral",
+      dot: "admin-dot-neutral",
     }
   );
 }
@@ -182,15 +182,15 @@ export default function AdminStudentsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+        <p className="admin-text-accent text-xs font-semibold uppercase tracking-wider">
           Manajemen Pengguna
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="admin-heading mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
           Manajemen Siswa
         </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">
+        <p className="admin-text-muted mt-2 max-w-3xl text-sm leading-6">
           Tinjau pendaftaran siswa, setujui atau tangguhkan akun, pindahkan sekolah, dan atur
           ulang kredensial login siswa.
         </p>
@@ -198,8 +198,8 @@ export default function AdminStudentsPage() {
 
       <AdminNotice notice={notice} onDismiss={() => setNotice(null)} />
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03]">
-        <div className="flex flex-wrap items-center gap-1 border-b border-slate-100 bg-slate-50/70 px-3 py-2">
+      <section className="admin-card overflow-hidden rounded-2xl">
+        <div className="flex flex-wrap items-center gap-1 border-b border-[color:var(--admin-divider)] bg-[color:var(--admin-tint-bg-soft)] px-3 py-2">
           {TABS.map((tab) => {
             const active = tab.key === activeTab;
             return (
@@ -208,16 +208,18 @@ export default function AdminStudentsPage() {
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
                 aria-pressed={active}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   active
-                    ? "bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200"
-                    : "text-slate-600 hover:bg-white/70 hover:text-slate-900"
+                    ? "bg-[color:var(--admin-surface-solid)] text-[color:var(--admin-accent-text)] shadow-sm ring-1 ring-[color:var(--admin-border)]"
+                    : "text-[color:var(--admin-text-secondary)] hover:bg-[color:var(--admin-surface-hover)] hover:text-[color:var(--admin-text)]"
                 }`}
               >
                 {tab.label}
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                    active ? "bg-indigo-50 text-indigo-700" : "bg-slate-200/70 text-slate-500"
+                    active
+                      ? "bg-[color:var(--admin-accent-bg)] text-[color:var(--admin-accent-text)]"
+                      : "bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-text-secondary)]"
                   }`}
                 >
                   {studentsQuery.data ? countForTab(tab.key) : "—"}
@@ -228,8 +230,11 @@ export default function AdminStudentsPage() {
         </div>
 
         {studentsQuery.isPending ? (
-          <div className="flex min-h-64 flex-col items-center justify-center gap-2 text-xs text-slate-500">
-            <Loader2 className="h-5 w-5 animate-spin text-indigo-600" aria-hidden="true" />
+          <div className="admin-text-muted flex min-h-64 flex-col items-center justify-center gap-2 text-xs">
+            <Loader2
+              className="h-5 w-5 animate-spin text-[color:var(--admin-accent)]"
+              aria-hidden="true"
+            />
             <p>Memuat data siswa...</p>
           </div>
         ) : studentsQuery.isError ? (
@@ -248,10 +253,10 @@ export default function AdminStudentsPage() {
           </div>
         ) : visibleStudents.length === 0 ? (
           <div className="flex min-h-64 flex-col items-center justify-center gap-2 px-4 py-10 text-center">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-400 ring-1 ring-slate-100">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-faint)] ring-1 ring-[color:var(--admin-border-soft)]">
               <Users className="h-5 w-5" aria-hidden="true" />
             </span>
-            <p className="max-w-sm text-xs leading-5 text-slate-500">
+            <p className="admin-text-muted max-w-sm text-xs leading-5">
               {activeTab === "all"
                 ? "Belum ada siswa yang terdaftar."
                 : `Tidak ada siswa pada tab ${activeTabLabel}.`}
@@ -262,7 +267,7 @@ export default function AdminStudentsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[64rem] border-collapse text-left">
                 <caption className="sr-only">Daftar siswa terdaftar</caption>
-                <thead className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <thead className="border-b border-[color:var(--admin-divider)] text-[11px] font-semibold uppercase tracking-wider text-[color:var(--admin-muted)]">
                   <tr>
                     <th scope="col" className="px-4 py-3">
                       Siswa
@@ -281,17 +286,20 @@ export default function AdminStudentsPage() {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[color:var(--admin-divider)]">
                   {visibleStudents.map((student) => {
                     const displayName = getDisplayName(student);
                     const statusMeta = getStatusMeta(student.status);
                     const quick = getQuickAction(student);
                     const quickKey = quick ? `${student.id}:${quick.key}` : null;
                     return (
-                      <tr key={student.id} className="transition-colors hover:bg-slate-50/60">
+                      <tr
+                        key={student.id}
+                        className="transition-colors hover:bg-[color:var(--admin-row-hover-bg)]"
+                      >
                         <td className="px-4 py-3.5">
                           <div className="flex items-center gap-3">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-indigo-50 text-xs font-bold text-indigo-700 ring-1 ring-slate-100">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[color:var(--admin-accent-bg)] text-xs font-bold text-[color:var(--admin-accent-text)] ring-1 ring-[color:var(--admin-border-soft)]">
                               {student.avatar_url ? (
                                 <Image
                                   src={student.avatar_url}
@@ -306,18 +314,18 @@ export default function AdminStudentsPage() {
                               )}
                             </span>
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-slate-900">
+                              <p className="admin-heading truncate text-sm font-semibold">
                                 {displayName}
                               </p>
                               {student.full_name ? (
-                                <p className="truncate text-xs text-slate-500">
+                                <p className="admin-text-muted truncate text-xs">
                                   @{student.username}
                                 </p>
                               ) : null}
                               {!student.is_profile_completed ? (
-                                <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700">
+                                <p className="admin-text-amber mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold">
                                   <span
-                                    className="h-1.5 w-1.5 rounded-full bg-amber-500"
+                                    className="admin-dot-amber h-1.5 w-1.5 rounded-full"
                                     aria-hidden="true"
                                   />
                                   Profil belum lengkap
@@ -326,17 +334,17 @@ export default function AdminStudentsPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 text-sm text-slate-600">
+                        <td className="admin-text-secondary whitespace-nowrap px-4 py-3.5 text-sm">
                           {student.class ? `Kelas ${student.class}` : "—"}
                         </td>
-                        <td className="px-4 py-3.5 text-sm text-slate-600">
+                        <td className="admin-text-secondary px-4 py-3.5 text-sm">
                           <span className="block max-w-[13rem] break-words">
                             {student.school_name ?? "—"}
                           </span>
                         </td>
                         <td className="px-4 py-3.5">
                           <span
-                            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${statusMeta.badge}`}
+                            className={`admin-badge inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-semibold ${statusMeta.badge}`}
                           >
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`}
@@ -391,7 +399,7 @@ export default function AdminStudentsPage() {
                 </tbody>
               </table>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-xs text-slate-500">
+            <div className="admin-text-muted flex flex-wrap items-center justify-between gap-2 border-t border-[color:var(--admin-divider)] bg-[color:var(--admin-tint-bg-soft)] px-4 py-3 text-xs">
               <span>
                 Menampilkan {visibleStudents.length} dari {students.length} siswa
               </span>
@@ -499,16 +507,19 @@ function ChangeSchoolModal({
       }
     >
       <form id={formId} onSubmit={handleSubmit} className="space-y-4" noValidate>
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3 text-sm">
-          <p className="text-xs font-medium text-slate-500">Sekolah saat ini</p>
-          <p className="mt-0.5 font-semibold text-slate-800">{currentSchoolName}</p>
+        <div className="admin-surface-soft rounded-xl px-3.5 py-3 text-sm">
+          <p className="admin-text-muted text-xs font-medium">Sekolah saat ini</p>
+          <p className="admin-heading mt-0.5 font-semibold">{currentSchoolName}</p>
         </div>
 
         {error ? <Alert tone="error">{error}</Alert> : null}
 
         {schoolsQuery.isPending ? (
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <Loader2 className="h-4 w-4 animate-spin text-indigo-600" aria-hidden="true" />
+          <div className="admin-text-muted flex items-center gap-2 text-xs">
+            <Loader2
+              className="h-4 w-4 animate-spin text-[color:var(--admin-accent)]"
+              aria-hidden="true"
+            />
             Memuat daftar sekolah...
           </div>
         ) : schoolsQuery.isError ? (
@@ -549,7 +560,7 @@ function ChangeSchoolModal({
                 </option>
               ))}
             </select>
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="admin-text-muted mt-1.5 text-xs">
               Hanya sekolah berstatus aktif yang dapat dipilih.
             </p>
           </div>
@@ -662,14 +673,14 @@ function ResetCredentialsModal({
             spellCheck={false}
             className={inputClass}
           />
-          <p className="mt-1.5 text-xs text-slate-500">
+          <p className="admin-text-muted mt-1.5 text-xs">
             3–50 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.
           </p>
         </div>
 
         <div>
           <label htmlFor="reset-password" className={labelClass}>
-            Password Baru <span className="font-normal text-slate-400">(opsional)</span>
+            Password Baru <span className="admin-text-faint font-normal">(opsional)</span>
           </label>
           <div className="relative">
             <input
@@ -686,7 +697,7 @@ function ResetCredentialsModal({
               onClick={() => setShowPassword((current) => !current)}
               disabled={submitting}
               aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-              className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[color:var(--admin-faint)] transition-colors hover:bg-[color:var(--admin-surface-hover)] hover:text-[color:var(--admin-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -695,13 +706,13 @@ function ResetCredentialsModal({
               )}
             </button>
           </div>
-          <p className="mt-1.5 text-xs text-slate-500">
+          <p className="admin-text-muted mt-1.5 text-xs">
             Biarkan kosong jika tidak ingin mengganti password. Minimal 8 karakter, maksimal 72
             byte.
           </p>
         </div>
 
-        <p className="text-xs leading-5 text-slate-500">
+        <p className="admin-text-muted text-xs leading-5">
           Perubahan langsung berlaku. Siswa perlu menggunakan kredensial baru pada login
           berikutnya.
         </p>
