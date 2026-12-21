@@ -19,7 +19,7 @@ export function AdminNotice({
     return null;
   }
   return (
-    <Alert tone={notice.tone}>
+    <Alert tone={notice.tone} className="admin-notice">
       <div className="flex items-start justify-between gap-3">
         <span className="min-w-0">{notice.text}</span>
         <button

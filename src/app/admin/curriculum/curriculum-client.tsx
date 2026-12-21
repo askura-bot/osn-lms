@@ -173,6 +173,7 @@ export default function AdminCurriculumPage() {
 
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
         <ColumnShell
+          accent="violet"
           icon={<School className="h-4 w-4" aria-hidden="true" />}
           title="Sekolah"
           countLabel={`${schools.length} sekolah`}
@@ -212,9 +213,9 @@ export default function AdminCurriculumPage() {
                       className="flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                       <span
-                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
+                        className={`admin-col-item-icon mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
                           active
-                            ? "bg-[color:var(--admin-surface-solid)] text-[color:var(--admin-accent-text)] shadow-sm"
+                            ? "admin-col-item-icon-active"
                             : "bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-text-secondary)]"
                         }`}
                       >
@@ -222,8 +223,8 @@ export default function AdminCurriculumPage() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span
-                          className={`block break-words text-sm font-semibold leading-5 ${
-                            active ? "admin-text-accent" : "admin-heading"
+                          className={`admin-col-item-text block break-words text-sm font-semibold leading-5 ${
+                            active ? "admin-col-item-text-active" : "admin-heading"
                           }`}
                         >
                           {school.name}
@@ -281,6 +282,7 @@ export default function AdminCurriculumPage() {
         </ColumnShell>
 
         <ColumnShell
+          accent="indigo"
           icon={<Layers className="h-4 w-4" aria-hidden="true" />}
           title="Bidang Utama"
           countLabel={
@@ -337,17 +339,17 @@ export default function AdminCurriculumPage() {
                       className="flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                       <span
-                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
+                        className={`admin-col-item-icon mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
                           active
-                            ? "bg-[color:var(--admin-surface-solid)] text-[color:var(--admin-accent-text)] shadow-sm"
+                            ? "admin-col-item-icon-active"
                             : "bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-text-secondary)]"
                         }`}
                       >
                         <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                       <span
-                        className={`min-w-0 flex-1 break-words text-sm font-semibold leading-5 ${
-                          active ? "admin-text-accent" : "admin-heading"
+                        className={`admin-col-item-text min-w-0 flex-1 break-words text-sm font-semibold leading-5 ${
+                          active ? "admin-col-item-text-active" : "admin-heading"
                         }`}
                       >
                         {category.title}
@@ -392,6 +394,7 @@ export default function AdminCurriculumPage() {
                               sourceId: category.id,
                               title: category.title,
                             }),
+                          tone: "info",
                         },
                         {
                           label: "Hapus bidang utama",
@@ -414,6 +417,7 @@ export default function AdminCurriculumPage() {
         </ColumnShell>
 
         <ColumnShell
+          accent="cyan"
           icon={<FolderOpen className="h-4 w-4" aria-hidden="true" />}
           title="Sub-Bidang"
           countLabel={
@@ -470,17 +474,17 @@ export default function AdminCurriculumPage() {
                       className="flex w-full items-start gap-2 rounded-lg px-1.5 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                     >
                       <span
-                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
+                        className={`admin-col-item-icon mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
                           active
-                            ? "bg-[color:var(--admin-surface-solid)] text-[color:var(--admin-accent-text)] shadow-sm"
+                            ? "admin-col-item-icon-active"
                             : "bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-text-secondary)]"
                         }`}
                       >
                         <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                       <span
-                        className={`min-w-0 flex-1 break-words text-sm font-semibold leading-5 ${
-                          active ? "admin-text-accent" : "admin-heading"
+                        className={`admin-col-item-text min-w-0 flex-1 break-words text-sm font-semibold leading-5 ${
+                          active ? "admin-col-item-text-active" : "admin-heading"
                         }`}
                       >
                         {subcategory.title}
@@ -525,6 +529,7 @@ export default function AdminCurriculumPage() {
                               sourceId: subcategory.id,
                               title: subcategory.title,
                             }),
+                          tone: "info",
                         },
                         {
                           label: "Hapus sub-bidang",
@@ -547,6 +552,7 @@ export default function AdminCurriculumPage() {
         </ColumnShell>
 
         <ColumnShell
+          accent="emerald"
           icon={<BookOpen className="h-4 w-4" aria-hidden="true" />}
           title="Daftar Materi"
           countLabel={selectedSubcategory && lessonsQuery.data ? `${lessons.length} materi` : null}
@@ -588,10 +594,7 @@ export default function AdminCurriculumPage() {
                 const published = lesson.status === "published";
                 const maxPoints = 1 + lesson.hint_count;
                 return (
-                  <li
-                    key={lesson.id}
-                    className="admin-card admin-hover-border-accent rounded-xl p-2.5"
-                  >
+                  <li key={lesson.id} className="admin-list-card rounded-xl p-2.5">
                     <Link
                       href={`/admin/lessons/${lesson.id}/edit`}
                       className="admin-heading admin-hover-accent line-clamp-2 break-words text-sm font-semibold leading-5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -656,6 +659,7 @@ export default function AdminCurriculumPage() {
                               sourceId: lesson.id,
                               title: lesson.title,
                             }),
+                          tone: "info",
                         },
                         {
                           label: "Hapus materi",
@@ -714,7 +718,10 @@ export default function AdminCurriculumPage() {
   );
 }
 
+type ColumnAccent = "violet" | "indigo" | "cyan" | "emerald";
+
 function ColumnShell({
+  accent,
   icon,
   title,
   countLabel,
@@ -724,6 +731,7 @@ function ColumnShell({
   addTitle,
   children,
 }: {
+  accent: ColumnAccent;
   icon: ReactNode;
   title: string;
   countLabel?: string | null;
@@ -734,10 +742,13 @@ function ColumnShell({
   children: ReactNode;
 }) {
   return (
-    <section className="admin-card flex min-h-[24rem] flex-col overflow-hidden rounded-2xl">
-      <div className="flex items-start justify-between gap-2 border-b border-[color:var(--admin-divider)] px-4 py-3">
+    <section
+      data-column-accent={accent}
+      className="admin-card admin-column flex min-h-[24rem] flex-col overflow-hidden rounded-2xl"
+    >
+      <div className="admin-col-header flex items-start justify-between gap-2 border-b px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[color:var(--admin-accent-bg)] text-[color:var(--admin-accent-text)]">
+          <span className="admin-col-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
             {icon}
           </span>
           <div className="min-w-0">
@@ -753,7 +764,7 @@ function ColumnShell({
           onClick={onAdd}
           disabled={addDisabled}
           title={addDisabled ? addTitle : undefined}
-          className="px-2.5"
+          className="admin-column-add px-2.5"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           {addLabel}
@@ -801,7 +812,7 @@ interface RowAction {
   icon: ReactNode;
   onClick: () => void;
   disabled?: boolean;
-  tone?: "default" | "primary" | "danger";
+  tone?: "default" | "primary" | "info" | "danger";
 }
 
 function RowActions({ actions }: { actions: RowAction[] }) {
@@ -815,13 +826,7 @@ function RowActions({ actions }: { actions: RowAction[] }) {
           aria-label={action.label}
           onClick={action.onClick}
           disabled={action.disabled}
-          className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-35 ${
-            action.tone === "danger"
-              ? "text-[color:var(--admin-faint)] hover:bg-[color:var(--admin-danger-bg)] hover:text-[color:var(--admin-danger-text)]"
-              : action.tone === "primary"
-                ? "text-[color:var(--admin-faint)] hover:bg-[color:var(--admin-accent-bg)] hover:text-[color:var(--admin-accent-text)]"
-                : "text-[color:var(--admin-faint)] hover:bg-[color:var(--admin-surface-hover)] hover:text-[color:var(--admin-text)]"
-          }`}
+          className={`admin-row-action admin-row-action-${action.tone ?? "default"} flex h-7 w-7 items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-35`}
         >
           {action.icon}
         </button>

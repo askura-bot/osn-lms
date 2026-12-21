@@ -198,8 +198,8 @@ export default function AdminStudentsPage() {
 
       <AdminNotice notice={notice} onDismiss={() => setNotice(null)} />
 
-      <section className="admin-card overflow-hidden rounded-2xl">
-        <div className="flex flex-wrap items-center gap-1 border-b border-[color:var(--admin-divider)] bg-[color:var(--admin-tint-bg-soft)] px-3 py-2">
+      <section className="admin-card admin-students-card overflow-hidden rounded-2xl">
+        <div className="admin-students-tabs flex flex-wrap items-center gap-1 border-b border-[color:var(--admin-divider)] px-3 py-2">
           {TABS.map((tab) => {
             const active = tab.key === activeTab;
             return (
@@ -208,17 +208,17 @@ export default function AdminStudentsPage() {
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
                 aria-pressed={active}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                className={`admin-students-tab inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   active
-                    ? "bg-[color:var(--admin-surface-solid)] text-[color:var(--admin-accent-text)] shadow-sm ring-1 ring-[color:var(--admin-border)]"
+                    ? "admin-students-tab-active"
                     : "text-[color:var(--admin-text-secondary)] hover:bg-[color:var(--admin-surface-hover)] hover:text-[color:var(--admin-text)]"
                 }`}
               >
                 {tab.label}
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                  className={`admin-students-tab-count rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
                     active
-                      ? "bg-[color:var(--admin-accent-bg)] text-[color:var(--admin-accent-text)]"
+                      ? "admin-students-tab-count-active"
                       : "bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-text-secondary)]"
                   }`}
                 >

@@ -30,7 +30,7 @@ const MathFormulaPopup = dynamic(() => import("@/components/admin/math-formula-p
   ssr: false,
   loading: () => (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[color:var(--admin-backdrop)]">
-      <div className="admin-card admin-text-soft flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-medium">
+      <div className="admin-surface-soft admin-text-soft flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-medium">
         <Loader2
           className="h-4 w-4 animate-spin text-[color:var(--admin-accent)]"
           aria-hidden="true"
@@ -522,7 +522,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
         : undefined;
 
   return (
-    <div className="space-y-5">
+    <div className="admin-editor-page space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <Link
@@ -577,7 +577,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-5">
-          <section className="admin-card rounded-2xl p-4 sm:p-5">
+          <section className="admin-card admin-editor-section rounded-2xl p-4 sm:p-5">
             <label htmlFor="lesson-title" className="admin-heading mb-1.5 block text-sm font-bold">
               Judul Materi <span className="text-[color:var(--admin-danger)]">*</span>
             </label>
@@ -756,8 +756,8 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
           </ContentSection>
         </div>
 
-        <aside className="space-y-4 xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain xl:pr-1">
-          <section className="admin-card rounded-2xl p-4 sm:p-5">
+        <aside className="admin-editor-sidebar space-y-4 xl:sticky xl:top-4 xl:max-h-[calc(100dvh-2rem)] xl:self-start xl:overflow-y-auto xl:overscroll-contain xl:pr-1">
+          <section className="admin-card admin-editor-panel rounded-2xl p-4 sm:p-5">
             <div>
               <h2 className="admin-heading text-sm font-bold tracking-tight">Kunci Jawaban OSN</h2>
               <p className="admin-text-muted mt-0.5 text-xs leading-5">
@@ -797,7 +797,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
             </div>
           </section>
 
-          <section className="admin-card rounded-2xl p-4 sm:p-5">
+          <section className="admin-card admin-editor-panel rounded-2xl p-4 sm:p-5">
             <div className="flex flex-col gap-3">
               <SaveIndicator
                 state={saveState}
@@ -930,7 +930,7 @@ function ContentSection({
   children: ReactNode;
 }) {
   return (
-    <section className="admin-card rounded-2xl p-4 sm:p-5">
+    <section className="admin-card admin-editor-section rounded-2xl p-4 sm:p-5">
       <div className="mb-3 flex items-start gap-3">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[color:var(--admin-accent-bg)] text-xs font-bold text-[color:var(--admin-accent-text)] ring-1 ring-[color:var(--admin-border-soft)]">
           {step}

@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Lock, LogIn, User } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
-import AuthShell from "@/components/auth-shell";
-import { Alert, Button, cardClass, inputClass, labelClass } from "@/components/ui";
+import AuthGlassShell from "@/components/auth-glass-shell";
+import { Alert, Button, inputClass } from "@/components/ui";
 import { getErrorMessage } from "@/lib/api";
 import type { User as UserAccount } from "@/lib/types";
 
@@ -64,28 +64,25 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthShell>
-      <div className={cardClass}>
+    <AuthGlassShell variant="login">
+      <div className="auth-card rounded-2xl border p-6 sm:p-8">
         <div className="mb-6">
-          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+          <div className="auth-form-icon mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl">
             <LogIn className="h-5 w-5" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Masuk ke Akun</h1>
-          <p className="mt-1.5 text-sm leading-6 text-slate-500">
+          <h1 className="auth-title text-2xl font-bold tracking-tight">Masuk ke Akun</h1>
+          <p className="auth-subtitle mt-1.5 text-sm leading-6">
             Gunakan akun yang sudah disetujui Guru/Tentor untuk melanjutkan belajar.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
-            <label htmlFor="username" className={labelClass}>
+            <label htmlFor="username" className="auth-label mb-1.5 block text-sm font-medium">
               Username
             </label>
             <div className="relative">
-              <User
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
-              />
+              <User className="auth-input-icon" aria-hidden="true" />
               <input
                 id="username"
                 name="username"
@@ -104,14 +101,11 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className={labelClass}>
+            <label htmlFor="password" className="auth-label mb-1.5 block text-sm font-medium">
               Password
             </label>
             <div className="relative">
-              <Lock
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
-              />
+              <Lock className="auth-input-icon" aria-hidden="true" />
               <input
                 id="password"
                 name="password"
@@ -129,7 +123,7 @@ export default function LoginPage() {
                 onClick={() => setShowPassword((visible) => !visible)}
                 disabled={submitting}
                 aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
-                className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="auth-eye-btn"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -142,22 +136,19 @@ export default function LoginPage() {
 
           {error ? <Alert tone="error">{error}</Alert> : null}
 
-          <Button type="submit" loading={submitting} className="w-full">
+          <Button type="submit" loading={submitting} className="auth-submit w-full">
             {submitting ? "Memproses..." : "Masuk"}
             {!submitting ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : null}
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="auth-footer-text mt-6 text-center text-sm">
           Belum punya akun?{" "}
-          <Link
-            href="/register"
-            className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
-          >
+          <Link href="/register" className="auth-link font-semibold">
             Daftar sebagai siswa
           </Link>
         </p>
       </div>
-    </AuthShell>
+    </AuthGlassShell>
   );
 }

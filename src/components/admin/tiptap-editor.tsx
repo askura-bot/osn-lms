@@ -272,7 +272,7 @@ export default function TiptapField({
   }
 
   return (
-    <div className="rounded-xl border border-[color:var(--admin-input-border)] bg-[color:var(--admin-input-bg)] shadow-sm transition-[border-color,box-shadow] focus-within:border-[color:var(--admin-input-focus-border)] focus-within:ring-4 focus-within:ring-[color:var(--admin-input-focus-ring)]">
+    <div className="admin-editor-shell rounded-xl border shadow-sm transition-[border-color,box-shadow]">
       <EditorToolbar
         editor={editor}
         uploadingCount={uploadingCount}

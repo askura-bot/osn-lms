@@ -171,7 +171,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   if (status !== "authenticated" || !user || user.role !== "admin") {
     return (
-      <div className="admin-theme admin-ambient flex min-h-screen flex-1 flex-col">
+      <div className="admin-root flex min-h-screen flex-1 flex-col">
         <FullPageLoader label="Memeriksa akses admin..." />
       </div>
     );
@@ -204,7 +204,7 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
 function AdminShellLoader() {
   return (
-    <div className="admin-theme admin-ambient flex min-h-screen flex-1 flex-col">
+    <div className="admin-root flex min-h-screen flex-1 flex-col">
       <FullPageLoader label="Memuat panel admin..." />
     </div>
   );
@@ -263,7 +263,7 @@ function AdminShellLayout({
   }
 
   return (
-    <div className="admin-theme admin-ambient flex min-h-screen flex-1 flex-col md:min-h-dvh md:overflow-x-clip">
+    <div className="admin-root flex min-h-screen flex-1 flex-col md:min-h-dvh md:overflow-x-clip">
       <div className="flex min-h-dvh flex-1 md:overflow-x-clip">
         <aside
           id="admin-sidebar"
@@ -274,7 +274,7 @@ function AdminShellLayout({
         >
           <div className="admin-sidebar-surface relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-3xl">
             <div
-              className="admin-glow pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full blur-3xl"
+              className="admin-glow pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full"
               aria-hidden="true"
             />
             <div
@@ -355,7 +355,7 @@ function AdminShellLayout({
           <div className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] p-3">
             <div className="admin-sidebar-surface relative flex h-full w-full flex-col overflow-hidden rounded-3xl">
               <div
-                className="admin-glow pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full blur-3xl"
+                className="admin-glow pointer-events-none absolute -top-24 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full"
                 aria-hidden="true"
               />
               <div className="relative flex shrink-0 items-center justify-between gap-2 px-4 pb-3 pt-4">
@@ -471,7 +471,7 @@ function SidebarNavLinks({
             <Icon
               className={`h-[18px] w-[18px] shrink-0 transition-colors duration-200 ${
                 active
-                  ? "text-white"
+                  ? "admin-nav-icon-active"
                   : "admin-text-muted admin-group-hover-accent"
               }`}
               aria-hidden="true"
@@ -509,7 +509,7 @@ function SidebarThemeButton({
       onClick={onToggle}
       title={label}
       aria-label={collapsed || theme === null ? label : undefined}
-      className={`admin-text-muted admin-hover-accent-soft admin-hover-accent flex h-11 items-center rounded-2xl text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+      className={`admin-footer-action admin-footer-theme admin-text-muted admin-hover-accent-soft admin-hover-accent flex h-11 items-center rounded-2xl text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
         collapsed ? "mx-auto w-11 justify-center" : "w-full gap-3 px-3.5"
       }`}
     >
@@ -546,7 +546,7 @@ function SidebarToggleButton({
       aria-label={collapsed ? label : undefined}
       aria-expanded={!collapsed}
       aria-controls="admin-sidebar"
-      className={`admin-text-muted admin-hover-accent-soft admin-hover-accent flex h-11 items-center rounded-2xl text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+      className={`admin-footer-action admin-footer-toggle admin-text-muted admin-hover-accent-soft admin-hover-accent flex h-11 items-center rounded-2xl text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
         collapsed ? "mx-auto w-11 justify-center" : "w-full gap-3 px-3.5"
       }`}
     >
@@ -580,7 +580,7 @@ function SidebarLogoutButton({
       onClick={onLogout}
       title={collapsed ? "Keluar" : undefined}
       aria-label={collapsed ? "Keluar" : undefined}
-      className={`admin-text-muted admin-logout-action flex h-11 items-center rounded-2xl text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+      className={`admin-footer-action admin-footer-logout admin-text-muted admin-logout-action flex h-11 items-center rounded-2xl text-sm font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
         collapsed ? "mx-auto w-11 justify-center" : "w-full gap-3 px-3.5"
       }`}
     >

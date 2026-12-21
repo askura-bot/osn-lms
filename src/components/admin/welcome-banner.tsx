@@ -321,7 +321,7 @@ export default function WelcomeBanner() {
       <div className="flex items-center gap-2.5">
         <span
           title={meta.label}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color:var(--admin-accent-bg)] text-[color:var(--admin-accent-text)]"
+          className="admin-weather-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
         >
           <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
         </span>
@@ -342,7 +342,7 @@ export default function WelcomeBanner() {
   } else if (weather.status === "unavailable") {
     weatherContent = (
       <div className="flex items-center gap-2.5">
-        <span className="admin-text-muted flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color:var(--admin-tint-bg)]">
+        <span className="admin-weather-icon admin-weather-icon-muted flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
           <CloudOff className="h-[18px] w-[18px]" aria-hidden="true" />
         </span>
         <p className="admin-text-muted text-sm font-medium">Cuaca tidak tersedia</p>
@@ -363,10 +363,10 @@ export default function WelcomeBanner() {
   return (
     <section
       aria-labelledby="admin-welcome-heading"
-      className="admin-card grid gap-4 rounded-2xl p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center"
+      className="admin-card admin-hero-surface grid gap-4 rounded-2xl p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center"
     >
       <div className="min-w-0">
-        <p className="admin-text-accent text-[11px] font-bold uppercase tracking-[0.18em]">
+        <p className="admin-hero-eyebrow text-[11px] font-bold uppercase tracking-[0.18em]">
           MANAJEMEN MATERI
         </p>
         <h1
@@ -377,12 +377,12 @@ export default function WelcomeBanner() {
         </h1>
       </div>
 
-      <div className="admin-surface-soft rounded-2xl p-4">
+      <div className="admin-surface-soft admin-hero-nested rounded-2xl p-4">
         <div className="flex flex-col gap-3">
           {weatherContent}
           <div className="h-px bg-[color:var(--admin-divider)]" aria-hidden="true" />
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color:var(--admin-tint-bg)] text-[color:var(--admin-text-secondary)]">
+            <span className="admin-calendar-icon flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
               <CalendarDays className="h-[18px] w-[18px]" aria-hidden="true" />
             </span>
             {dateLabel ? (

@@ -121,7 +121,7 @@ body {
   font-size: inherit;
 }
 
-.tiptap-content img {
+.tiptap-content img[src]:not(.ProseMirror-separator):not(.ProseMirror-trailingBreak) {
   display: block;
   max-width: 100%;
   height: auto;
@@ -130,9 +130,28 @@ body {
   border: 1px solid #e2e8f0;
 }
 
-.tiptap-content img.ProseMirror-selectednode {
+.tiptap-content img[src]:not(.ProseMirror-separator):not(.ProseMirror-trailingBreak).ProseMirror-selectednode {
   outline: 3px solid #818cf8;
   outline-offset: 2px;
+}
+
+/* Elemen bantu ProseMirror (kursor di sekitar node atom) harus tetap tak terlihat */
+.tiptap-content img.ProseMirror-separator,
+.tiptap-content img.ProseMirror-trailingBreak {
+  display: inline !important;
+  width: 0 !important;
+  height: 0 !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .tiptap-content hr {
@@ -202,8 +221,8 @@ body {
   margin: 0;
 }
 
-.tiptap-content th img,
-.tiptap-content td img {
+.tiptap-content th img[src]:not(.ProseMirror-separator):not(.ProseMirror-trailingBreak),
+.tiptap-content td img[src]:not(.ProseMirror-separator):not(.ProseMirror-trailingBreak) {
   margin: 0.25rem 0;
 }
 
@@ -1221,7 +1240,7 @@ html[data-student-theme="light"] body:has(.student-theme) {
 }
 
 /* Gambar diagram/soal: dark tetap berbingkai terang; light bingkai putih tipis */
-.student-theme .tiptap-content img {
+.student-theme .tiptap-content img[src]:not(.ProseMirror-separator):not(.ProseMirror-trailingBreak) {
   display: block;
   box-sizing: border-box;
   max-width: 100%;
@@ -1234,7 +1253,7 @@ html[data-student-theme="light"] body:has(.student-theme) {
   box-shadow: var(--student-img-shadow);
 }
 
-[data-student-theme="light"] .student-theme .tiptap-content img {
+[data-student-theme="light"] .student-theme .tiptap-content img[src]:not(.ProseMirror-separator):not(.ProseMirror-trailingBreak) {
   padding: 0.25rem;
 }
 
@@ -1244,8 +1263,8 @@ html[data-student-theme="light"] body:has(.student-theme) {
     0 0 0 1px var(--student-accent-border);
 }
 
-.student-theme .tiptap-content th img,
-.student-theme .tiptap-content td img {
+.student-theme .tiptap-content th img[src]:not(.ProseMirror-separator):not(.ProseMirror-trailingBreak),
+.student-theme .tiptap-content td img[src]:not(.ProseMirror-separator):not(.ProseMirror-trailingBreak) {
   margin: 0.25rem 0;
 }
 
@@ -1691,7 +1710,7 @@ html[data-student-theme="light"] body:has(.student-theme) {
    Admin theme: Light (default) + Dark
    Semua aturan di-scope ke .admin-theme (+ atribut data-admin-theme pada <html>)
    sehingga /student/*, /login, /register, backend, dan skema database tidak
-   terpengaruh. Tanpa gambar latar pegunungan dan tanpa backdrop-filter bertumpuk.
+   terpengaruh. Background pegunungan 2 layer + glassmorphism satu lapis blur.
    ========================================================================== */
 
 html:has(.admin-theme),
@@ -1796,10 +1815,15 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
   --admin-ghost-hover-bg: #f1f5f9;
   --admin-ghost-hover-text: #0f172a;
   --admin-shadow-card:
-    0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 30px -22px rgba(79, 70, 229, 0.22);
-  --admin-shadow-sidebar: 0 10px 34px -22px rgba(79, 70, 229, 0.28);
-  --admin-shadow-modal: 0 30px 70px -30px rgba(15, 23, 42, 0.35);
-  --admin-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    0 0 0 1px rgba(99, 102, 241, 0.06), 0 14px 36px -18px rgba(99, 102, 241, 0.28),
+    0 10px 28px -22px rgba(34, 211, 238, 0.22);
+  --admin-shadow-sidebar:
+    0 0 0 1px rgba(99, 102, 241, 0.06), 0 14px 36px -18px rgba(99, 102, 241, 0.3),
+    0 0 26px -14px rgba(34, 211, 238, 0.28);
+  --admin-shadow-modal:
+    0 0 0 1px rgba(99, 102, 241, 0.1), 0 30px 70px -30px rgba(15, 23, 42, 0.4),
+    0 0 40px -22px rgba(139, 92, 246, 0.35);
+  --admin-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.78);
   --admin-glow-soft: rgba(99, 102, 241, 0.12);
   --admin-glow-secondary: rgba(139, 92, 246, 0.08);
   --admin-ambient-1: rgba(99, 102, 241, 0.08);
@@ -1847,6 +1871,36 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
   --admin-upload-overlay: rgba(15, 23, 42, 0.35);
   --admin-sticky-offset: 1rem;
 
+  /* Glassmorphism + aksen neon lembut (Soft Daylight Neon Glass) */
+  --admin-glass-bg: rgba(255, 255, 255, 0.76);
+  --admin-glass-bg-strong: rgba(255, 255, 255, 0.84);
+  --admin-glass-border: rgba(99, 102, 241, 0.22);
+  --admin-glass-border-strong: rgba(124, 58, 237, 0.3);
+  --admin-glass-shadow:
+    0 0 0 1px rgba(99, 102, 241, 0.06), 0 14px 36px -18px rgba(99, 102, 241, 0.28),
+    0 10px 28px -22px rgba(34, 211, 238, 0.22);
+  --admin-glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --admin-nested-bg: rgba(241, 245, 255, 0.86);
+  --admin-nested-bg-strong: rgba(238, 242, 255, 0.92);
+  --admin-nested-border: rgba(99, 102, 241, 0.16);
+  --admin-list-item-bg: rgba(255, 255, 255, 0.72);
+  --admin-list-item-border: rgba(99, 102, 241, 0.14);
+  --admin-editor-bg: rgba(255, 255, 255, 0.94);
+  --admin-editor-border: rgba(99, 102, 241, 0.22);
+  --admin-toolbar-bg: rgba(255, 255, 255, 0.99);
+  --admin-modal-bg: rgba(255, 255, 255, 0.9);
+  --admin-cyan: #0891b2;
+  --admin-cyan-text: #0e7490;
+  --admin-cyan-text-strong: #155e75;
+  --admin-cyan-bg: rgba(34, 211, 238, 0.12);
+  --admin-cyan-border: rgba(34, 211, 238, 0.34);
+  --admin-hero-glow-1: rgba(168, 85, 247, 0.16);
+  --admin-hero-glow-2: rgba(34, 211, 238, 0.14);
+  --admin-hero-eyebrow-from: #6d28d9;
+  --admin-hero-eyebrow-to: #0284c7;
+  --admin-weather-glow: rgba(139, 92, 246, 0.28);
+  --admin-bg-edit-scrim: rgba(243, 244, 251, 0.16);
+
   position: relative;
   isolation: isolate;
   display: flex;
@@ -1855,7 +1909,7 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
   flex-direction: column;
   color: var(--admin-text);
   color-scheme: light;
-  background-color: var(--admin-bg);
+  background-color: transparent;
 }
 
 [data-admin-theme="dark"] .admin-theme {
@@ -1941,12 +1995,14 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
   --admin-ghost-hover-bg: rgba(255, 255, 255, 0.07);
   --admin-ghost-hover-text: #ffffff;
   --admin-shadow-card:
-    0 24px 60px -32px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    0 0 0 1px rgba(139, 92, 246, 0.1), 0 12px 32px -12px rgba(99, 102, 241, 0.28);
   --admin-shadow-sidebar:
-    0 28px 70px -32px rgba(99, 102, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    0 0 0 1px rgba(139, 92, 246, 0.12), 0 18px 44px -18px rgba(99, 102, 241, 0.45),
+    0 0 30px -16px rgba(34, 211, 238, 0.25);
   --admin-shadow-modal:
-    0 30px 80px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --admin-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    0 0 0 1px rgba(139, 92, 246, 0.14), 0 30px 80px -30px rgba(0, 0, 0, 0.85),
+    0 0 46px -24px rgba(139, 92, 246, 0.4);
+  --admin-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --admin-glow-soft: rgba(139, 92, 246, 0.25);
   --admin-glow-secondary: rgba(99, 102, 241, 0.18);
   --admin-ambient-1: rgba(99, 102, 241, 0.16);
@@ -1993,15 +2049,124 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
   --admin-tiptap-placeholder: #64748b;
   --admin-upload-overlay: rgba(11, 13, 23, 0.7);
 
+  /* Glassmorphism + aksen neon lembut (Midnight Neon Glass) */
+  --admin-glass-bg: rgba(16, 18, 36, 0.68);
+  --admin-glass-bg-strong: rgba(20, 22, 42, 0.72);
+  --admin-glass-border: rgba(139, 92, 246, 0.25);
+  --admin-glass-border-strong: rgba(167, 139, 250, 0.4);
+  --admin-glass-shadow:
+    0 0 0 1px rgba(139, 92, 246, 0.1), 0 12px 32px -12px rgba(99, 102, 241, 0.28);
+  --admin-glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --admin-nested-bg: rgba(24, 28, 52, 0.78);
+  --admin-nested-bg-strong: rgba(22, 26, 48, 0.86);
+  --admin-nested-border: rgba(129, 140, 248, 0.22);
+  --admin-list-item-bg: rgba(22, 25, 46, 0.66);
+  --admin-list-item-border: rgba(139, 92, 246, 0.16);
+  --admin-editor-bg: rgba(10, 12, 26, 0.92);
+  --admin-editor-border: rgba(139, 92, 246, 0.24);
+  --admin-toolbar-bg: rgba(12, 14, 28, 0.99);
+  --admin-modal-bg: rgba(15, 18, 34, 0.92);
+  --admin-cyan: #22d3ee;
+  --admin-cyan-text: #67e8f9;
+  --admin-cyan-text-strong: #a5f3fc;
+  --admin-cyan-bg: rgba(34, 211, 238, 0.12);
+  --admin-cyan-border: rgba(34, 211, 238, 0.3);
+  --admin-hero-glow-1: rgba(139, 92, 246, 0.24);
+  --admin-hero-glow-2: rgba(34, 211, 238, 0.12);
+  --admin-hero-eyebrow-from: #c4b5fd;
+  --admin-hero-eyebrow-to: #67e8f9;
+  --admin-weather-glow: rgba(139, 92, 246, 0.45);
+  --admin-bg-edit-scrim: rgba(8, 10, 22, 0.14);
+
   color-scheme: dark;
 }
 
-/* Ambient gradient CSS-only (tanpa foto/gambar latar) */
-.admin-theme .admin-ambient {
+/* --------------------------------------------------------------------------
+   Background pegunungan 2 layer (khusus area admin)
+   Satu file /images/mountain-bg.webp dipakai layer siang & malam.
+   Pergantian tema hanya mentransisikan opacity; filter sepenuhnya statis.
+   -------------------------------------------------------------------------- */
+.admin-theme .admin-root {
+  position: relative;
+  z-index: 0;
+}
+
+.admin-theme .admin-bg {
+  contain: strict;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.admin-theme .admin-bg-day {
+  opacity: 1;
+}
+.admin-theme .admin-bg-night {
+  opacity: 0;
+}
+[data-admin-theme="dark"] .admin-theme .admin-bg-day {
+  opacity: 0;
+}
+[data-admin-theme="dark"] .admin-theme .admin-bg-night {
+  opacity: 1;
+}
+[data-admin-theme="light"] .admin-theme .admin-bg-day {
+  opacity: 1;
+}
+[data-admin-theme="light"] .admin-theme .admin-bg-night {
+  opacity: 0;
+}
+
+.admin-theme .admin-bg-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: bottom;
+  transform: scale(1.03);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.admin-theme .admin-bg-img-day {
+  filter: saturate(0.72) brightness(1.05);
+}
+.admin-theme .admin-bg-img-night {
+  filter: brightness(0.3) contrast(1.12) saturate(0.38);
+}
+
+.admin-theme .admin-bg-scrim-day {
   background:
-    radial-gradient(48rem 34rem at 82% -6%, var(--admin-ambient-1), transparent 62%),
-    radial-gradient(42rem 30rem at 4% 100%, var(--admin-ambient-2), transparent 60%),
-    linear-gradient(180deg, var(--admin-bg-alt) 0%, var(--admin-bg) 42%, var(--admin-bg) 100%);
+    radial-gradient(56rem 36rem at 78% 2%, rgba(139, 92, 246, 0.16), transparent 62%),
+    radial-gradient(44rem 30rem at 8% 96%, rgba(99, 102, 241, 0.12), transparent 60%),
+    linear-gradient(
+      180deg,
+      rgba(243, 244, 251, 0.62) 0%,
+      rgba(238, 240, 252, 0.48) 50%,
+      rgba(243, 244, 251, 0.7) 100%
+    );
+}
+
+.admin-theme .admin-bg-scrim-night {
+  background:
+    radial-gradient(52rem 34rem at 16% -4%, rgba(139, 92, 246, 0.24), transparent 62%),
+    radial-gradient(40rem 28rem at 90% 8%, rgba(34, 211, 238, 0.12), transparent 60%),
+    linear-gradient(
+      180deg,
+      rgba(11, 13, 23, 0.7) 0%,
+      rgba(15, 18, 34, 0.58) 55%,
+      rgba(11, 13, 23, 0.8) 100%
+    );
+}
+
+.admin-theme .admin-bg-edit-scrim {
+  opacity: 0;
+  background-color: var(--admin-bg-edit-scrim);
+  pointer-events: none;
+}
+.admin-theme .admin-bg-edit-scrim.is-active {
+  opacity: 1;
 }
 
 .admin-theme :where(a, button, input, select, textarea):focus-visible {
@@ -2014,9 +2179,11 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
 
 /* Helper semantik komponen admin */
 .admin-theme .admin-card {
-  border: 1px solid var(--admin-border);
-  background-color: var(--admin-surface);
-  box-shadow: var(--admin-shadow-card);
+  border: 1px solid var(--admin-glass-border);
+  background-color: var(--admin-glass-bg);
+  box-shadow: var(--admin-glass-shadow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   transition:
     background-color 200ms ease,
     border-color 200ms ease,
@@ -2024,9 +2191,13 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
     box-shadow 200ms ease;
 }
 
+/* Surface bersarang: tanpa backdrop-filter kedua */
 .admin-theme .admin-surface-soft {
-  border: 1px solid var(--admin-border-soft);
-  background-color: var(--admin-surface-soft);
+  border: 1px solid var(--admin-nested-border);
+  background-color: var(--admin-nested-bg);
+  box-shadow: var(--admin-shadow-inset);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   transition:
     background-color 200ms ease,
     border-color 200ms ease,
@@ -2100,9 +2271,11 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
 }
 
 .admin-theme .admin-sidebar-surface {
-  border: 1px solid var(--admin-border);
-  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-glass-border);
+  background-color: var(--admin-glass-bg-strong);
   box-shadow: var(--admin-shadow-sidebar);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   transition:
     background-color 200ms ease,
     border-color 200ms ease,
@@ -2124,10 +2297,279 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
 }
 
 .admin-theme .admin-glow {
-  background-color: var(--admin-glow-soft);
+  background-image: radial-gradient(closest-side, var(--admin-glow-soft), transparent 72%);
 }
 .admin-theme .admin-glow-secondary {
-  background-color: var(--admin-glow-secondary);
+  background-image: radial-gradient(closest-side, var(--admin-glow-secondary), transparent 72%);
+}
+
+.admin-theme .admin-nav-icon-active {
+  color: #ede9fe;
+  filter: drop-shadow(0 0 6px rgba(196, 181, 253, 0.9));
+}
+
+.admin-theme .admin-footer-action {
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+.admin-theme .admin-footer-theme:hover {
+  background-color: var(--admin-accent-bg-soft);
+  color: var(--admin-accent-text);
+}
+.admin-theme .admin-footer-toggle:hover {
+  background-color: var(--admin-cyan-bg);
+  color: var(--admin-cyan-text);
+}
+.admin-theme .admin-footer-logout:hover {
+  background-color: var(--admin-danger-bg);
+  color: var(--admin-danger-text);
+}
+
+/* Hero "Selamat Datang" + nested Cuaca & Tanggal */
+.admin-theme .admin-hero-surface {
+  position: relative;
+  isolation: isolate;
+  background-image:
+    radial-gradient(30rem 18rem at 0% 0%, var(--admin-hero-glow-1), transparent 62%),
+    radial-gradient(26rem 16rem at 100% 100%, var(--admin-hero-glow-2), transparent 64%);
+}
+.admin-theme .admin-hero-eyebrow {
+  color: var(--admin-hero-eyebrow-from);
+  background-image: linear-gradient(
+    90deg,
+    var(--admin-hero-eyebrow-from),
+    var(--admin-hero-eyebrow-to)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.admin-theme .admin-hero-nested {
+  border-color: var(--admin-nested-border);
+  background-color: var(--admin-nested-bg);
+  box-shadow:
+    var(--admin-shadow-inset),
+    0 10px 26px -20px rgba(99, 102, 241, 0.45);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.admin-theme .admin-weather-icon {
+  border: 1px solid var(--admin-accent-border);
+  background-image: linear-gradient(135deg, var(--admin-accent-bg), var(--admin-cyan-bg));
+  color: var(--admin-accent-text);
+  box-shadow:
+    0 6px 18px -8px var(--admin-weather-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.admin-theme .admin-weather-icon-muted {
+  background-image: none;
+  background-color: var(--admin-tint-bg);
+  border-color: var(--admin-border-soft);
+  color: var(--admin-muted);
+  box-shadow: none;
+}
+.admin-theme .admin-calendar-icon {
+  border: 1px solid var(--admin-info-border);
+  background-image: linear-gradient(135deg, var(--admin-info-bg), var(--admin-accent-bg-soft));
+  color: var(--admin-info-text);
+  box-shadow:
+    0 6px 18px -8px rgba(59, 130, 246, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Kolom kurikulum + aksen neon per kolom */
+.admin-theme .admin-column {
+  --admin-col-accent: #7c3aed;
+  --admin-col-accent-soft: rgba(139, 92, 246, 0.1);
+  --admin-col-accent-border: rgba(139, 92, 246, 0.36);
+  --admin-col-accent-glow: rgba(139, 92, 246, 0.28);
+  --admin-col-accent-text: #6d28d9;
+  position: relative;
+  transform: translateZ(0);
+  background-image: radial-gradient(
+    22rem 10rem at 50% 0%,
+    var(--admin-col-accent-soft),
+    transparent 72%
+  );
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.admin-theme .admin-column[data-column-accent="indigo"] {
+  --admin-col-accent: #4f46e5;
+  --admin-col-accent-soft: rgba(99, 102, 241, 0.1);
+  --admin-col-accent-border: rgba(99, 102, 241, 0.36);
+  --admin-col-accent-glow: rgba(99, 102, 241, 0.3);
+  --admin-col-accent-text: #4338ca;
+}
+.admin-theme .admin-column[data-column-accent="cyan"] {
+  --admin-col-accent: #0891b2;
+  --admin-col-accent-soft: rgba(34, 211, 238, 0.12);
+  --admin-col-accent-border: rgba(34, 211, 238, 0.4);
+  --admin-col-accent-glow: rgba(34, 211, 238, 0.3);
+  --admin-col-accent-text: #0e7490;
+}
+.admin-theme .admin-column[data-column-accent="emerald"] {
+  --admin-col-accent: #059669;
+  --admin-col-accent-soft: rgba(52, 211, 153, 0.12);
+  --admin-col-accent-border: rgba(52, 211, 153, 0.4);
+  --admin-col-accent-glow: rgba(52, 211, 153, 0.3);
+  --admin-col-accent-text: #047857;
+}
+[data-admin-theme="dark"] .admin-theme .admin-column[data-column-accent="violet"] {
+  --admin-col-accent: #a855f7;
+  --admin-col-accent-soft: rgba(168, 85, 247, 0.16);
+  --admin-col-accent-border: rgba(168, 85, 247, 0.52);
+  --admin-col-accent-glow: rgba(168, 85, 247, 0.42);
+  --admin-col-accent-text: #d8b4fe;
+}
+[data-admin-theme="dark"] .admin-theme .admin-column[data-column-accent="indigo"] {
+  --admin-col-accent: #60a5fa;
+  --admin-col-accent-soft: rgba(99, 102, 241, 0.18);
+  --admin-col-accent-border: rgba(96, 165, 250, 0.48);
+  --admin-col-accent-glow: rgba(96, 165, 250, 0.42);
+  --admin-col-accent-text: #93c5fd;
+}
+[data-admin-theme="dark"] .admin-theme .admin-column[data-column-accent="cyan"] {
+  --admin-col-accent: #22d3ee;
+  --admin-col-accent-soft: rgba(34, 211, 238, 0.14);
+  --admin-col-accent-border: rgba(34, 211, 238, 0.48);
+  --admin-col-accent-glow: rgba(34, 211, 238, 0.4);
+  --admin-col-accent-text: #67e8f9;
+}
+[data-admin-theme="dark"] .admin-theme .admin-column[data-column-accent="emerald"] {
+  --admin-col-accent: #34d399;
+  --admin-col-accent-soft: rgba(52, 211, 153, 0.14);
+  --admin-col-accent-border: rgba(52, 211, 153, 0.48);
+  --admin-col-accent-glow: rgba(52, 211, 153, 0.4);
+  --admin-col-accent-text: #6ee7b7;
+}
+.admin-theme .admin-column:hover {
+  border-color: var(--admin-col-accent-border);
+}
+.admin-theme .admin-col-header {
+  border-color: var(--admin-divider);
+}
+.admin-theme .admin-col-icon {
+  border: 1px solid var(--admin-col-accent-border);
+  background-color: var(--admin-col-accent-soft);
+  color: var(--admin-col-accent-text);
+  box-shadow: 0 6px 18px -10px var(--admin-col-accent-glow);
+}
+.admin-theme .admin-column .admin-column-add {
+  border-color: var(--admin-col-accent-border);
+  color: var(--admin-col-accent-text);
+}
+.admin-theme .admin-column .admin-column-add:hover:not(:disabled) {
+  border-color: var(--admin-col-accent-border);
+  background-color: var(--admin-col-accent-soft);
+  color: var(--admin-col-accent-text);
+  box-shadow: 0 8px 20px -12px var(--admin-col-accent-glow);
+}
+.admin-theme .admin-column .admin-list-row-active {
+  border-color: var(--admin-col-accent-border);
+  background-color: var(--admin-col-accent-soft);
+  box-shadow:
+    0 0 0 1px var(--admin-col-accent-soft),
+    0 8px 22px -14px var(--admin-col-accent-glow);
+}
+.admin-theme .admin-column .admin-list-row-idle:hover {
+  border-color: var(--admin-col-accent-border);
+  background-color: var(--admin-col-accent-soft);
+}
+.admin-theme .admin-col-item-icon-active {
+  background-color: var(--admin-col-accent-soft);
+  color: var(--admin-col-accent-text);
+  box-shadow: inset 0 0 0 1px var(--admin-col-accent-border);
+}
+.admin-theme .admin-col-item-text-active {
+  color: var(--admin-col-accent-text);
+}
+.admin-theme .admin-list-card {
+  border: 1px solid var(--admin-list-item-border);
+  background-color: var(--admin-list-item-bg);
+  box-shadow: var(--admin-shadow-inset);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.admin-theme .admin-column .admin-list-card:hover {
+  border-color: var(--admin-col-accent-border);
+  background-color: var(--admin-col-accent-soft);
+}
+.admin-theme .admin-row-action {
+  color: var(--admin-faint);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.admin-theme .admin-row-action:hover:not(:disabled) {
+  background-color: var(--admin-surface-hover);
+  color: var(--admin-text);
+}
+.admin-theme .admin-row-action-primary:hover:not(:disabled) {
+  background-color: var(--admin-accent-bg);
+  color: var(--admin-accent-text);
+}
+.admin-theme .admin-row-action-info:hover:not(:disabled) {
+  background-color: var(--admin-cyan-bg);
+  color: var(--admin-cyan-text);
+}
+.admin-theme .admin-row-action-danger:hover:not(:disabled) {
+  background-color: var(--admin-danger-bg);
+  color: var(--admin-danger-text);
+}
+
+/* Editor materi: area ketik opaque, toolbar solid, panel sticky glow */
+.admin-theme .admin-editor-shell {
+  border-color: var(--admin-editor-border);
+  background-color: var(--admin-editor-bg);
+  box-shadow: var(--admin-shadow-inset);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.admin-theme .admin-editor-shell:focus-within {
+  border-color: var(--admin-input-focus-border);
+  box-shadow: 0 0 0 4px var(--admin-input-focus-ring);
+}
+.admin-theme .admin-editor-section {
+  isolation: isolate;
+}
+.admin-theme .admin-editor-panel {
+  border-color: var(--admin-glass-border-strong);
+  box-shadow:
+    var(--admin-glass-shadow),
+    0 0 28px -16px var(--admin-accent-glow);
+}
+
+/* Manajemen siswa */
+.admin-theme .admin-students-tabs {
+  background-color: var(--admin-tint-bg-soft);
+}
+.admin-theme .admin-students-tab-active {
+  background-color: var(--admin-glass-bg-strong);
+  color: var(--admin-accent-text);
+  box-shadow:
+    inset 0 0 0 1px var(--admin-glass-border),
+    0 6px 18px -12px rgba(99, 102, 241, 0.45);
+}
+.admin-theme .admin-students-tab-count-active {
+  background-color: var(--admin-accent-bg);
+  color: var(--admin-accent-text);
+}
+
+.admin-theme .admin-notice {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    var(--admin-glass-shadow),
+    var(--admin-shadow-inset);
 }
 
 .admin-theme .admin-logout-action:hover {
@@ -2199,12 +2641,14 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
 }
 
 .admin-theme .admin-toolbar {
-  border-color: var(--admin-border);
-  background-color: var(--admin-sticky-bg);
+  border-color: var(--admin-editor-border);
+  background-color: var(--admin-toolbar-bg);
   box-shadow: 0 6px 18px -12px rgba(15, 23, 42, 0.32);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .admin-theme .admin-toolbar-row {
-  background-color: var(--admin-surface-soft);
+  background-color: transparent;
 }
 .admin-theme .admin-toolbar-btn {
   color: var(--admin-text-secondary);
@@ -2221,7 +2665,7 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
   color: var(--admin-accent-text);
 }
 .admin-theme .admin-toolbar-chip {
-  background-color: var(--admin-surface);
+  background-color: var(--admin-nested-bg);
   box-shadow: 0 0 0 1px var(--admin-border-soft);
 }
 
@@ -2392,7 +2836,7 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
 }
 
 .admin-theme .ui-fullpage-loader {
-  background-color: var(--admin-bg);
+  background-color: transparent;
   color: var(--admin-muted);
 }
 .admin-theme .ui-fullpage-loader svg {
@@ -2400,9 +2844,11 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
 }
 
 .admin-theme .ui-card {
-  border-color: var(--admin-border);
-  background-color: var(--admin-surface);
-  box-shadow: var(--admin-shadow-card);
+  border-color: var(--admin-glass-border);
+  background-color: var(--admin-glass-bg);
+  box-shadow: var(--admin-glass-shadow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .admin-theme .ui-modal-backdrop {
@@ -2411,17 +2857,21 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
   backdrop-filter: none;
 }
 .admin-theme .ui-modal-panel {
-  border-color: var(--admin-border);
-  background-color: var(--admin-surface-solid);
+  border-color: var(--admin-glass-border-strong);
+  background-color: var(--admin-modal-bg);
   color: var(--admin-text);
   box-shadow: var(--admin-shadow-modal);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 .admin-theme .ui-modal-header {
   border-color: var(--admin-divider);
 }
 .admin-theme .ui-modal-footer {
   border-color: var(--admin-divider);
-  background-color: var(--admin-surface-soft);
+  background-color: var(--admin-nested-bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .admin-theme .ui-modal-title {
   color: var(--admin-text);
@@ -2505,7 +2955,7 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
 .admin-theme .tiptap-content hr {
   border-top-color: var(--admin-hr);
 }
-.admin-theme .tiptap-content img {
+.admin-theme .tiptap-content img[src]:not(.ProseMirror-separator):not(.ProseMirror-trailingBreak) {
   display: block;
   box-sizing: border-box;
   max-width: 100%;
@@ -2517,7 +2967,7 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
   padding: var(--admin-img-plate-padding);
   box-shadow: var(--admin-img-shadow);
 }
-.admin-theme .tiptap-content img.ProseMirror-selectednode {
+.admin-theme .tiptap-content img[src]:not(.ProseMirror-separator):not(.ProseMirror-trailingBreak).ProseMirror-selectednode {
   outline: 3px solid #818cf8;
   outline-offset: 2px;
 }
@@ -2674,6 +3124,12 @@ html[data-admin-theme="dark"] body > .ML__keyboard {
   .admin-theme .admin-surface-soft,
   .admin-theme .admin-sidebar-surface,
   .admin-theme .admin-list-row,
+  .admin-theme .admin-list-card,
+  .admin-theme .admin-column,
+  .admin-theme .admin-row-action,
+  .admin-theme .admin-footer-action,
+  .admin-theme .admin-students-tab,
+  .admin-theme .admin-editor-shell,
   .admin-theme .admin-badge,
   .admin-theme .admin-toolbar-btn,
   .admin-theme .ui-button,
@@ -2683,5 +3139,451 @@ html[data-admin-theme="dark"] body > .ML__keyboard {
   }
   .admin-theme .admin-skeleton {
     animation: none;
+  }
+}
+
+/* ==========================================================================
+   Auth theme: /login & /register
+   Mengikuti prefers-color-scheme murni lewat CSS (tanpa JS/localStorage),
+   tanpa gambar latar, dan tidak membaca atribut tema student/admin.
+   ========================================================================== */
+
+html:has(.auth-theme),
+body:has(.auth-theme) {
+  background-color: #f3f4fb;
+  color-scheme: light;
+}
+
+.auth-theme {
+  /* Light Mode — Soft Lavender Glass */
+  --auth-bg-from: #f3f4fb;
+  --auth-bg-to: #ecedf8;
+  --auth-text: #0f172a;
+  --auth-text-secondary: #475569;
+  --auth-text-muted: #64748b;
+  --auth-label: #475569;
+  --auth-icon: #94a3b8;
+  --auth-card-bg: rgba(255, 255, 255, 0.78);
+  --auth-card-shadow:
+    0 0 0 1px rgba(124, 58, 237, 0.06), 0 18px 44px -24px rgba(99, 102, 241, 0.35),
+    0 10px 28px -22px rgba(34, 211, 238, 0.2);
+  --auth-input-bg: rgba(248, 250, 255, 0.9);
+  --auth-input-border: rgba(99, 102, 241, 0.18);
+  --auth-input-placeholder: #94a3b8;
+  --auth-input-disabled-bg: rgba(241, 245, 249, 0.85);
+  --auth-input-disabled-text: #64748b;
+  --auth-autofill-bg: #f8faff;
+  --auth-alert-error-bg: #fff1f2;
+  --auth-alert-error-border: #fecdd3;
+  --auth-alert-error-text: #be123c;
+  --auth-alert-error-icon: #e11d48;
+  --auth-alert-success-bg: #ecfdf5;
+  --auth-alert-success-border: #a7f3d0;
+  --auth-alert-success-text: #047857;
+  --auth-alert-success-icon: #059669;
+  --auth-alert-warning-bg: #fffbeb;
+  --auth-alert-warning-border: #fde68a;
+  --auth-alert-warning-text: #b45309;
+  --auth-alert-warning-icon: #d97706;
+  --auth-alert-info-bg: #f0f9ff;
+  --auth-alert-info-border: #bae6fd;
+  --auth-alert-info-text: #0369a1;
+  --auth-alert-info-icon: #0284c7;
+
+  position: relative;
+  isolation: isolate;
+  color: var(--auth-text);
+  color-scheme: light;
+}
+
+/* Aksen /login — Violet–Indigo (light) */
+.auth-theme.auth-login {
+  --auth-accent: #6d28d9;
+  --auth-accent-2: #4f46e5;
+  --auth-accent-text: #6d28d9;
+  --auth-accent-soft: rgba(124, 58, 237, 0.1);
+  --auth-accent-border: rgba(124, 58, 237, 0.3);
+  --auth-accent-glow: rgba(124, 58, 237, 0.3);
+  --auth-cta-from: #6d28d9;
+  --auth-cta-to: #4f46e5;
+  --auth-cta-hover-from: #5b21b6;
+  --auth-cta-hover-to: #4338ca;
+  --auth-focus-ring: rgba(124, 58, 237, 0.16);
+  --auth-ambient-1: rgba(124, 58, 237, 0.16);
+  --auth-ambient-2: rgba(99, 102, 241, 0.16);
+}
+
+/* Aksen /register — Indigo–Cyan (light) */
+.auth-theme.auth-register {
+  --auth-accent: #4338ca;
+  --auth-accent-2: #0e7490;
+  --auth-accent-text: #0e7490;
+  --auth-accent-soft: rgba(6, 182, 212, 0.1);
+  --auth-accent-border: rgba(8, 145, 178, 0.28);
+  --auth-accent-glow: rgba(6, 182, 212, 0.3);
+  --auth-cta-from: #4338ca;
+  --auth-cta-to: #0e7490;
+  --auth-cta-hover-from: #3730a3;
+  --auth-cta-hover-to: #155e75;
+  --auth-focus-ring: rgba(14, 116, 144, 0.16);
+  --auth-ambient-1: rgba(99, 102, 241, 0.15);
+  --auth-ambient-2: rgba(6, 182, 212, 0.15);
+}
+
+/* Layer ambient: fixed, non-interaktif, dipromosikan ke compositor */
+.auth-theme .auth-ambient {
+  contain: strict;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.auth-theme.auth-login .auth-ambient {
+  background:
+    radial-gradient(52rem 38rem at 10% 6%, var(--auth-ambient-1), transparent 62%),
+    radial-gradient(48rem 36rem at 90% 96%, var(--auth-ambient-2), transparent 62%),
+    linear-gradient(160deg, var(--auth-bg-from) 0%, var(--auth-bg-to) 100%);
+}
+
+.auth-theme.auth-register .auth-ambient {
+  background:
+    radial-gradient(52rem 38rem at 92% 4%, var(--auth-ambient-1), transparent 62%),
+    radial-gradient(48rem 36rem at 6% 96%, var(--auth-ambient-2), transparent 62%),
+    linear-gradient(160deg, var(--auth-bg-from) 0%, var(--auth-bg-to) 100%);
+}
+
+/* Kartu form utama: satu-satunya elemen dengan backdrop-blur */
+.auth-theme .auth-card {
+  border: 1px solid var(--auth-accent-border);
+  background-color: var(--auth-card-bg);
+  box-shadow: var(--auth-card-shadow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transform: translateZ(0);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.auth-theme .auth-logo {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  background-image: linear-gradient(135deg, var(--auth-cta-from), var(--auth-cta-to));
+  color: #ffffff;
+  box-shadow:
+    0 12px 28px -12px var(--auth-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: box-shadow 180ms ease;
+}
+.auth-theme .auth-logo:hover {
+  box-shadow:
+    0 16px 34px -12px var(--auth-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.auth-theme .auth-logo:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 2px;
+}
+
+.auth-theme .auth-brand-title {
+  color: var(--auth-text);
+}
+.auth-theme .auth-brand-subtitle {
+  color: var(--auth-text-muted);
+}
+
+.auth-theme .auth-form-icon {
+  border: 1px solid var(--auth-accent-border);
+  background-color: var(--auth-accent-soft);
+  color: var(--auth-accent);
+  box-shadow: 0 8px 22px -10px var(--auth-accent-glow);
+}
+
+.auth-theme .auth-title {
+  color: var(--auth-text);
+}
+.auth-theme .auth-subtitle {
+  color: var(--auth-text-muted);
+}
+.auth-theme .auth-label {
+  color: var(--auth-label);
+}
+.auth-theme .auth-hint {
+  color: var(--auth-text-muted);
+}
+.auth-theme .auth-footer-text {
+  color: var(--auth-text-muted);
+}
+.auth-theme .auth-link {
+  color: var(--auth-accent-text);
+  text-decoration: none;
+  transition:
+    color 160ms ease,
+    text-decoration-color 160ms ease;
+}
+.auth-theme .auth-link:hover {
+  color: var(--auth-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.auth-theme .auth-link:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.auth-theme .auth-input-icon {
+  pointer-events: none;
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  color: var(--auth-icon);
+}
+
+.auth-theme .auth-eye-btn {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  transform: translateY(-50%);
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  color: var(--auth-icon);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.auth-theme .auth-eye-btn:hover:not(:disabled) {
+  background-color: var(--auth-accent-soft);
+  color: var(--auth-accent);
+}
+.auth-theme .auth-eye-btn:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 2px;
+}
+.auth-theme .auth-eye-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.auth-theme .ui-input {
+  border: 1px solid var(--auth-input-border);
+  background-color: var(--auth-input-bg);
+  color: var(--auth-text);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color-scheme: inherit;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+.auth-theme .ui-input::placeholder {
+  color: var(--auth-input-placeholder);
+  opacity: 1;
+}
+.auth-theme .ui-input:hover:not(:disabled) {
+  border-color: var(--auth-accent-border);
+}
+.auth-theme .ui-input:focus {
+  border-color: var(--auth-accent);
+  box-shadow: 0 0 0 4px var(--auth-focus-ring);
+  outline: none;
+}
+.auth-theme .ui-input:disabled {
+  border-color: var(--auth-input-border);
+  background-color: var(--auth-input-disabled-bg);
+  color: var(--auth-input-disabled-text);
+  opacity: 1;
+}
+
+.auth-theme select.ui-input {
+  color-scheme: inherit;
+}
+.auth-theme select.ui-input option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+/* Cegah kotak putih/kuning bawaan autofill Chrome di dark mode */
+.auth-theme input:-webkit-autofill,
+.auth-theme input:-webkit-autofill:hover,
+.auth-theme input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--auth-text);
+  -webkit-box-shadow: 0 0 0 1000px var(--auth-autofill-bg) inset;
+  box-shadow: 0 0 0 1000px var(--auth-autofill-bg) inset;
+  caret-color: var(--auth-text);
+  border-color: var(--auth-accent-border);
+}
+
+.auth-theme .ui-button--primary {
+  border: 1px solid var(--auth-accent-border);
+  background-color: var(--auth-cta-from);
+  background-image: linear-gradient(135deg, var(--auth-cta-from), var(--auth-cta-to));
+  color: #ffffff;
+  box-shadow:
+    0 14px 30px -14px var(--auth-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+.auth-theme .ui-button--primary:hover:not(:disabled) {
+  background-color: var(--auth-cta-hover-from);
+  background-image: linear-gradient(135deg, var(--auth-cta-hover-from), var(--auth-cta-hover-to));
+  color: #ffffff;
+  box-shadow:
+    0 18px 36px -14px var(--auth-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.auth-theme .ui-button--primary:focus-visible {
+  outline: 2px solid var(--auth-accent);
+  outline-offset: 2px;
+}
+.auth-theme .ui-button--primary:disabled {
+  background-image: linear-gradient(135deg, var(--auth-cta-from), var(--auth-cta-to));
+}
+
+.auth-theme .ui-alert {
+  border-width: 1px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.auth-theme .ui-alert--error {
+  border-color: var(--auth-alert-error-border);
+  background-color: var(--auth-alert-error-bg);
+  color: var(--auth-alert-error-text);
+}
+.auth-theme .ui-alert--error svg {
+  color: var(--auth-alert-error-icon);
+}
+.auth-theme .ui-alert--success {
+  border-color: var(--auth-alert-success-border);
+  background-color: var(--auth-alert-success-bg);
+  color: var(--auth-alert-success-text);
+}
+.auth-theme .ui-alert--success svg {
+  color: var(--auth-alert-success-icon);
+}
+.auth-theme .ui-alert--warning {
+  border-color: var(--auth-alert-warning-border);
+  background-color: var(--auth-alert-warning-bg);
+  color: var(--auth-alert-warning-text);
+}
+.auth-theme .ui-alert--warning svg {
+  color: var(--auth-alert-warning-icon);
+}
+.auth-theme .ui-alert--info {
+  border-color: var(--auth-alert-info-border);
+  background-color: var(--auth-alert-info-bg);
+  color: var(--auth-alert-info-text);
+}
+.auth-theme .ui-alert--info svg {
+  color: var(--auth-alert-info-icon);
+}
+
+/* Dark Mode — Midnight Indigo Glass (otomatis dari tema sistem) */
+@media (prefers-color-scheme: dark) {
+  html:has(.auth-theme),
+  body:has(.auth-theme) {
+    background-color: #0b0d17;
+    color-scheme: dark;
+  }
+
+  .auth-theme {
+    --auth-bg-from: #0b0d17;
+    --auth-bg-to: #0f1222;
+    --auth-text: #f8fafc;
+    --auth-text-secondary: #cbd5e1;
+    --auth-text-muted: #94a3b8;
+    --auth-label: #94a3b8;
+    --auth-icon: #64748b;
+    --auth-card-bg: rgba(18, 20, 38, 0.72);
+    --auth-card-shadow:
+      0 0 0 1px rgba(139, 92, 246, 0.1), 0 18px 44px -20px rgba(0, 0, 0, 0.75),
+      0 0 34px -18px rgba(99, 102, 241, 0.4);
+    --auth-input-bg: rgba(24, 28, 52, 0.78);
+    --auth-input-border: rgba(255, 255, 255, 0.1);
+    --auth-input-placeholder: #64748b;
+    --auth-input-disabled-bg: rgba(255, 255, 255, 0.04);
+    --auth-input-disabled-text: #94a3b8;
+    --auth-autofill-bg: #181c34;
+    --auth-alert-error-bg: rgba(244, 63, 94, 0.14);
+    --auth-alert-error-border: rgba(251, 113, 133, 0.34);
+    --auth-alert-error-text: #fda4af;
+    --auth-alert-error-icon: #fb7185;
+    --auth-alert-success-bg: rgba(52, 211, 153, 0.14);
+    --auth-alert-success-border: rgba(52, 211, 153, 0.34);
+    --auth-alert-success-text: #a7f3d0;
+    --auth-alert-success-icon: #34d399;
+    --auth-alert-warning-bg: rgba(245, 158, 11, 0.14);
+    --auth-alert-warning-border: rgba(251, 191, 36, 0.34);
+    --auth-alert-warning-text: #fde68a;
+    --auth-alert-warning-icon: #fbbf24;
+    --auth-alert-info-bg: rgba(56, 189, 248, 0.14);
+    --auth-alert-info-border: rgba(56, 189, 248, 0.34);
+    --auth-alert-info-text: #bae6fd;
+    --auth-alert-info-icon: #38bdf8;
+    color-scheme: dark;
+  }
+
+  .auth-theme.auth-login {
+    --auth-accent: #a78bfa;
+    --auth-accent-2: #818cf8;
+    --auth-accent-text: #c4b5fd;
+    --auth-accent-soft: rgba(139, 92, 246, 0.14);
+    --auth-accent-border: rgba(167, 139, 250, 0.36);
+    --auth-accent-glow: rgba(139, 92, 246, 0.45);
+    --auth-cta-from: #7c3aed;
+    --auth-cta-to: #6366f1;
+    --auth-cta-hover-from: #8b5cf6;
+    --auth-cta-hover-to: #818cf8;
+    --auth-focus-ring: rgba(139, 92, 246, 0.24);
+    --auth-ambient-1: rgba(124, 58, 237, 0.26);
+    --auth-ambient-2: rgba(99, 102, 241, 0.22);
+  }
+
+  .auth-theme.auth-register {
+    --auth-accent: #22d3ee;
+    --auth-accent-2: #67e8f9;
+    --auth-accent-text: #67e8f9;
+    --auth-accent-soft: rgba(34, 211, 238, 0.12);
+    --auth-accent-border: rgba(34, 211, 238, 0.34);
+    --auth-accent-glow: rgba(34, 211, 238, 0.38);
+    --auth-cta-from: #4f46e5;
+    --auth-cta-to: #0891b2;
+    --auth-cta-hover-from: #6366f1;
+    --auth-cta-hover-to: #06b6d4;
+    --auth-focus-ring: rgba(34, 211, 238, 0.22);
+    --auth-ambient-1: rgba(99, 102, 241, 0.24);
+    --auth-ambient-2: rgba(34, 211, 238, 0.2);
+  }
+
+  .auth-theme select.ui-input option {
+    background-color: #0f1222;
+    color: #f8fafc;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-theme .auth-card,
+  .auth-theme .auth-logo,
+  .auth-theme .auth-link,
+  .auth-theme .auth-eye-btn,
+  .auth-theme .ui-input,
+  .auth-theme .ui-button--primary {
+    transition: none;
   }
 }
