@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+  type TransitionEvent as ReactTransitionEvent,
+} from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
@@ -10,6 +18,9 @@ import {
   ArrowLeft,
   ArrowUp,
   Check,
+  ChevronDown,
+  ChevronsDown,
+  ChevronsUp,
   CircleAlert,
   CloudUpload,
   Loader2,
@@ -45,8 +56,17 @@ const AUTOSAVE_DEBOUNCE_MS = 3000;
 const MAX_HINTS = 50;
 const MAX_ANSWER_KEY_LENGTH = 100;
 const MAX_TITLE_LENGTH = 200;
+const CLOSED_CONTENT_PANELS: ContentPanelState = {
+  content: { open: false, revealed: false },
+  problem: { open: false, revealed: false },
+  explanation: { open: false, revealed: false },
+  hints: { open: false, revealed: false },
+};
 
 type EditorKey = "content" | "problem" | "explanation";
+type ContentPanelKey = EditorKey | "hints";
+type ContentPanel = { open: boolean; revealed: boolean };
+type ContentPanelState = Record<ContentPanelKey, ContentPanel>;
 type SaveState = "idle" | "pending" | "saving" | "saved" | "error";
 type ManualAction = "draft" | "primary" | "to-draft";
 type HintDraft = { id: string; html: string };
@@ -96,6 +116,12 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
   const [pageError, setPageError] = useState<string | null>(null);
   const [notice, setNotice] = useState<AdminNoticeData | null>(null);
   const [formulaTarget, setFormulaTarget] = useState<FormulaTarget | null>(null);
+  const [openPanels, setOpenPanels] = useState<ContentPanelState>(CLOSED_CONTENT_PANELS);
+  const [isSummaryDraft, setIsSummaryDraft] = useState(
+    () =>
+      !hasRichContent(lesson.problem_html ?? "") &&
+      formatAnswerKey(lesson.answer_key ?? "") === "",
+  );
 
   const editorsRef = useRef<Record<EditorKey, Editor | null>>({
     content: null,
@@ -153,8 +179,17 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
     }, AUTOSAVE_DEBOUNCE_MS);
   }
 
+  function updateSummaryDraft(nextAnswerKey = answerKeyRef.current) {
+    const problemEditor = editorsRef.current.problem;
+    const problemHtml = problemEditor
+      ? tiptapJsonToHtml(problemEditor.getJSON())
+      : (lesson.problem_html ?? "");
+    setIsSummaryDraft(!hasRichContent(problemHtml) && nextAnswerKey === "");
+  }
+
   function markChanged() {
     versionRef.current += 1;
+    updateSummaryDraft();
     if (isPublishedRef.current) {
       setSaveState("pending");
       setSaveError(null);
@@ -295,14 +330,27 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
       return null;
     }
 
-    const problemEditor = editorsRef.current.problem;
-    if (!problemEditor || problemEditor.isEmpty) {
-      setPageError("Soal latihan wajib diisi sebelum materi dipublikasikan.");
+    const contentEditor = editorsRef.current.content;
+    const contentHtml = contentEditor
+      ? tiptapJsonToHtml(contentEditor.getJSON())
+      : (lesson.content_html ?? "");
+    if (!hasRichContent(contentHtml)) {
+      setPageError("Penjelasan materi wajib diisi sebelum materi dipublikasikan.");
       return null;
     }
 
-    if (!draft.answerKey) {
-      setPageError("Kunci jawaban OSN wajib diisi.");
+    const problemEditor = editorsRef.current.problem;
+    const problemHtml = problemEditor
+      ? tiptapJsonToHtml(problemEditor.getJSON())
+      : (lesson.problem_html ?? "");
+    const problemFilled = hasRichContent(problemHtml);
+    const keyFilled = draft.answerKey !== "";
+    if (problemFilled && !keyFilled) {
+      setPageError("Kunci jawaban wajib diisi jika soal latihan diisi.");
+      return null;
+    }
+    if (!problemFilled && keyFilled) {
+      setPageError("Soal latihan wajib diisi jika kunci jawaban diisi.");
       return null;
     }
 
@@ -435,6 +483,7 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
     event.target.value = formatted;
     setAnswerKey(formatted);
     if (formatted !== answerKeyRef.current) {
+      answerKeyRef.current = formatted;
       markChanged();
     }
   }
@@ -499,6 +548,9 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
 
   function handleEditorReady(key: EditorKey, editor: Editor | null) {
     editorsRef.current[key] = editor;
+    if (key === "problem" && editor) {
+      updateSummaryDraft();
+    }
   }
 
   function handleHintEditorReady(id: string, editor: Editor | null) {
@@ -508,6 +560,43 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
       hintEditorsRef.current.delete(id);
     }
   }
+
+  function toggleContentPanel(key: ContentPanelKey) {
+    setOpenPanels((current) => {
+      const isOpen = current[key].open;
+      return {
+        ...current,
+        [key]: isOpen
+          ? { open: false, revealed: false }
+          : { open: true, revealed: false },
+      };
+    });
+  }
+
+  function openAllContentPanels() {
+    setOpenPanels((current) => ({
+      content: current.content.open ? current.content : { open: true, revealed: false },
+      problem: current.problem.open ? current.problem : { open: true, revealed: false },
+      explanation: current.explanation.open
+        ? current.explanation
+        : { open: true, revealed: false },
+      hints: current.hints.open ? current.hints : { open: true, revealed: false },
+    }));
+  }
+
+  function closeAllContentPanels() {
+    setOpenPanels(CLOSED_CONTENT_PANELS);
+  }
+
+  const markContentPanelRevealed = useCallback((key: ContentPanelKey) => {
+    setOpenPanels((current) => {
+      const panel = current[key];
+      if (!panel.open || panel.revealed) {
+        return current;
+      }
+      return { ...current, [key]: { ...panel, revealed: true } };
+    });
+  }, []);
 
   const filledHintCount = hints.filter((hint) => hasRichContent(hint.html)).length;
   const maxPoints = 1 + filledHintCount;
@@ -602,10 +691,27 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
             </div>
           </section>
 
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button variant="secondary" size="sm" onClick={openAllContentPanels}>
+              <ChevronsUp className="h-3.5 w-3.5" aria-hidden="true" />
+              Buka Semua
+            </Button>
+            <Button variant="secondary" size="sm" onClick={closeAllContentPanels}>
+              <ChevronsDown className="h-3.5 w-3.5" aria-hidden="true" />
+              Tutup Semua
+            </Button>
+          </div>
+
           <ContentSection
+            panelKey="content"
+            open={openPanels.content.open}
+            revealed={openPanels.content.revealed}
+            onToggle={() => toggleContentPanel("content")}
+            onRevealed={markContentPanelRevealed}
             step={1}
             title="Penjelasan Materi"
             description="Tuliskan konsep, teori, dan contoh materi. Mendukung teks, blok kode, gambar, serta rumus matematika."
+            required
           >
             <TiptapField
               initialContent={lesson.content_json}
@@ -618,10 +724,14 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
           </ContentSection>
 
           <ContentSection
+            panelKey="problem"
+            open={openPanels.problem.open}
+            revealed={openPanels.problem.revealed}
+            onToggle={() => toggleContentPanel("problem")}
+            onRevealed={markContentPanelRevealed}
             step={2}
             title="Soal Latihan"
-            description="Tulis pertanyaan latihan OSN. Soal wajib terisi sebelum materi dapat dipublikasikan."
-            required
+            description="Opsional. Isi berpasangan dengan Kunci Jawaban; biarkan kosong untuk Materi Rangkuman."
           >
             <TiptapField
               initialContent={lesson.problem_json}
@@ -634,6 +744,11 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
           </ContentSection>
 
           <ContentSection
+            panelKey="explanation"
+            open={openPanels.explanation.open}
+            revealed={openPanels.explanation.revealed}
+            onToggle={() => toggleContentPanel("explanation")}
+            onRevealed={markContentPanelRevealed}
             step={3}
             title="Pembahasan Cara Pengerjaan"
             description="Tulis langkah pengerjaan atau pembahasan yang akan tampil setelah siswa menjawab dengan benar."
@@ -649,6 +764,11 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
           </ContentSection>
 
           <ContentSection
+            panelKey="hints"
+            open={openPanels.hints.open}
+            revealed={openPanels.hints.revealed}
+            onToggle={() => toggleContentPanel("hints")}
+            onRevealed={markContentPanelRevealed}
             step={4}
             title="Petunjuk Pengerjaan"
             description="Tambahkan petunjuk berurutan yang dapat dibuka siswa satu per satu. Setiap petunjuk mengurangi 1 poin."
@@ -761,15 +881,24 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
             <div>
               <h2 className="admin-heading text-sm font-bold tracking-tight">Kunci Jawaban OSN</h2>
               <p className="admin-text-muted mt-0.5 text-xs leading-5">
-                Isian singkat dengan format OSN.
+                Opsional dan berpasangan dengan Soal Latihan. Isian singkat dengan format OSN.
               </p>
             </div>
+            {isSummaryDraft ? (
+              <div
+                role="status"
+                className="admin-text-muted mt-3 rounded-lg border border-[color:var(--admin-border-soft)] bg-[color:var(--admin-tint-bg)] px-3 py-2 text-[11px] leading-5"
+              >
+                Soal dan Kunci Jawaban kosong. Materi ini menjadi Materi Rangkuman: siswa otomatis
+                menyelesaikannya saat membuka materi dan mendapat 1 poin.
+              </div>
+            ) : null}
             <div className="mt-3">
               <label
                 htmlFor="lesson-answer-key"
                 className="admin-text-secondary mb-1.5 block text-xs font-semibold"
               >
-                Kunci Jawaban <span className="text-[color:var(--admin-danger)]">*</span>
+                Kunci Jawaban <span className="admin-text-muted font-normal">(opsional)</span>
               </label>
               <input
                 id="lesson-answer-key"
@@ -917,35 +1046,104 @@ export default function LessonEditor({ lesson }: { lesson: Lesson }) {
 }
 
 function ContentSection({
+  panelKey,
+  open,
+  revealed,
+  onToggle,
+  onRevealed,
   step,
   title,
   description,
   required = false,
   children,
 }: {
+  panelKey: ContentPanelKey;
+  open: boolean;
+  revealed: boolean;
+  onToggle: () => void;
+  onRevealed: (key: ContentPanelKey) => void;
   step: number;
   title: string;
   description: string;
   required?: boolean;
   children: ReactNode;
 }) {
+  const panelId = `lesson-editor-panel-${panelKey}`;
+
+  useEffect(() => {
+    if (!open || revealed) {
+      return;
+    }
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const timeoutId = window.setTimeout(
+      () => onRevealed(panelKey),
+      prefersReducedMotion ? 40 : 420,
+    );
+
+    return () => window.clearTimeout(timeoutId);
+  }, [open, revealed, onRevealed, panelKey]);
+
+  function handlePanelTransitionEnd(event: ReactTransitionEvent<HTMLDivElement>) {
+    if (!open || revealed || event.target !== event.currentTarget) {
+      return;
+    }
+    if (event.propertyName === "grid-template-rows") {
+      onRevealed(panelKey);
+    }
+  }
+
   return (
     <section className="admin-card admin-editor-section rounded-2xl p-4 sm:p-5">
-      <div className="mb-3 flex items-start gap-3">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={onToggle}
+        className="flex w-full items-start gap-3 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[color:var(--admin-accent-bg)] text-xs font-bold text-[color:var(--admin-accent-text)] ring-1 ring-[color:var(--admin-border-soft)]">
           {step}
         </span>
-        <div className="min-w-0">
-          <h2 className="admin-heading text-sm font-bold tracking-tight">
+        <span className="min-w-0 flex-1">
+          <span className="admin-heading block text-sm font-bold tracking-tight">
             {title}
             {required ? (
               <span className="ml-0.5 text-[color:var(--admin-danger)]">*</span>
             ) : null}
-          </h2>
-          <p className="admin-text-muted mt-0.5 text-xs leading-5">{description}</p>
+          </span>
+          <span className="admin-text-muted mt-0.5 block text-xs leading-5">{description}</span>
+        </span>
+        <span
+          className="admin-border admin-bg-tint admin-text-secondary flex h-8 w-8 shrink-0 items-center justify-center rounded-full border"
+          aria-hidden="true"
+        >
+          <ChevronDown
+            className={`h-4 w-4 transition-transform duration-300 ease-out motion-reduce:transition-none ${
+              open ? "rotate-0" : "-rotate-90"
+            }`}
+          />
+        </span>
+      </button>
+
+      <div
+        id={panelId}
+        onTransitionEnd={handlePanelTransitionEnd}
+        inert={!open ? true : undefined}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div
+          className={`min-h-0 ${
+            open && revealed ? "overflow-visible" : "overflow-hidden"
+          }`}
+        >
+          <div className="pt-3">{children}</div>
         </div>
       </div>
-      {children}
     </section>
   );
 }

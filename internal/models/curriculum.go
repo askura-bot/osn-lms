@@ -76,6 +76,8 @@ type TreeLesson struct {
 	Title      string `json:"title"`
 	OrderIndex int    `json:"order_index"`
 	IsSolved   bool   `json:"is_solved"`
+	IsSummary  bool   `json:"is_summary"`
+	PointValue *int   `json:"point_value"`
 }
 
 // TreeSubcategory is a subcategory node of the student navigation tree.

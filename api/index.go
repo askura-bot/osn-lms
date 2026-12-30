@@ -113,6 +113,7 @@ func newRouter() (http.Handler, error) {
 				student.Get("/student/lessons/{id}", learningHandler.GetLesson)
 				student.Post("/student/lessons/{id}/unlock-hint", learningHandler.UnlockHint)
 				student.Post("/student/lessons/{id}/submit", learningHandler.Submit)
+				student.Post("/student/lessons/{id}/complete", learningHandler.Complete)
 			})
 
 			protected.Group(func(admin chi.Router) {

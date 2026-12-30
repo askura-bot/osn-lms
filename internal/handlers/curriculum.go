@@ -5,9 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"html"
 	"net/http"
-	"regexp"
 	"strings"
 	"unicode/utf8"
 
@@ -16,6 +14,7 @@ import (
 
 	"osn-lms/internal/httpx"
 	"osn-lms/internal/models"
+	"osn-lms/internal/richtext"
 	"osn-lms/internal/store"
 )
 
@@ -23,8 +22,6 @@ const (
 	maxLessonBodyBytes = 4 << 20
 	maxHintsPerLesson  = 50
 )
-
-var htmlTagPattern = regexp.MustCompile(`<[^>]*>`)
 
 // CurriculumHandler implements admin CRUD for the four curriculum levels plus
 // cross-school duplication.
@@ -447,6 +444,10 @@ func (h *CurriculumHandler) CreateLesson(w http.ResponseWriter, r *http.Request)
 
 	title := strings.TrimSpace(body.Title)
 	if title == "" {
+		if status == "published" {
+			httpx.WriteError(w, http.StatusBadRequest, "Judul materi wajib diisi.")
+			return
+		}
 		title = "Materi Baru (Draft)"
 	}
 	if utf8.RuneCountInString(title) > 200 {
@@ -475,9 +476,11 @@ func (h *CurriculumHandler) CreateLesson(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	if status == "published" && (!hasText(body.ProblemHTML) || answerKey == "") {
-		httpx.WriteError(w, http.StatusBadRequest, "Materi berstatus published wajib memiliki soal dan kunci jawaban.")
-		return
+	if status == "published" {
+		if message := validatePublishedLesson(title, body.ContentHTML, body.ProblemHTML, answerKey); message != "" {
+			httpx.WriteError(w, http.StatusBadRequest, message)
+			return
+		}
 	}
 
 	hints, ok := normalizedHints(w, body.Hints)
@@ -595,9 +598,12 @@ func (h *CurriculumHandler) AutosaveLesson(w http.ResponseWriter, r *http.Reques
 func buildLessonPatch(body lessonUpdateRequest, current models.Lesson) (store.LessonPatch, string, bool) {
 	patch := store.LessonPatch{}
 	changed := false
+	title := current.Title
+	contentHTML := current.ContentHTML
+	problemHTML := current.ProblemHTML
 
 	if body.Title != nil {
-		title := strings.TrimSpace(*body.Title)
+		title = strings.TrimSpace(*body.Title)
 		if title == "" || utf8.RuneCountInString(title) > 200 {
 			return patch, "Judul materi wajib diisi dan maksimal 200 karakter.", false
 		}
@@ -642,10 +648,12 @@ func buildLessonPatch(body lessonUpdateRequest, current models.Lesson) (store.Le
 	}
 
 	if body.ContentHTML != nil {
+		contentHTML = body.ContentHTML
 		patch.ContentHTML = body.ContentHTML
 		changed = true
 	}
 	if body.ProblemHTML != nil {
+		problemHTML = body.ProblemHTML
 		patch.ProblemHTML = body.ProblemHTML
 		changed = true
 	}
@@ -679,15 +687,31 @@ func buildLessonPatch(body lessonUpdateRequest, current models.Lesson) (store.Le
 	}
 
 	if status == "published" {
-		problemHTML := current.ProblemHTML
-		if body.ProblemHTML != nil {
-			problemHTML = body.ProblemHTML
-		}
-		if !hasText(problemHTML) || answerKey == "" {
-			return patch, "Materi berstatus published wajib memiliki soal dan kunci jawaban.", false
+		if message := validatePublishedLesson(title, contentHTML, problemHTML, answerKey); message != "" {
+			return patch, message, false
 		}
 	}
 	return patch, "", true
+}
+
+// validatePublishedLesson enforces the Materi Rangkuman publishing rules. A
+// lesson may omit Soal/Kunci together (summary), but never only one of them.
+func validatePublishedLesson(title string, contentHTML, problemHTML *string, answerKey string) string {
+	if strings.TrimSpace(title) == "" {
+		return "Judul materi wajib diisi."
+	}
+	if contentHTML == nil || !richtext.HasContent(*contentHTML) {
+		return "Penjelasan materi wajib diisi sebelum materi dipublikasikan."
+	}
+	problemFilled := problemHTML != nil && richtext.HasContent(*problemHTML)
+	keyFilled := strings.TrimSpace(answerKey) != ""
+	if problemFilled && !keyFilled {
+		return "Kunci jawaban wajib diisi jika soal latihan diisi."
+	}
+	if !problemFilled && keyFilled {
+		return "Soal latihan wajib diisi jika kunci jawaban diisi."
+	}
+	return ""
 }
 
 func (h *CurriculumHandler) DeleteLesson(w http.ResponseWriter, r *http.Request) {
@@ -878,10 +902,6 @@ func isLessonStatus(status string) bool {
 	return status == "draft" || status == "published"
 }
 
-func hasText(value *string) bool {
-	return value != nil && strings.TrimSpace(*value) != ""
-}
-
 // normalizeAnswerKeyText removes every whitespace rune and uppercases the key
 // ("ya benar" -> "YABENAR"). Rejects keys longer than the VARCHAR(100) column.
 func normalizeAnswerKeyText(raw string) (string, bool) {
@@ -922,27 +942,6 @@ func normalizedHints(w http.ResponseWriter, hints []string) ([]string, bool) {
 	return normalized, true
 }
 
-// hasRichHintContent treats Tiptap's empty "<p></p>" (and whitespace-only
-// markup) as empty. Images and KaTeX formulas count as real content even
-// though they have no visible text node.
-func hasRichHintContent(value string) bool {
-	trimmed := strings.TrimSpace(value)
-	if trimmed == "" {
-		return false
-	}
-	lower := strings.ToLower(trimmed)
-	if strings.Contains(lower, "<img") ||
-		strings.Contains(lower, "katex") ||
-		strings.Contains(lower, `data-type="math-`) ||
-		strings.Contains(lower, `data-type='math-`) {
-		return true
-	}
-	stripped := htmlTagPattern.ReplaceAllString(trimmed, " ")
-	stripped = html.UnescapeString(stripped)
-	stripped = strings.ReplaceAll(stripped, "\u00a0", " ")
-	return strings.TrimSpace(stripped) != ""
-}
-
 func normalizedHintsValue(hints []string) ([]string, string, bool) {
 	if len(hints) > maxHintsPerLesson {
 		return nil, fmt.Sprintf("Maksimal %d petunjuk per materi.", maxHintsPerLesson), false
@@ -950,7 +949,7 @@ func normalizedHintsValue(hints []string) ([]string, string, bool) {
 	normalized := make([]string, 0, len(hints))
 	for i, hint := range hints {
 		text := strings.TrimSpace(hint)
-		if !hasRichHintContent(text) {
+		if !richtext.HasContent(text) {
 			continue
 		}
 		if utf8.RuneCountInString(text) > 5000 {

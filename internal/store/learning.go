@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"osn-lms/internal/models"
+	"osn-lms/internal/richtext"
 )
 
 // SubmitCooldown is the anti-spam delay after a wrong answer.
@@ -24,6 +25,11 @@ var (
 	ErrAlreadySolved = errors.New("lesson already solved")
 	// ErrHintsExhausted means every sequential hint has been opened.
 	ErrHintsExhausted = errors.New("all hints already opened")
+	// ErrLessonSummary means the lesson has no Soal/Kunci and cannot accept
+	// answers or hints.
+	ErrLessonSummary = errors.New("lesson is a summary")
+	// ErrLessonNotSummary means auto-completion was requested for a question lesson.
+	ErrLessonNotSummary = errors.New("lesson is not a summary")
 )
 
 // CooldownError reports the remaining anti-spam wait after a wrong answer.
@@ -53,7 +59,9 @@ func NormalizeAnswer(raw string) string {
 type lessonAccess struct {
 	TotalHints      int
 	AnswerKey       string
+	ProblemHTML     *string
 	ExplanationHTML *string
+	IsSummary       bool
 }
 
 // fetchAccess verifies the lesson is published and belongs to the student's
@@ -62,18 +70,21 @@ func (s *LearningStore) fetchAccess(ctx context.Context, lessonID, schoolID stri
 	var access lessonAccess
 	err := s.pool.QueryRow(ctx, `
 		SELECT (SELECT COUNT(*) FROM lesson_hints h WHERE h.lesson_id = l.id)::int,
-		       l.answer_key, l.explanation_html
+		       l.answer_key, l.problem_html, l.explanation_html
 		FROM lessons l
 		JOIN subcategories sc ON sc.id = l.subcategory_id
 		JOIN categories c ON c.id = sc.category_id
 		WHERE l.id = $1 AND l.status = 'published' AND c.school_id = $2`,
-		lessonID, schoolID).Scan(&access.TotalHints, &access.AnswerKey, &access.ExplanationHTML)
+		lessonID, schoolID).Scan(
+		&access.TotalHints, &access.AnswerKey, &access.ProblemHTML, &access.ExplanationHTML,
+	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return lessonAccess{}, ErrLessonUnavailable
 		}
 		return lessonAccess{}, fmt.Errorf("lesson access: %w", err)
 	}
+	access.IsSummary = richtext.IsSummaryLesson(access.ProblemHTML, access.AnswerKey)
 	return access, nil
 }
 
@@ -110,6 +121,12 @@ func (s *LearningStore) GetLesson(ctx context.Context, lessonID, userID, schoolI
 			return models.StudentLesson{}, ErrLessonUnavailable
 		}
 		return models.StudentLesson{}, fmt.Errorf("get student lesson: %w", err)
+	}
+
+	out.IsSummary = richtext.IsSummaryLesson(out.ProblemHTML, answerKey)
+	if out.IsSummary {
+		one := 1
+		out.PointValue = &one
 	}
 
 	hintLimit := out.HintsOpened
@@ -198,6 +215,9 @@ func (s *LearningStore) UnlockHint(ctx context.Context, lessonID, userID, school
 	if err != nil {
 		return models.HintUnlock{}, err
 	}
+	if access.IsSummary {
+		return models.HintUnlock{}, ErrLessonSummary
+	}
 	if access.TotalHints == 0 {
 		return models.HintUnlock{}, ErrHintsExhausted
 	}
@@ -239,6 +259,9 @@ func (s *LearningStore) SubmitAnswer(ctx context.Context, lessonID, userID, scho
 	access, err := s.fetchAccess(ctx, lessonID, schoolID)
 	if err != nil {
 		return models.SubmitResult{}, err
+	}
+	if access.IsSummary {
+		return models.SubmitResult{}, ErrLessonSummary
 	}
 
 	var (
@@ -321,6 +344,79 @@ func (s *LearningStore) SubmitAnswer(ctx context.Context, lessonID, userID, scho
 		CooldownSeconds: 0,
 		AnswerKey:       &answerKey,
 		ExplanationHTML: access.ExplanationHTML,
+	}, nil
+}
+
+// CompleteSummary marks a Materi Rangkuman solved and awards exactly 1 point
+// on the first completion. The unique progress row makes refresh and
+// concurrency idempotent; an existing solved snapshot is never overwritten.
+func (s *LearningStore) CompleteSummary(ctx context.Context, lessonID, userID, schoolID string) (models.SummaryCompletion, error) {
+	access, err := s.fetchAccess(ctx, lessonID, schoolID)
+	if err != nil {
+		return models.SummaryCompletion{}, err
+	}
+	if !access.IsSummary {
+		return models.SummaryCompletion{}, ErrLessonNotSummary
+	}
+
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return models.SummaryCompletion{}, fmt.Errorf("begin summary completion: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var points int
+	awarded := false
+	err = tx.QueryRow(ctx, `
+		INSERT INTO student_progress (user_id, lesson_id, is_solved, points_earned, solved_at)
+		VALUES ($1, $2, TRUE, 1, NOW())
+		ON CONFLICT (user_id, lesson_id) DO UPDATE
+		SET is_solved = TRUE,
+		    points_earned = 1,
+		    solved_at = NOW()
+		WHERE student_progress.is_solved = FALSE
+		RETURNING points_earned`, userID, lessonID).Scan(&points)
+	if err == nil {
+		awarded = true
+	} else if errors.Is(err, pgx.ErrNoRows) {
+		if err := tx.QueryRow(ctx, `
+			SELECT COALESCE(points_earned, 0)
+			FROM student_progress
+			WHERE user_id = $1 AND lesson_id = $2`, userID, lessonID).Scan(&points); err != nil {
+			return models.SummaryCompletion{}, fmt.Errorf("load existing summary progress: %w", err)
+		}
+	} else {
+		return models.SummaryCompletion{}, fmt.Errorf("complete summary lesson: %w", err)
+	}
+
+	var totalPoints int
+	if awarded {
+		err = tx.QueryRow(ctx, `
+			UPDATE users
+			SET total_points = total_points + 1
+			WHERE id = $1
+			RETURNING total_points`, userID).Scan(&totalPoints)
+	} else {
+		err = tx.QueryRow(ctx, `SELECT total_points FROM users WHERE id = $1`, userID).Scan(&totalPoints)
+	}
+	if err != nil {
+		return models.SummaryCompletion{}, fmt.Errorf("load total points: %w", err)
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return models.SummaryCompletion{}, fmt.Errorf("commit summary completion: %w", err)
+	}
+
+	awardedPoints := 0
+	if awarded {
+		awardedPoints = 1
+	}
+	return models.SummaryCompletion{
+		IsSolved:      true,
+		IsSummary:     true,
+		PointsEarned:  points,
+		AwardedPoints: awardedPoints,
+		TotalPoints:   totalPoints,
 	}, nil
 }
 

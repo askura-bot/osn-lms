@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"osn-lms/internal/models"
+	"osn-lms/internal/richtext"
 )
 
 var (
@@ -549,7 +550,8 @@ func (s *CurriculumStore) StudentTree(ctx context.Context, schoolID, userID stri
 		SELECT c.id::text, c.title, c.order_index,
 		       sc.id::text, sc.title, sc.order_index,
 		       l.id::text, l.title, l.order_index,
-		       COALESCE(sp.is_solved, FALSE)
+		       COALESCE(sp.is_solved, FALSE),
+		       l.problem_html, l.answer_key
 		FROM categories c
 		LEFT JOIN subcategories sc ON sc.category_id = c.id
 		LEFT JOIN lessons l ON l.subcategory_id = sc.id AND l.status = 'published'
@@ -577,11 +579,14 @@ func (s *CurriculumStore) StudentTree(ctx context.Context, schoolID, userID stri
 			lessonTitle               *string
 			lessonOrder               *int
 			isSolved                  bool
+			problemHTML               *string
+			answerKey                 *string
 		)
 		if err := rows.Scan(
 			&categoryID, &categoryTitle, &categoryOrder,
 			&subcategoryID, &subcategoryTitle, &subcategoryOrder,
 			&lessonID, &lessonTitle, &lessonOrder, &isSolved,
+			&problemHTML, &answerKey,
 		); err != nil {
 			return nil, fmt.Errorf("scan tree row: %w", err)
 		}
@@ -623,6 +628,12 @@ func (s *CurriculumStore) StudentTree(ctx context.Context, schoolID, userID stri
 			continue
 		}
 
+		isSummary := richtext.IsSummaryLesson(problemHTML, *answerKey)
+		var pointValue *int
+		if isSummary {
+			one := 1
+			pointValue = &one
+		}
 		tree[index].Subcategories[subIndex].Lessons = append(
 			tree[index].Subcategories[subIndex].Lessons,
 			models.TreeLesson{
@@ -630,6 +641,8 @@ func (s *CurriculumStore) StudentTree(ctx context.Context, schoolID, userID stri
 				Title:      *lessonTitle,
 				OrderIndex: *lessonOrder,
 				IsSolved:   isSolved,
+				IsSummary:  isSummary,
+				PointValue: pointValue,
 			},
 		)
 	}

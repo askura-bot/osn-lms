@@ -43,6 +43,20 @@ function normalizeAnswer(value: string): string {
   return value.replace(/\s+/g, "").toUpperCase();
 }
 
+function useIsDesktopViewport(): boolean {
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktop(mediaQuery.matches);
+    update();
+    mediaQuery.addEventListener("change", update);
+    return () => mediaQuery.removeEventListener("change", update);
+  }, []);
+
+  return isDesktop;
+}
+
 interface LessonRoomProps {
   lessonId: string;
   lesson: StudentLesson;
@@ -53,7 +67,12 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
   const queryClient = useQueryClient();
   const { user, updateUser, refreshUser } = useAuth();
 
+  const isDesktop = useIsDesktopViewport();
   const [activeTab, setActiveTab] = useState<"material" | "question">("material");
+  const [materialOpen, setMaterialOpen] = useState(true);
+  const [questionOpen, setQuestionOpen] = useState(false);
+  const [summaryCompleting, setSummaryCompleting] = useState(false);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [wrongAnswer, setWrongAnswer] = useState(false);
@@ -68,7 +87,57 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
     null,
   );
   const solutionRef = useRef<HTMLDivElement>(null);
+  const summaryCompletingRef = useRef(false);
+  const summaryAutoAttemptedRef = useRef(false);
   const closeLightbox = useCallback(() => setLightboxImage(null), []);
+
+  const completeSummary = useCallback(async () => {
+    if (summaryCompletingRef.current) {
+      return;
+    }
+    summaryCompletingRef.current = true;
+    setSummaryCompleting(true);
+    setSummaryError(null);
+    try {
+      const result = await api.student.completeSummary(lessonId);
+      queryClient.setQueryData<StudentLesson>(studentLessonKey(lessonId), (current) => {
+        if (!current) {
+          return current;
+        }
+        return {
+          ...current,
+          is_solved: true,
+          is_summary: true,
+          point_value: current.point_value ?? 1,
+          points_earned: result.points_earned,
+        };
+      });
+      if (user) {
+        updateUser({ ...user, total_points: result.total_points });
+      }
+      void refreshUser();
+      void queryClient.invalidateQueries({ queryKey: studentLessonKey(lessonId) });
+      void queryClient.invalidateQueries({ queryKey: studentTreeKey });
+      void queryClient.invalidateQueries({ queryKey: studentLeaderboardKey });
+    } catch (error) {
+      setSummaryError(getErrorMessage(error));
+    } finally {
+      summaryCompletingRef.current = false;
+      setSummaryCompleting(false);
+    }
+  }, [lessonId, queryClient, refreshUser, updateUser, user]);
+
+  useEffect(() => {
+    if (
+      !lesson.is_summary ||
+      lesson.is_solved ||
+      summaryAutoAttemptedRef.current
+    ) {
+      return;
+    }
+    summaryAutoAttemptedRef.current = true;
+    void completeSummary();
+  }, [completeSummary, lesson.is_solved, lesson.is_summary]);
 
   useEffect(() => {
     if (cooldown <= 0) {
@@ -239,16 +308,71 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
     router.push(`/student/learn/${targetLessonId}`);
   }
 
+  const bothPanelsOpen = materialOpen && questionOpen;
+  const materialInert =
+    !lesson.is_summary &&
+    (isDesktop ? !materialOpen : activeTab !== "material");
+  const questionInert =
+    !lesson.is_summary &&
+    (isDesktop ? !questionOpen : activeTab !== "question");
+  const materialVisibility = lesson.is_summary
+    ? "block"
+    : `${activeTab === "material" ? "block" : "hidden"} ${
+        materialOpen ? "md:block" : "md:hidden"
+      }`;
+  const questionVisibility = `${activeTab === "question" ? "flex" : "hidden"} ${
+    questionOpen ? "md:flex" : "md:hidden"
+  }`;
+  const materialWidth = lesson.is_summary
+    ? "md:w-full"
+    : bothPanelsOpen
+      ? "md:w-1/2"
+      : "md:flex-1";
+  const questionWidth = bothPanelsOpen ? "md:w-1/2" : "md:flex-1";
+
+  function renderNavigation() {
+    return (
+      <div className="student-sticky-bar sticky bottom-0 z-20 -mx-4 mt-6 flex items-center justify-between gap-2 border-t px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <Button
+          variant="secondary"
+          size="sm"
+          className="min-w-0 flex-1 sm:flex-none sm:min-w-28"
+          disabled={!lesson.prev_lesson_id}
+          aria-label="Materi sebelumnya"
+          onClick={() => navigateToNeighbor(lesson.prev_lesson_id)}
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          Prev
+        </Button>
+        <span className="student-text-muted hidden shrink-0 text-[11px] sm:inline">
+          Navigasi materi
+        </span>
+        <Button
+          variant="primary"
+          size="sm"
+          className="min-w-0 flex-1 sm:flex-none sm:min-w-28"
+          disabled={!lesson.next_lesson_id}
+          aria-label="Materi berikutnya"
+          onClick={() => navigateToNeighbor(lesson.next_lesson_id)}
+        >
+          Next
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div
       data-lesson-room
-      className="flex flex-1 flex-col md:h-dvh md:min-h-0 md:flex-row md:overflow-hidden"
+      className="flex flex-1 flex-col md:h-dvh md:min-h-0 md:flex-row"
     >
-      <div
-        className="student-sticky-bar sticky top-[3.5rem] z-30 border-b px-4 py-2.5 md:hidden"
-        role="tablist"
-        aria-label="Tampilan materi dan soal"
-      >
+      {!lesson.is_summary ? (
+        <div
+          className="student-sticky-bar sticky top-[3.5rem] z-30 border-b px-4 py-2.5 md:hidden"
+          role="tablist"
+          aria-label="Tampilan materi dan soal"
+        >
         <div className="student-glass-soft grid grid-cols-2 gap-1 rounded-2xl p-1">
           <button
             type="button"
@@ -282,16 +406,40 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
             <CircleHelp className="h-4 w-4" aria-hidden="true" />
             Soal & Jawab
           </button>
+          </div>
         </div>
-      </div>
+      ) : null}
+
+      {!lesson.is_summary && !materialOpen ? (
+        <button
+          type="button"
+          onClick={() => setMaterialOpen(true)}
+          aria-label="Tampilkan panel Materi"
+          title="Tampilkan panel Materi"
+          className="student-border-soft student-bg-panel-left student-text-muted student-hover-tint student-hover-heading hidden shrink-0 flex-col items-center justify-center gap-3 border-r px-0 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] md:sticky md:top-0 md:flex md:h-dvh md:w-12 md:self-start lg:w-14"
+        >
+          <span className="student-tile-accent flex h-8 w-8 items-center justify-center rounded-lg">
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span
+            style={{ writingMode: "vertical-rl" }}
+            className="rotate-180 text-xs font-semibold tracking-wider"
+          >
+            Materi
+          </span>
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </button>
+      ) : null}
 
       <section
         id="lesson-material-panel"
-        role="tabpanel"
-        aria-labelledby="lesson-material-tab"
-        className={`${
-          activeTab === "material" ? "block" : "hidden"
-        } student-border-soft student-bg-panel-left min-w-0 md:block md:h-full md:min-h-0 md:w-1/2 md:overflow-y-auto md:border-r`}
+        role={lesson.is_summary ? undefined : "tabpanel"}
+        aria-labelledby={lesson.is_summary ? undefined : "lesson-material-tab"}
+        inert={materialInert ? true : undefined}
+        aria-hidden={materialInert ? true : undefined}
+        className={`${materialVisibility} ${materialWidth} student-border-soft student-bg-panel-left min-w-0 md:h-full md:min-h-0 md:overflow-y-auto ${
+          lesson.is_summary ? "" : "md:border-r"
+        }`}
       >
         <div className="p-4 sm:p-6 lg:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -302,12 +450,37 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Daftar Materi
             </Link>
-            {lesson.is_solved ? (
-              <span className="student-badge-emerald inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Selesai
-              </span>
-            ) : null}
+            <div className="flex items-center gap-2">
+              {lesson.is_solved ? (
+                <span className="student-badge-emerald inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {lesson.is_summary
+                    ? `Selesai · ${lesson.points_earned ?? lesson.point_value ?? 1} poin`
+                    : "Selesai"}
+                </span>
+              ) : lesson.is_summary ? (
+                <span className="student-badge-accent inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold">
+                  <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                  {lesson.point_value ?? 1} poin
+                </span>
+              ) : null}
+              {!lesson.is_summary ? (
+                <button
+                  type="button"
+                  onClick={() => setMaterialOpen(false)}
+                  disabled={!questionOpen}
+                  aria-label="Sembunyikan panel Materi"
+                  title={
+                    questionOpen
+                      ? "Sembunyikan panel Materi"
+                      : "Buka panel Soal & Jawab sebelum menyembunyikan Materi"
+                  }
+                  className="student-glass-soft student-text-muted student-hover-tint student-hover-heading hidden h-8 w-8 items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 md:inline-flex"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
           </div>
 
           <div className="mt-5">
@@ -332,12 +505,57 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
             </div>
           ) : (
             <div className="student-border student-bg-tint student-text-muted mt-5 rounded-2xl border border-dashed px-4 py-6 text-sm leading-6">
-              Belum ada teks materi untuk soal ini. Kamu dapat langsung mengerjakan soal di panel
-              Soal & Jawab.
+              {lesson.is_summary
+                ? "Belum ada teks materi untuk materi rangkuman ini."
+                : "Belum ada teks materi untuk soal ini. Kamu dapat langsung mengerjakan soal di panel Soal & Jawab."}
             </div>
           )}
 
-          {lesson.is_solved ? (
+          {lesson.is_summary && summaryError ? (
+            <div className="student-glass mt-5 rounded-2xl p-4 sm:p-5">
+              <Alert tone="error">{summaryError}</Alert>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-3"
+                loading={summaryCompleting}
+                onClick={() => {
+                  void completeSummary();
+                }}
+              >
+                Coba Lagi
+              </Button>
+            </div>
+          ) : null}
+
+          {lesson.is_summary && lesson.is_solved ? (
+            <div className="student-emerald-notice mt-6 rounded-2xl p-4 sm:p-5">
+              <div className="flex items-start gap-3">
+                <span className="student-emerald-tile flex h-10 w-10 shrink-0 items-center justify-center rounded-xl">
+                  <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="student-text-emerald-strong text-sm font-bold">
+                    Materi Rangkuman Selesai
+                  </p>
+                  <p className="student-text-emerald mt-1 text-sm leading-6">
+                    Materi ini selesai otomatis saat dibuka.{" "}
+                    {lesson.points_earned != null ? (
+                      <>
+                        Kamu mendapatkan{" "}
+                        <span className="student-text-emerald-strong font-bold">
+                          +{lesson.points_earned} poin
+                        </span>
+                        .
+                      </>
+                    ) : null}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {lesson.is_solved && !lesson.is_summary ? (
             <div
               ref={solutionRef}
               className="student-solution-card mt-6 scroll-mt-36 rounded-2xl p-4 sm:p-5 md:scroll-mt-6"
@@ -393,17 +611,42 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
               </div>
             </div>
           ) : null}
+
+          {lesson.is_summary ? renderNavigation() : null}
         </div>
       </section>
 
-      <section
-        id="lesson-question-panel"
-        role="tabpanel"
-        aria-labelledby="lesson-question-tab"
-        className={`${
-          activeTab === "question" ? "flex" : "hidden"
-        } student-border-soft student-bg-panel-right min-w-0 flex-col md:flex md:h-full md:min-h-0 md:w-1/2 md:overflow-y-auto`}
-      >
+      {!lesson.is_summary ? (
+        <>
+          {!questionOpen ? (
+            <button
+              type="button"
+              onClick={() => setQuestionOpen(true)}
+              aria-label="Tampilkan panel Soal & Jawab"
+              title="Tampilkan panel Soal & Jawab"
+              className="student-border-soft student-bg-panel-right student-text-muted student-hover-tint student-hover-heading hidden shrink-0 flex-col items-center justify-center gap-3 border-l px-0 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] md:sticky md:top-0 md:flex md:h-dvh md:w-12 md:self-start lg:w-14"
+            >
+              <span className="student-tile-accent flex h-8 w-8 items-center justify-center rounded-lg">
+                <CircleHelp className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span
+                style={{ writingMode: "vertical-rl" }}
+                className="text-xs font-semibold tracking-wider"
+              >
+                Soal &amp; Jawab
+              </span>
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+
+          <section
+            id="lesson-question-panel"
+            role="tabpanel"
+            aria-labelledby="lesson-question-tab"
+            inert={questionInert ? true : undefined}
+            aria-hidden={questionInert ? true : undefined}
+            className={`${questionVisibility} ${questionWidth} student-border-soft student-bg-panel-right min-w-0 flex-col md:h-full md:min-h-0 md:overflow-y-auto`}
+          >
         <div className="flex flex-1 flex-col p-4 sm:p-6 lg:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
@@ -414,20 +657,36 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
                 {lesson.title}
               </h2>
             </div>
-            <div className="flex shrink-0 flex-col items-end gap-1">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
-                  lesson.is_solved ? "student-badge-emerald" : "student-badge-accent"
-                }`}
+            <div className="flex shrink-0 items-start gap-2">
+              <div className="flex flex-col items-end gap-1">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
+                    lesson.is_solved ? "student-badge-emerald" : "student-badge-accent"
+                  }`}
+                >
+                  <Target className="h-3.5 w-3.5" aria-hidden="true" />
+                  {lesson.is_solved
+                    ? `Selesai · +${lesson.points_earned ?? 0} poin`
+                    : `Potensi ${potentialPoints} poin`}
+                </span>
+                <span className="student-text-muted text-[11px]">
+                  {lesson.hints_opened} dari {lesson.total_hints} petunjuk dibuka
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuestionOpen(false)}
+                disabled={!materialOpen}
+                aria-label="Sembunyikan panel Soal & Jawab"
+                title={
+                  materialOpen
+                    ? "Sembunyikan panel Soal & Jawab"
+                    : "Buka panel Materi sebelum menyembunyikan Soal & Jawab"
+                }
+                className="student-glass-soft student-text-muted student-hover-tint student-hover-heading hidden h-8 w-8 items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 md:inline-flex"
               >
-                <Target className="h-3.5 w-3.5" aria-hidden="true" />
-                {lesson.is_solved
-                  ? `Selesai · +${lesson.points_earned ?? 0} poin`
-                  : `Potensi ${potentialPoints} poin`}
-              </span>
-              <span className="student-text-muted text-[11px]">
-                {lesson.hints_opened} dari {lesson.total_hints} petunjuk dibuka
-              </span>
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
           </div>
 
@@ -682,35 +941,11 @@ export function LessonRoom({ lessonId, lesson }: LessonRoomProps) {
             )}
           </div>
 
-          <div className="student-sticky-bar sticky bottom-0 z-20 -mx-4 mt-6 flex items-center justify-between gap-2 border-t px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-            <Button
-              variant="secondary"
-              size="sm"
-              className="min-w-0 flex-1 sm:flex-none sm:min-w-28"
-              disabled={!lesson.prev_lesson_id}
-              aria-label="Materi sebelumnya"
-              onClick={() => navigateToNeighbor(lesson.prev_lesson_id)}
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              Prev
-            </Button>
-            <span className="student-text-muted hidden shrink-0 text-[11px] sm:inline">
-              Navigasi materi
-            </span>
-            <Button
-              variant="primary"
-              size="sm"
-              className="min-w-0 flex-1 sm:flex-none sm:min-w-28"
-              disabled={!lesson.next_lesson_id}
-              aria-label="Materi berikutnya"
-              onClick={() => navigateToNeighbor(lesson.next_lesson_id)}
-            >
-              Next
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          </div>
+          {renderNavigation()}
         </div>
-      </section>
+          </section>
+        </>
+      ) : null}
 
       {lightboxImage ? (
         <ImageLightbox

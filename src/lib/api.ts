@@ -24,6 +24,7 @@ import type {
   Subcategory,
   SubcategoryInput,
   SubmitResult,
+  SummaryCompletion,
   UpdateStudentCredentialsInput,
   UpdateStudentSchoolInput,
   UploadBucket,
@@ -409,6 +410,11 @@ export const api = {
       return request<SubmitResult>(`/student/lessons/${lessonId}/submit`, {
         method: "POST",
         body: { answer },
+      });
+    },
+    completeSummary(lessonId: string): Promise<SummaryCompletion> {
+      return request<SummaryCompletion>(`/student/lessons/${lessonId}/complete`, {
+        method: "POST",
       });
     },
     leaderboard(): Promise<StudentLeaderboard> {

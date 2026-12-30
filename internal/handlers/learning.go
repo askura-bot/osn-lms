@@ -63,6 +63,8 @@ func (h *LearningHandler) UnlockHint(w http.ResponseWriter, r *http.Request) {
 			httpx.WriteError(w, http.StatusNotFound, "Materi tidak ditemukan.")
 		case errors.Is(err, store.ErrHintsExhausted):
 			httpx.WriteError(w, http.StatusConflict, "Semua petunjuk sudah dibuka.")
+		case errors.Is(err, store.ErrLessonSummary):
+			httpx.WriteError(w, http.StatusConflict, "Materi rangkuman tidak memiliki petunjuk pengerjaan.")
 		default:
 			httpx.WriteError(w, http.StatusInternalServerError, "Gagal membuka petunjuk.")
 		}
@@ -102,6 +104,10 @@ func (h *LearningHandler) Submit(w http.ResponseWriter, r *http.Request) {
 			httpx.WriteError(w, http.StatusNotFound, "Materi tidak ditemukan.")
 			return
 		}
+		if errors.Is(err, store.ErrLessonSummary) {
+			httpx.WriteError(w, http.StatusConflict, "Materi rangkuman tidak memiliki soal latihan.")
+			return
+		}
 		if errors.Is(err, store.ErrAlreadySolved) {
 			httpx.WriteJSON(w, http.StatusConflict, map[string]any{
 				"error":     "Materi ini sudah diselesaikan.",
@@ -122,6 +128,34 @@ func (h *LearningHandler) Submit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	httpx.WriteJSON(w, http.StatusOK, result)
+}
+
+// Complete marks a Materi Rangkuman solved and awards 1 point. It is a POST
+// endpoint because GET is also used for client-side prefetching.
+// POST /api/student/lessons/{id}/complete
+func (h *LearningHandler) Complete(w http.ResponseWriter, r *http.Request) {
+	current, ok := learningStudent(w, r)
+	if !ok {
+		return
+	}
+	id, ok := curriculumParamID(w, r, "id", "materi")
+	if !ok {
+		return
+	}
+
+	result, err := h.store.CompleteSummary(r.Context(), id, current.ID, *current.SchoolID)
+	if err != nil {
+		switch {
+		case errors.Is(err, store.ErrLessonUnavailable):
+			httpx.WriteError(w, http.StatusNotFound, "Materi tidak ditemukan.")
+		case errors.Is(err, store.ErrLessonNotSummary):
+			httpx.WriteError(w, http.StatusConflict, "Materi ini memiliki soal latihan dan tidak dapat diselesaikan otomatis.")
+		default:
+			httpx.WriteError(w, http.StatusInternalServerError, "Gagal menyelesaikan materi.")
+		}
+		return
+	}
 	httpx.WriteJSON(w, http.StatusOK, result)
 }
 

@@ -198,6 +198,8 @@ export interface TreeLesson {
   title: string;
   order_index: number;
   is_solved: boolean;
+  is_summary: boolean;
+  point_value: number | null;
 }
 
 export interface TreeSubcategory {
@@ -233,6 +235,8 @@ export interface StudentLesson {
   hints_opened: number;
   opened_hints: OpenedHint[];
   is_solved: boolean;
+  is_summary: boolean;
+  point_value: number | null;
   points_earned: number | null;
   cooldown_seconds: number;
   prev_lesson_id: string | null;
@@ -246,6 +250,14 @@ export interface HintUnlock {
   hint_text: string;
   hints_opened: number;
   total_hints: number;
+}
+
+export interface SummaryCompletion {
+  is_solved: boolean;
+  is_summary: boolean;
+  points_earned: number;
+  awarded_points: number;
+  total_points: number;
 }
 
 export interface SubmitResult {

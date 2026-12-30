@@ -18,6 +18,8 @@ type StudentLesson struct {
 	HintsOpened     int          `json:"hints_opened"`
 	OpenedHints     []OpenedHint `json:"opened_hints"`
 	IsSolved        bool         `json:"is_solved"`
+	IsSummary       bool         `json:"is_summary"`
+	PointValue      *int         `json:"point_value"`
 	PointsEarned    *int         `json:"points_earned"`
 	CooldownSeconds int          `json:"cooldown_seconds"`
 	PrevLessonID    *string      `json:"prev_lesson_id"`
@@ -32,6 +34,17 @@ type HintUnlock struct {
 	HintText    string `json:"hint_text"`
 	HintsOpened int    `json:"hints_opened"`
 	TotalHints  int    `json:"total_hints"`
+}
+
+// SummaryCompletion is the idempotent result of opening a Materi Rangkuman.
+// AwardedPoints is 1 only for the call that first completed the lesson; later
+// calls return the held score and the latest total.
+type SummaryCompletion struct {
+	IsSolved      bool `json:"is_solved"`
+	IsSummary     bool `json:"is_summary"`
+	PointsEarned  int  `json:"points_earned"`
+	AwardedPoints int  `json:"awarded_points"`
+	TotalPoints   int  `json:"total_points"`
 }
 
 // SubmitResult is the answer-check response. AnswerKey/ExplanationHTML are only

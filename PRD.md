@@ -5,11 +5,22 @@
 | Metadata | Detail |
 | :--- | :--- |
 | **Nama Produk** | OSN Informatika LMS *(Nama dapat disesuaikan)* |
-| **Versi Dokumen** | 3.1 (Reconciled with Current Implementation) |
+| **Versi Dokumen** | 3.3 (Reconciled with Current Implementation) |
 | **Tanggal Pembaruan** | 30 Desember 2026 |
 | **Target Pengguna** | Tentor/Guru Pembina OSN (Admin) & Siswa Bimbingan OSN (User) |
 | **Tech Stack Aktual** | Next.js 16.5.1 (App Router, Turbopack), React 19.3.1, Tailwind CSS 4.3.3, Go 1.26 (Chi v5), Supabase PostgreSQL, Vercel |
 | **Target Region** | Singapore (`ap-southeast-1` / Vercel `sin1`) untuk latensi minimal |
+
+### Changelog v3.3 (dibandingkan v3.2)
+
+- **Materi Rangkuman:** materi tanpa Soal Latihan dan Kunci Jawaban kini dapat dipublikasikan, otomatis selesai saat pertama kali dibuka siswa, dan memberi tepat **1 poin** satu kali melalui endpoint `POST /api/student/lessons/{id}/complete` yang idempoten. Soal dan Kunci wajib berpasangan saat publish; draft tetap dapat disimpan parsial.
+- **Validasi editor Admin:** hanya **Judul Materi** dan **Penjelasan Materi** bertanda wajib; Soal/Kunci berlabel opsional berpasangan dengan pesan validasi spesifik; panel Kunci Jawaban selalu terbuka menampilkan info Materi Rangkuman saat Soal dan Kunci kosong. Accordion Hide & View tetap default tertutup dan tidak auto-open saat validasi gagal.
+- **Ruang belajar siswa:** desktop kini memakai panel Hide & View dengan default hanya Materi terbuka; panel yang ditutup menciut menjadi strip vertikal sticky, sementara state Soal tetap ter-mount. Materi Rangkuman tampil layar penuh tanpa tab/panel Soal, dengan pill `Selesai · 1 poin` dan auto-complete satu kali.
+- **API & data:** detail dan tree siswa mengekspos `is_summary` dan `point_value`; `submit`/`unlock-hint` menolak materi rangkuman. Tidak ada migrasi SQL baru karena klasifikasi diturunkan dari Soal/Kunci kosong dan skema progres yang ada sudah mendukung idempotensi.
+
+### Changelog v3.2 (dibandingkan v3.1)
+
+- **Editor materi Admin:** penambahan fitur Hide & View (accordion beranimasi) pada keempat editor Tiptap—**Penjelasan Materi**, **Soal Latihan**, **Pembahasan Cara Pengerjaan**, dan **Petunjuk Pengerjaan**—beserta tombol global **`Buka Semua` / `Tutup Semua`**. Keempat editor default tertutup tanpa persistensi `localStorage`, tetap ter-mount, dan sticky toolbar dipertahankan setelah panel terbuka.
 
 ### Changelog v3.1 (dibandingkan v3.0)
 
@@ -57,7 +68,7 @@ Pembelajaran Olimpiade Sains Nasional (OSN) bidang Informatika membutuhkan struk
 | `/student/profile` | **Implemented** | Onboarding dan edit profil dalam satu route. |
 | `/admin/curriculum` | **Implemented** | Hero, cuaca Open-Meteo, tanggal Indonesia, empat kolom beraksen. |
 | `/admin/students` | **Implemented** | Approval, suspend, ganti sekolah, reset kredensial. |
-| `/admin/lessons/[id]/edit` | **Implemented** | Empat editor Tiptap, MathLive dinamis, LaTeX paste, auto-save draft. |
+| `/admin/lessons/[id]/edit` | **Implemented** | Empat editor Tiptap, Hide & View accordion beranimasi, MathLive dinamis, LaTeX paste, auto-save draft. |
 | `/pending` dan `/suspended` | **Outside Scope / Legacy** | Masih memakai `AuthShell` lama bergaya terang, belum `.auth-theme`. |
 | Dashboard monitoring progres/percobaan siswa untuk Admin | **Planned / Backlog** | Belum tersedia sebagai UI khusus. |
 | Migrasi `/pending` dan `/suspended` ke `.auth-theme` | **Planned / Backlog** | Belum dikerjakan. |
@@ -289,13 +300,20 @@ Key lain: token autentikasi disimpan di `localStorage` dengan key `osn_lms_token
 
 **Status: Implemented**
 
-- **Desktop (`>= 1024px`) — split-screen:**
-  - Panel kiri: **Penjelasan Materi** dengan KaTeX statis, blok kode gelap, tabel yang dapat di-scroll horizontal, serta gambar dengan alas terang pada Dark Mode.
-  - Setelah jawaban benar, **Kunci Jawaban Resmi** dan **Pembahasan Cara Pengerjaan** muncul di panel kiri.
-  - Panel kanan: potensi poin, soal, petunjuk berurutan, input jawaban, tombol Submit, dan navigasi Prev/Next.
-- **Mobile/tablet (`< 1024px`) — sticky tab switcher:**
+- **Desktop (`>= 768px`) — dual panel Hide & View:**
+  - Default setiap materi: hanya panel Materi terbuka; Soal & Jawab tertutup menjadi strip vertikal sticky `w-12`–`w-14` berisi ikon, label vertikal, dan `aria-label`.
+  - Saat kedua panel terbuka, keduanya tampil side-by-side; panel dapat disembunyikan lewat tombol di header. Minimal satu panel selalu terbuka; panel terakhir tidak dapat ditutup.
+  - Materi memuat **Penjelasan Materi** dengan KaTeX statis, blok kode gelap, tabel yang dapat di-scroll horizontal, serta gambar dengan alas terang pada Dark Mode.
+  - Panel Soal memuat potensi poin, soal, petunjuk berurutan, input jawaban, tombol Submit, dan navigasi Prev/Next.
+  - Setelah jawaban benar, **Kunci Jawaban Resmi** dan **Pembahasan Cara Pengerjaan** muncul di panel Materi.
+  - State jawaban, petunjuk, dan cooldown tetap ter-mount saat panel Soal disembunyikan; panel tersembunyi diberi `inert` dan `aria-hidden`. State panel di-reset per `lessonId` tanpa `localStorage`.
+- **Mobile/tablet (`< 768px`) — sticky tab switcher (materi soal):**
   - Tab menempel di atas dengan label **`[Materi]`** dan **`[Soal & Jawab]`**.
   - Perpindahan tab mempertahankan state jawaban/petunjuk.
+- **Materi Rangkuman (`is_summary = true`):**
+  - Tidak merender panel Soal maupun tab switcher mobile sama sekali; Materi memakai lebar penuh dengan navigasi Prev/Next dan pill status **`Selesai · 1 poin`**.
+  - Setelah data lesson termuat dan `is_summary && !is_solved`, frontend memanggil `POST /api/student/lessons/{id}/complete` satu kali (guard ref untuk Strict Mode/refresh), lalu memperbarui cache dan menginvalidasi detail, tree, leaderboard, serta profil/user.
+  - Kegagalan jaringan menampilkan notice ringan dengan tombol coba lagi; retry aman karena endpoint idempoten. GET lesson tetap bebas efek samping.
 - **Keterbacaan konten:**
   - Rumus KaTeX statis, blok kode berlatar gelap, tabel dengan wrapper `overflow-x-auto`.
   - Gambar diagram diberi alas terang agar kontras di Dark Mode; `img.ProseMirror-separator` dikecualikan.
@@ -403,6 +421,22 @@ Key lain: token autentikasi disimpan di `localStorage` dengan key `osn_lms_token
   2. **Soal Latihan**
   3. **Pembahasan Cara Pengerjaan**
   4. **Petunjuk Pengerjaan** (daftar petunjuk berurutan)
+- **Validasi publish & Materi Rangkuman — Implemented:**
+  - Hanya **Judul Materi** dan **Penjelasan Materi** bertanda wajib (`*`). **Pembahasan** dan **Petunjuk** selalu opsional.
+  - **Soal Latihan** dan **Kunci Jawaban** berlabel opsional tetapi berpasangan. Publish/Simpan Perubahan ditolak bila hanya salah satunya terisi, dengan pesan `Kunci jawaban wajib diisi jika soal latihan diisi.` atau `Soal latihan wajib diisi jika kunci jawaban diisi.`
+  - Penjelasan Materi wajib berisi konten nyata saat publish; HTML kosong seperti `<p></p>` atau `<p><br></p>` dianggap kosong. Gambar, `.katex`, dan `data-latex` dianggap terisi.
+  - **Simpan Draft** dan auto-save draft tetap parsial: aturan publish di atas tidak diterapkan pada draft.
+  - Panel **Kunci Jawaban** yang selalu terbuka menampilkan info ringan saat Soal dan Kunci kosong: materi menjadi Materi Rangkuman dan otomatis selesai dengan 1 poin saat dibuka siswa.
+  - Error validasi tidak membuka accordion editor secara otomatis.
+- **Hide & View (Accordion Beranimasi) — Implemented:**
+  - Keempat editor dibungkus accordion terpisah dan **default tertutup semua** setiap kali halaman edit dibuka. State collapse **tidak disimpan** ke `localStorage`.
+  - Baris tombol global **`Buka Semua`** dan **`Tutup Semua`** ditempatkan di atas daftar keempat kartu editor, mengikuti gaya `.admin-theme` Dark/Light glassmorphism + neon.
+  - Header tiap kartu editor menjadi trigger `<button type="button">` penuh dengan `aria-expanded` dan `aria-controls`, berisi nomor langkah, judul, deskripsi yang sudah ada, serta ikon Chevron yang berotasi `duration-300 ease-out`. Header **tidak** menampilkan badge status `Terisi`/`Kosong`.
+  - Animasi memakai CSS murni: transisi `grid-template-rows: 0fr ↔ 1fr` dan `opacity` selama 300 ms `ease-out`, menghormati `prefers-reduced-motion`, tanpa library animasi baru dan tanpa `transition-all`.
+  - Komponen editor Tiptap **tetap ter-mount** saat tertutup (bukan conditional render), sehingga riwayat undo/redo, rumus KaTeX, upload gambar, auto-convert LaTeX paste, dan auto-save draft tetap utuh. Saat tertutup, panel diberi `inert` agar navigasi keyboard tidak masuk ke editor tersembunyi.
+  - Inner wrapper memakai `overflow: hidden` saat tertutup dan selama animasi buka/tutup. Setelah animasi buka selesai, `overflow` dilepas menjadi `visible` agar `position: sticky` pada toolbar Tiptap dan kontrol tabel tetap berfungsi saat halaman di-scroll; saat mulai menutup, `overflow: hidden` diterapkan kembali.
+  - Panel sticky **Kunci Jawaban** di sisi kanan tetap **selalu terbuka** tanpa tombol Hide & View. Error validasi saat menyimpan/mempublish **tidak** memicu auto-open editor.
+  - Popup MathLive dirender di luar wrapper accordion sehingga tidak terpotong saat editor terbuka.
 - **MathLive dinamis** hanya untuk menyusun rumus di Admin; hasilnya dirender menjadi HTML KaTeX statis saat disimpan.
 - **Auto-Convert LaTeX on Paste (`Ctrl+V` / `Cmd+V`):**
   - Mendeteksi delimiter `$$...$$`, `\[...\]`, `\(...\)`, dan `$...$` yang ketat.
@@ -419,7 +453,7 @@ Key lain: token autentikasi disimpan di `localStorage` dengan key `osn_lms_token
 - **Konten & tampilan:**
   - Kunci Jawaban OSN isian singkat, gambar via upload/drag/paste dengan kompresi, tabel, dan blok kode.
   - Dark Mode memberi alas putih pada gambar di `.tiptap-content`, dengan pengecualian `img.ProseMirror-separator` dan `ProseMirror-trailingBreak`.
-  - Toolbar sticky dan panel **Kunci Jawaban** memakai offset sticky yang disesuaikan agar tidak tertutup header/elemen sticky lain.
+  - Toolbar sticky dan panel **Kunci Jawaban** memakai offset sticky yang disesuaikan agar tidak tertutup header/elemen sticky lain; pada editor dalam accordion, sticky toolbar aktif setelah `overflow: hidden` wrapper dilepas saat panel selesai terbuka.
 - **Upload gambar materi:** kompresi `.webp` maksimal 400 KB, sisi terpanjang 1440 px; hasil diunggah ke bucket `lesson-assets`.
 
 ### 6.11 Upload & Kompresi Gambar Client-Side
@@ -488,11 +522,24 @@ Key lain: token autentikasi disimpan di `localStorage` dengan key `osn_lms_token
 - RLS aktif tanpa policy publik; backend memakai service role dan menjadi satu-satunya jalur akses data.
 - `SUPABASE_SERVICE_ROLE_KEY` dan `JWT_SECRET` hanya berada di environment server.
 
+### 7.7 Materi Rangkuman (Tanpa Soal/Kunci)
+- **Klasifikasi:** materi adalah Materi Rangkuman bila `problem_html` tidak memiliki konten nyata **dan** `answer_key` kosong setelah normalisasi. Tidak ada kolom penanda baru; klasifikasi diturunkan dengan aturan yang sama di validasi Go, detail siswa, tree siswa, dan editor Admin.
+- **Konten kosong:** whitespace, `<p></p>`, `<p><br></p>`, dan `&nbsp;` dianggap kosong; teks, `<img>`, `.katex`, dan `data-latex` dianggap terisi. Helper Go dan frontend harus ekuivalen.
+- **Aturan publish:** judul dan Penjelasan Materi wajib berisi konten; Soal dan Kunci harus sama-sama kosong (rangkuman) atau sama-sama terisi (materi soal). Pembahasan dan Petunjuk tidak memengaruhi validitas publish.
+- **Poin rangkuman:** setiap Materi Rangkuman bernilai tepat **1 poin**, diberikan satu kali saat siswa pertama membuka materi. Petunjuk yang tersimpan pada rangkuman diabaikan untuk penilaian; `submit` dan `unlock-hint` ditolak untuk rangkuman.
+- **Endpoint penyelesaian:** `POST /api/student/lessons/{id}/complete` hanya untuk siswa terautentikasi, materi published, dan sekolah yang sama. Endpoint menolak materi soal, bersifat idempoten untuk refresh/concurrency, dan mengembalikan `is_solved`, `is_summary`, `points_earned`, `awarded_points` (1 atau 0), serta `total_points` terbaru.
+- **Penghitungan atomik:** baris unik `student_progress (user_id, lesson_id)` menjamin hanya satu request yang menambahkan `+1` ke `users.total_points`; request berikutnya mengembalikan poin yang sudah dipegang tanpa menambah total.
+- **Histori:** snapshot `points_earned` materi soal yang sudah selesai tidak diubah. Jika Admin mengubah klasifikasi materi di kemudian hari, penyelesaian dan poin historis siswa tidak ditulis ulang.
+- **GET bebas efek samping:** `GET /api/student/lessons/{id}` hanya membaca data karena juga dipakai prefetch TanStack Query; auto-complete dipicu POST dari tampilan siswa yang sudah termuat.
+- **Field respons:** `GET lesson` dan `GET tree` mengekspos `is_summary` dan `point_value` (`1` untuk rangkuman, `null` untuk materi soal yang poinnya bergantung petunjuk), bersama `is_solved` yang sudah ada.
+
 ---
 
 ## 8. Rancangan Skema Database (PostgreSQL / Supabase)
 
 Skema aktual merupakan gabungan tiga migrasi: `001_init.sql`, `002_curriculum.sql`, dan `003_sync_total_points.sql`.
+
+> **Materi Rangkuman v3.3:** tidak memerlukan migrasi SQL baru. `lessons.problem_html` boleh `NULL`/kosong, `lessons.answer_key` sudah `NOT NULL DEFAULT ''`, dan `student_progress` sudah memiliki `UNIQUE (user_id, lesson_id)`, `is_solved`, `points_earned`, serta `solved_at`. Tidak ada file SQL yang perlu dijalankan manual untuk fitur ini.
 
 ### 8.1 Tabel Utama
 
@@ -620,10 +667,11 @@ Seluruh route berada di bawah `/api` dan didefinisikan di `api/index.go`.
 - `POST /api/student/onboarding` — melengkapi profil pertama kali.
 - `PUT /api/student/profile` — mengubah nama, kelas, dan avatar.
 - `GET /api/student/leaderboard` — leaderboard sekolah sendiri.
-- `GET /api/student/tree` — pohon kurikulum published + status belajar.
-- `GET /api/student/lessons/{id}` — detail materi/soal/petunjuk/cooldown/halaman tetangga.
-- `POST /api/student/lessons/{id}/unlock-hint` — membuka petunjuk berikutnya.
-- `POST /api/student/lessons/{id}/submit` — mengirim jawaban dengan validasi cooldown dan snapshot poin.
+- `GET /api/student/tree` — pohon kurikulum published + status belajar; tiap lesson memuat `is_summary`, `point_value`, dan `is_solved`.
+- `GET /api/student/lessons/{id}` — detail materi/soal/petunjuk/cooldown/halaman tetangga; memuat `is_summary`, `point_value`, dan `is_solved`. Bebas efek samping (tidak auto-complete).
+- `POST /api/student/lessons/{id}/unlock-hint` — membuka petunjuk berikutnya; menolak Materi Rangkuman (`409`).
+- `POST /api/student/lessons/{id}/submit` — mengirim jawaban dengan validasi cooldown dan snapshot poin; menolak Materi Rangkuman (`409`).
+- `POST /api/student/lessons/{id}/complete` — menyelesaikan Materi Rangkuman satu kali dan memberi 1 poin; idempoten untuk refresh/concurrency, menolak materi soal (`409`), dan mengembalikan `is_solved`, `is_summary`, `points_earned`, `awarded_points`, serta `total_points` terbaru.
 
 ### 9.4 Admin
 - **Siswa:**
@@ -691,6 +739,7 @@ Seluruh route berada di bawah `/api` dan didefinisikan di `api/index.go`.
 3. **Produktivitas Admin:** empat editor Tiptap berfungsi, auto-convert LaTeX paste berjalan aman, auto-save draft 3 detik berjalan untuk draft, dan duplikasi lintas sekolah tersedia.
 4. **Kecepatan & Kenyamanan Siswa:** navigasi materi terasa instan dengan prefetching dan KaTeX statis; split-screen desktop dan sticky tab switcher mobile berjalan.
 5. **Konsistensi Tema:** Dark/Light berjalan penuh di area Siswa dan Admin, mengikuti `prefers-color-scheme` saat belum ada pilihan manual, dan tidak bocor antar-area.
+6. **Materi Rangkuman & Dual Panel Siswa:** materi tanpa Soal/Kunci dapat dipublikasikan, tampil layar penuh tanpa panel Soal, otomatis selesai dengan +1 poin tepat sekali, dan materi soal memakai panel Hide & View desktop yang mempertahankan state Soal saat disembunyikan.
 
 ### 12.2 Checklist Verifikasi Ringkas
 - [ ] Tema Siswa dan Admin berpindah Dark/Light, tersimpan di key masing-masing, dan tetap benar setelah refresh tanpa flash.
@@ -700,10 +749,17 @@ Seluruh route berada di bawah `/api` dan didefinisikan di `api/index.go`.
 - [ ] Urutan footer sidebar: Dark/Light → Hide/View → Keluar.
 - [ ] Di editor Admin, `/admin/lessons/[id]/edit` otomatis menciutkan sidebar tanpa mengubah preferensi halaman Admin lain.
 - [ ] `/student/learn` menampilkan hero dan pohon kurikulum; collapse Bidang/Sub-Bidang independen dan tersimpan per user.
-- [ ] `/student/learn/[lessonId]` menampilkan tab sticky di mobile, lightbox gambar, tabel scroll horizontal, dan cooldown 5 detik.
+- [ ] `/student/learn/[lessonId]` menampilkan panel Hide & View desktop (default hanya Materi, strip vertikal untuk panel tertutup, minimal satu panel terbuka), tab sticky di mobile, lightbox gambar, tabel scroll horizontal, dan cooldown 5 detik.
+- [ ] Materi Rangkuman tidak menampilkan panel/tab Soal, memakai Materi lebar penuh dengan Prev/Next dan pill `Selesai · 1 poin`; auto-complete POST hanya sekali pada Strict Mode/refresh, menginvalidasi detail/tree/leaderboard/profil, dan error jaringan menampilkan notice ringan dengan retry.
+- [ ] Menyembunyikan panel Soal tidak me-unmount input/hints/cooldown; panel tersembunyi memiliki `inert` dan `aria-hidden`, dan state panel kembali ke default saat berpindah `lessonId` tanpa `localStorage`.
+- [ ] Publish materi ditolak bila Penjelasan Materi kosong atau Soal/Kunci tidak berpasangan dengan pesan yang ditentukan; draft tetap dapat disimpan parsial. Rangkuman valid dengan Soal/Kunci sama-sama kosong.
+- [ ] `POST /api/student/lessons/{id}/complete` idempoten (refresh/concurrency tidak menambah poin dua kali), menolak materi soal, dan `submit`/`unlock-hint` menolak rangkuman; `GET lesson` tidak mengubah progres.
+- [ ] Panel Kunci Jawaban Admin selalu terbuka dan menampilkan info Materi Rangkuman saat Soal/Kunci kosong; hanya Judul dan Penjelasan Materi bertanda `*`; error validasi tidak membuka accordion.
 - [ ] `/student/leaderboard` menampilkan podium `2–1–3` tanpa kartu pembungkus dan tabel 5 kolom mulai `#4`; placeholder `< 3` siswa dan empty state tabel tampil.
 - [ ] Auto-convert LaTeX on paste mengonversi delimiter yang didukung, melewati blok kode, mempertahankan HTML/gambar, dan mendukung undo.
 - [ ] Auto-save draft berjalan setelah 3 detik tanpa menimpa materi published.
+- [ ] `/admin/lessons/[id]/edit` membuka keempat editor dalam kondisi tertutup, tombol `Buka Semua`/`Tutup Semua` berfungsi, state collapse tidak tersimpan setelah reload, dan header kartu tidak menampilkan badge `Terisi`/`Kosong`.
+- [ ] Setelah panel editor terbuka dan animasi selesai, sticky toolbar Tiptap serta kontrol tabel berfungsi saat scroll, popup MathLive tampil utuh, dan auto-save draft/Ctrl+Z/paste LaTeX tidak mengalami regresi; panel `Kunci Jawaban` tetap selalu terbuka dan error validasi tidak membuka panel secara otomatis.
 - [ ] Cuaca Open-Meteo tampil, memakai lokasi browser, fallback ke Semarang saat geolocation gagal, dan cache `sessionStorage` bekerja.
 - [ ] `/pending` dan `/suspended` masih berfungsi sebagai halaman legacy dan tidak diklaim sudah memakai `.auth-theme`.
 - [ ] Tidak ada import `mathlive` yang bocor ke bundle `/student/*`.
