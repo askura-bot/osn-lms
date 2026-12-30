@@ -878,101 +878,242 @@ html[data-student-theme="light"] body:has(.student-theme) {
   color: var(--student-danger-hover-text);
 }
 
-/* Podium leaderboard dark: glow emas, perak, perunggu yang halus */
-.student-theme .student-podium-first,
-.student-theme .student-podium-second,
-.student-theme .student-podium-third {
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+/* --------------------------------------------------------------------------
+   Leaderboard: podium terbuka di atas background + tabel kaca terpisah
+   Semua warna mengikuti token tema siswa (dark default & light override).
+   -------------------------------------------------------------------------- */
+.student-theme {
+  --student-podium-text: #f8fafc;
+  --student-podium-text-soft: #e2e8f0;
+  --student-podium-text-shadow:
+    0 1px 2px rgba(2, 6, 23, 0.92), 0 2px 12px rgba(2, 6, 23, 0.65);
+  --student-podium-points-bg: rgba(15, 18, 34, 0.82);
+  --student-podium-points-border: rgba(255, 255, 255, 0.18);
+  --student-podium-points-text: #fef3c7;
+  --student-podium-points-icon: #fbbf24;
+  --student-podium-points-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.9);
+  --student-podium-you-bg: rgba(109, 40, 217, 0.94);
+  --student-podium-you-border: rgba(221, 214, 254, 0.5);
+  --student-podium-you-text: #ffffff;
+  --student-podium-you-shadow: 0 4px 12px -4px rgba(76, 29, 149, 0.8);
+  --student-podium-placeholder-border: rgba(226, 232, 240, 0.48);
+  --student-podium-placeholder-bg: rgba(15, 18, 34, 0.38);
+  --student-podium-placeholder-icon: rgba(226, 232, 240, 0.72);
+  --student-podium-badge-border: #0f1222;
+  --student-podium-current-outline: rgba(196, 181, 253, 0.95);
+  --student-podium-current-glow: 0 0 22px -4px rgba(168, 85, 247, 0.65);
 }
 
-.student-theme .student-podium-first {
-  border: 1px solid rgba(252, 211, 77, 0.32);
-  background: linear-gradient(
-    180deg,
-    rgba(251, 191, 36, 0.16) 0%,
-    rgba(22, 24, 42, 0.78) 58%,
-    rgba(15, 18, 34, 0.82) 100%
-  );
-  box-shadow:
-    0 26px 60px -28px rgba(251, 191, 36, 0.48),
-    0 0 36px -20px rgba(251, 191, 36, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+[data-student-theme="light"] .student-theme {
+  --student-podium-text: #0f172a;
+  --student-podium-text-soft: #334155;
+  --student-podium-text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.7);
+  --student-podium-points-bg: rgba(255, 255, 255, 0.88);
+  --student-podium-points-border: rgba(15, 23, 42, 0.12);
+  --student-podium-points-text: #92400e;
+  --student-podium-points-icon: #d97706;
+  --student-podium-points-shadow: 0 8px 18px -12px rgba(15, 23, 42, 0.3);
+  --student-podium-you-bg: #6d28d9;
+  --student-podium-you-border: rgba(255, 255, 255, 0.55);
+  --student-podium-you-text: #ffffff;
+  --student-podium-you-shadow: 0 4px 12px -5px rgba(109, 40, 217, 0.55);
+  --student-podium-placeholder-border: rgba(51, 65, 85, 0.42);
+  --student-podium-placeholder-bg: rgba(255, 255, 255, 0.48);
+  --student-podium-placeholder-icon: rgba(51, 65, 85, 0.68);
+  --student-podium-badge-border: #ffffff;
+  --student-podium-current-outline: rgba(109, 40, 217, 0.9);
+  --student-podium-current-glow: 0 0 20px -5px rgba(109, 40, 217, 0.35);
 }
 
-.student-theme .student-podium-second {
-  border: 1px solid rgba(203, 213, 225, 0.24);
-  background: linear-gradient(
-    180deg,
-    rgba(203, 213, 225, 0.12) 0%,
-    rgba(22, 24, 42, 0.78) 58%,
-    rgba(15, 18, 34, 0.82) 100%
+.student-theme .student-podium-place-1 {
+  --podium-ring: #fbbf24;
+  --podium-ring-bg: linear-gradient(
+    145deg,
+    rgba(251, 191, 36, 0.25),
+    rgba(245, 158, 11, 0.08)
   );
-  box-shadow:
-    0 24px 55px -28px rgba(148, 163, 184, 0.4),
-    0 0 32px -22px rgba(203, 213, 225, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --podium-ring-glow:
+    0 0 0 1px rgba(251, 191, 36, 0.18), 0 0 28px -6px rgba(251, 191, 36, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --podium-badge-bg: #fbbf24;
+  --podium-badge-text: #271400;
+  --podium-crown-shadow: rgba(120, 53, 15, 0.55);
 }
 
-.student-theme .student-podium-third {
-  border: 1px solid rgba(251, 146, 60, 0.28);
-  background: linear-gradient(
-    180deg,
-    rgba(251, 146, 60, 0.14) 0%,
-    rgba(22, 24, 42, 0.78) 58%,
-    rgba(15, 18, 34, 0.82) 100%
+.student-theme .student-podium-place-2 {
+  --podium-ring: #93c5fd;
+  --podium-ring-bg: linear-gradient(
+    145deg,
+    rgba(203, 213, 225, 0.25),
+    rgba(147, 197, 253, 0.1)
   );
-  box-shadow:
-    0 24px 55px -28px rgba(180, 83, 9, 0.45),
-    0 0 32px -22px rgba(251, 146, 60, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --podium-ring-glow:
+    0 0 0 1px rgba(147, 197, 253, 0.14), 0 0 24px -8px rgba(147, 197, 253, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --podium-badge-bg: #93c5fd;
+  --podium-badge-text: #0f172a;
 }
 
-/* Podium leaderboard light: kaca putih lembut dengan sentuhan logam */
-[data-student-theme="light"] .student-theme .student-podium-first {
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 251, 235, 0.95) 0%,
-    rgba(255, 255, 255, 0.82) 58%,
-    rgba(245, 243, 255, 0.85) 100%
+.student-theme .student-podium-place-3 {
+  --podium-ring: #fb923c;
+  --podium-ring-bg: linear-gradient(
+    145deg,
+    rgba(251, 146, 60, 0.24),
+    rgba(217, 119, 6, 0.08)
   );
-  box-shadow:
-    0 18px 40px -24px rgba(245, 158, 11, 0.32),
-    0 0 28px -18px rgba(245, 158, 11, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --podium-ring-glow:
+    0 0 0 1px rgba(251, 146, 60, 0.16), 0 0 24px -8px rgba(251, 146, 60, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --podium-badge-bg: #fb923c;
+  --podium-badge-text: #2a1204;
 }
 
-[data-student-theme="light"] .student-theme .student-podium-second {
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: linear-gradient(
-    180deg,
-    rgba(248, 250, 252, 0.95) 0%,
-    rgba(255, 255, 255, 0.82) 58%,
-    rgba(241, 245, 249, 0.85) 100%
+[data-student-theme="light"] .student-theme .student-podium-place-1 {
+  --podium-ring: #d97706;
+  --podium-ring-bg: linear-gradient(
+    145deg,
+    rgba(245, 158, 11, 0.18),
+    rgba(255, 255, 255, 0.72)
   );
-  box-shadow:
-    0 18px 40px -24px rgba(100, 116, 139, 0.28),
-    0 0 28px -18px rgba(148, 163, 184, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --podium-ring-glow:
+    0 10px 22px -14px rgba(180, 83, 9, 0.45), 0 0 20px -10px rgba(245, 158, 11, 0.35);
+  --podium-badge-bg: #d97706;
+  --podium-badge-text: #ffffff;
+  --podium-crown-shadow: rgba(120, 53, 15, 0.35);
 }
 
-[data-student-theme="light"] .student-theme .student-podium-third {
-  border: 1px solid rgba(251, 146, 60, 0.32);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 247, 237, 0.95) 0%,
-    rgba(255, 255, 255, 0.82) 58%,
-    rgba(254, 243, 199, 0.6) 100%
+[data-student-theme="light"] .student-theme .student-podium-place-2 {
+  --podium-ring: #64748b;
+  --podium-ring-bg: linear-gradient(
+    145deg,
+    rgba(148, 163, 184, 0.2),
+    rgba(255, 255, 255, 0.72)
   );
-  box-shadow:
-    0 18px 40px -24px rgba(217, 119, 6, 0.26),
-    0 0 28px -18px rgba(251, 146, 60, 0.26),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --podium-ring-glow:
+    0 10px 22px -14px rgba(71, 85, 105, 0.35), 0 0 20px -10px rgba(148, 163, 184, 0.35);
+  --podium-badge-bg: #64748b;
+  --podium-badge-text: #ffffff;
+}
+
+[data-student-theme="light"] .student-theme .student-podium-place-3 {
+  --podium-ring: #c2410c;
+  --podium-ring-bg: linear-gradient(
+    145deg,
+    rgba(234, 88, 12, 0.16),
+    rgba(255, 255, 255, 0.72)
+  );
+  --podium-ring-glow:
+    0 10px 22px -14px rgba(154, 52, 18, 0.38), 0 0 20px -10px rgba(251, 146, 60, 0.35);
+  --podium-badge-bg: #c2410c;
+  --podium-badge-text: #ffffff;
+}
+
+.student-theme .student-podium-avatar {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border: 3px solid var(--podium-ring);
+  border-radius: 9999px;
+  padding: 3px;
+  background: var(--podium-ring-bg);
+  box-shadow: var(--podium-ring-glow);
+}
+
+.student-theme .student-podium-avatar--empty {
+  border-color: var(--student-podium-placeholder-border);
+  border-style: dashed;
+  background: var(--student-podium-placeholder-bg);
+  box-shadow: none;
+}
+
+.student-theme .student-podium-avatar--current {
+  outline: 2px solid var(--student-podium-current-outline);
+  outline-offset: 3px;
+  box-shadow: var(--podium-ring-glow), var(--student-podium-current-glow);
+}
+
+.student-theme .student-podium-circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: var(--student-avatar-bg);
+  color: var(--student-avatar-text);
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px var(--student-avatar-ring);
+}
+
+.student-theme .student-podium-circle--empty {
+  background-color: transparent;
+  color: var(--student-podium-placeholder-icon);
+  box-shadow: none;
+}
+
+.student-theme .student-podium-crown {
+  z-index: 2;
+  color: var(--podium-badge-bg);
+  filter: drop-shadow(0 3px 6px var(--podium-crown-shadow));
+  pointer-events: none;
+}
+
+.student-theme .student-podium-rank {
+  position: absolute;
+  z-index: 1;
+  bottom: -0.625rem;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.5rem;
+  min-width: 1.5rem;
+  transform: translateX(-50%);
+  border: 2px solid var(--student-podium-badge-border);
+  border-radius: 9999px;
+  padding: 0 0.375rem;
+  background-color: var(--podium-badge-bg);
+  color: var(--podium-badge-text);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.45);
+}
+
+.student-theme .student-podium-name {
+  color: var(--student-podium-text);
+  text-shadow: var(--student-podium-text-shadow);
+}
+
+.student-theme .student-podium-meta {
+  color: var(--student-podium-text-soft);
+  text-shadow: var(--student-podium-text-shadow);
+}
+
+.student-theme .student-podium-points {
+  border-color: var(--student-podium-points-border);
+  background-color: var(--student-podium-points-bg);
+  color: var(--student-podium-points-text);
+  box-shadow: var(--student-podium-points-shadow);
+}
+
+.student-theme .student-podium-points svg {
+  color: var(--student-podium-points-icon);
+}
+
+.student-theme .student-podium-you {
+  border-color: var(--student-podium-you-border);
+  background-color: var(--student-podium-you-bg);
+  color: var(--student-podium-you-text);
+  box-shadow: var(--student-podium-you-shadow);
+}
+
+/* Kartu tabel: satu lapisan kaca + kompositor stabil, tanpa blur bersarang */
+.student-theme .student-leaderboard-table-card {
+  isolation: isolate;
+  transform: translateZ(0);
 }
 
 /* Shared UI primitives, hanya aktif di dalam .student-theme */
@@ -1346,9 +1487,6 @@ html[data-student-theme="light"] body:has(.student-theme) {
   .student-theme .student-glass-soft,
   .student-theme .student-glass-inset,
   .student-theme .student-sticky-bar,
-  .student-theme .student-podium-first,
-  .student-theme .student-podium-second,
-  .student-theme .student-podium-third,
   .student-theme .ui-input,
   .student-theme .ui-textarea {
     transition: none;

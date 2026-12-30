@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Crown, Info, ListOrdered, Medal, RefreshCw, Trophy } from "lucide-react";
+import { Crown, Info, RefreshCw, Trophy, UserRound } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import { Alert, Button, FullPageLoader } from "@/components/ui";
 import { api, getErrorMessage } from "@/lib/api";
@@ -13,6 +13,10 @@ import {
   studentLeaderboardKey,
 } from "@/lib/student-query";
 import type { LeaderboardEntry } from "@/lib/types";
+
+type PodiumPlace = 1 | 2 | 3;
+
+const PODIUM_PLACES: readonly PodiumPlace[] = [1, 2, 3];
 
 function rankClasses(rank: number): string {
   if (rank === 1) {
@@ -35,31 +39,17 @@ function entryInitial(name: string): string {
   return name.trim().charAt(0).toUpperCase() || "?";
 }
 
-function StudentAvatar({
-  entry,
-  size = "md",
-}: {
-  entry: LeaderboardEntry;
-  size?: "sm" | "md" | "lg";
-}) {
+function TableAvatar({ entry }: { entry: LeaderboardEntry }) {
   const name = entryName(entry);
-  const sizeClass =
-    size === "lg"
-      ? "h-16 w-16 text-xl sm:h-20 sm:w-20 sm:text-2xl"
-      : size === "md"
-        ? "h-12 w-12 text-base"
-        : "h-9 w-9 text-xs";
 
   return (
-    <span
-      className={`student-avatar-chip flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold ${sizeClass}`}
-    >
+    <span className="student-avatar-chip flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold">
       {entry.avatar_url ? (
         <Image
           src={entry.avatar_url}
           alt={`Foto profil ${name}`}
-          width={96}
-          height={96}
+          width={72}
+          height={72}
           unoptimized
           className="h-full w-full object-cover"
         />
@@ -70,68 +60,129 @@ function StudentAvatar({
   );
 }
 
-function PodiumCard({
+function PodiumAvatar({
+  entry,
+  place,
+  isCurrentUser,
+}: {
+  entry: LeaderboardEntry | null;
+  place: PodiumPlace;
+  isCurrentUser: boolean;
+}) {
+  const name = entry ? entryName(entry) : "";
+  const sizeClass =
+    place === 1
+      ? "h-24 w-24 text-2xl sm:h-28 sm:w-28 sm:text-3xl md:h-32 md:w-32 md:text-4xl"
+      : "h-20 w-20 text-2xl sm:h-24 sm:w-24 sm:text-3xl";
+
+  return (
+    <div
+      className={`student-podium-avatar student-podium-place-${place} ${
+        entry ? "" : "student-podium-avatar--empty"
+      } ${isCurrentUser ? "student-podium-avatar--current" : ""}`}
+    >
+      {place === 1 && entry ? (
+        <Crown
+          className="student-podium-crown absolute -top-6 left-1/2 h-6 w-6 -translate-x-1/2 sm:-top-7 sm:h-7 sm:w-7"
+          strokeWidth={2}
+          fill="currentColor"
+          fillOpacity={0.28}
+          aria-hidden="true"
+        />
+      ) : null}
+
+      <span
+        className={`student-podium-circle ${sizeClass} ${
+          entry ? "" : "student-podium-circle--empty"
+        }`}
+      >
+        {entry ? (
+          entry.avatar_url ? (
+            <Image
+              src={entry.avatar_url}
+              alt={`Foto profil ${name}`}
+              width={192}
+              height={192}
+              unoptimized
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span aria-hidden="true">{entryInitial(name)}</span>
+          )
+        ) : (
+          <UserRound
+            className="h-8 w-8 sm:h-10 sm:w-10"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+        )}
+      </span>
+
+      <span className="student-podium-rank" aria-hidden="true">
+        {entry?.rank ?? place}
+      </span>
+    </div>
+  );
+}
+
+function PodiumSlot({
+  place,
   entry,
   isCurrentUser,
 }: {
-  entry: LeaderboardEntry;
+  place: PodiumPlace;
+  entry: LeaderboardEntry | null;
   isCurrentUser: boolean;
 }) {
-  const name = entryName(entry);
-  const isFirst = entry.rank === 1;
-  const toneClass = isFirst
-    ? "student-podium-first"
-    : entry.rank === 2
-      ? "student-podium-second"
-      : "student-podium-third";
-  const badgeClass = isFirst
-    ? "bg-gradient-to-r from-amber-300 to-yellow-500 text-slate-950 shadow-amber-500/30"
-    : entry.rank === 2
-      ? "bg-gradient-to-r from-slate-200 to-slate-400 text-slate-950 shadow-slate-400/20"
-      : "bg-gradient-to-r from-orange-300 to-amber-600 text-slate-950 shadow-orange-500/20";
-  const orderClass =
-    entry.rank === 1
-      ? "order-1 sm:order-2 sm:pt-7"
-      : entry.rank === 2
-        ? "order-2 sm:order-1 sm:pt-3"
-        : "order-3 sm:order-3";
-  const Icon = isFirst ? Crown : Medal;
+  const placementClass =
+    place === 1
+      ? "col-start-2 row-start-1"
+      : place === 2
+        ? "col-start-1 row-start-1 pt-4 md:pt-8"
+        : "col-start-3 row-start-1 pt-4 md:pt-8";
+
+  const label = entry
+    ? `Peringkat ${entry.rank}: @${entry.username}, ${entry.total_points} poin${
+        isCurrentUser ? ", kamu" : ""
+      }`
+    : `Peringkat ${place} belum terisi`;
 
   return (
     <article
-      aria-label={`Peringkat ${entry.rank}: ${name}`}
-      className={`relative flex flex-col items-center rounded-2xl px-4 pb-5 pt-4 text-center ${toneClass} ${orderClass} ${
-        isCurrentUser ? "student-current-outline" : ""
-      }`}
+      aria-label={label}
+      className={`flex min-w-0 flex-col items-center text-center ${placementClass}`}
     >
-      <span
-        className={`absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-lg ${badgeClass}`}
-      >
-        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-        Peringkat {entry.rank}
-      </span>
+      <PodiumAvatar entry={entry} place={place} isCurrentUser={isCurrentUser} />
 
-      <div className="mt-4">
-        <StudentAvatar entry={entry} size="lg" />
-      </div>
+      <div className="mt-4 flex w-full min-w-0 flex-col items-center gap-1.5 sm:mt-5 sm:gap-2">
+        {entry ? (
+          <>
+            <div className="flex max-w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+              <span className="student-podium-name max-w-full truncate text-xs font-bold sm:text-sm">
+                @{entry.username}
+              </span>
+              {isCurrentUser ? (
+                <span className="student-podium-you shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-bold sm:text-[10px]">
+                  Kamu
+                </span>
+              ) : null}
+            </div>
 
-      <p className="student-heading mt-3 flex max-w-full items-center justify-center gap-1.5 text-sm font-bold">
-        <span className="truncate">{name}</span>
-        {isCurrentUser ? (
-          <span className="student-badge-accent shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold">
-            Kamu
+            <span className="student-podium-meta max-w-full truncate text-[11px] font-medium sm:text-xs">
+              Kelas {entry.class ?? "—"}
+            </span>
+
+            <span className="student-podium-points inline-flex max-w-full items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold sm:text-xs">
+              <Trophy className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+              <span className="truncate">{entry.total_points} poin</span>
+            </span>
+          </>
+        ) : (
+          <span className="student-podium-meta text-[11px] font-medium sm:text-xs">
+            Belum ada
           </span>
-        ) : null}
-      </p>
-      <p className="student-text-muted mt-0.5 max-w-full truncate text-[11px]">
-        @{entry.username}
-        {entry.class ? ` · Kelas ${entry.class}` : ""}
-      </p>
-
-      <span className="student-border student-bg-tint student-text-primary mt-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold">
-        <Trophy className="student-text-amber h-3.5 w-3.5" aria-hidden="true" />
-        {entry.total_points} poin
-      </span>
+        )}
+      </div>
     </article>
   );
 }
@@ -199,29 +250,21 @@ export default function StudentLeaderboardClient() {
   }
 
   const entries = [...leaderboardQuery.data.leaderboard].sort((a, b) => a.rank - b.rank);
-  const topEntries = entries.filter((entry) => entry.rank >= 1 && entry.rank <= 3);
+  const topThree = entries.slice(0, 3);
+  const others = entries.slice(3);
   const currentEntry = entries.find((entry) => entry.user_id === user?.id);
   const schoolName = user?.school_name ?? "sekolahmu";
 
   return (
     <main className="flex-1">
       <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-4 sm:px-6 sm:pb-10 md:pt-3">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="student-text-accent text-xs font-semibold uppercase tracking-wider">
-              Peringkat Siswa
-            </p>
-            <h1 className="student-heading mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-              Leaderboard Sekolah
-            </h1>
-            <p className="student-text-muted mt-2 max-w-2xl text-sm leading-6">
-              Peringkat siswa berdasarkan total poin di{" "}
-              <span className="student-heading font-semibold">{schoolName}</span>. Hanya siswa
-              aktif dari sekolahmu yang ditampilkan.
-            </p>
-          </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <h1 className="student-heading text-2xl font-bold tracking-tight sm:text-3xl">
+            Leaderboard Sekolah
+          </h1>
+
           {currentEntry ? (
-            <div className="student-accent-card flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3">
+            <div className="student-accent-card flex w-fit shrink-0 items-center gap-3 self-start rounded-2xl px-4 py-3 sm:self-auto">
               <span className="student-gradient-cta flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-white/15">
                 <Trophy className="h-5 w-5" aria-hidden="true" />
               </span>
@@ -237,137 +280,117 @@ export default function StudentLeaderboardClient() {
           ) : null}
         </div>
 
-        {entries.length === 0 ? (
-          <div className="student-border student-bg-tint mt-8 rounded-2xl border border-dashed px-6 py-12 text-center">
-            <span className="student-tile-accent mx-auto flex h-12 w-12 items-center justify-center rounded-2xl">
-              <Trophy className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <h2 className="student-heading mt-4 text-base font-bold">Belum ada peringkat</h2>
-            <p className="student-text-muted mx-auto mt-1 max-w-md text-sm leading-6">
-              Belum ada siswa yang melengkapi profil dan menyelesaikan materi di sekolah ini.
-            </p>
+        <section
+          aria-label="Tiga peringkat teratas"
+          className="mt-4 pt-6 sm:mt-6 sm:pt-7"
+        >
+          <div className="grid grid-cols-3 items-start gap-2 sm:gap-5 md:gap-6">
+            {PODIUM_PLACES.map((place) => {
+              const entry = topThree[place - 1] ?? null;
+              return (
+                <PodiumSlot
+                  key={place}
+                  place={place}
+                  entry={entry}
+                  isCurrentUser={entry?.user_id === user?.id}
+                />
+              );
+            })}
           </div>
-        ) : (
-          <>
-            <section aria-label="Tiga peringkat teratas" className="mt-8">
-              <div className="grid gap-4 pt-4 sm:grid-cols-3 sm:items-end sm:gap-5">
-                {topEntries.map((entry) => (
-                  <PodiumCard
-                    key={entry.user_id}
-                    entry={entry}
-                    isCurrentUser={entry.user_id === user?.id}
-                  />
-                ))}
-              </div>
-            </section>
+        </section>
 
-            <section
-              aria-labelledby="leaderboard-table-title"
-              className="student-glass mt-8 overflow-hidden rounded-2xl"
-            >
-              <div className="student-border-soft student-bg-tint-soft flex items-center justify-between gap-3 border-b px-4 py-3.5 sm:px-6">
-                <div>
-                  <h2
-                    id="leaderboard-table-title"
-                    className="student-heading text-sm font-bold tracking-tight"
-                  >
-                    Peringkat Lengkap
-                  </h2>
-                  <p className="student-text-muted mt-0.5 text-[11px]">
-                    {entries.length} siswa terdaftar di leaderboard sekolah ini
-                  </p>
-                </div>
-                <span className="student-border student-bg-tint student-text-secondary inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold">
-                  <ListOrdered className="h-3.5 w-3.5" aria-hidden="true" />
-                  Urut peringkat
-                </span>
-              </div>
+        <section
+          aria-label="Peringkat siswa keempat dan seterusnya"
+          className="student-glass student-leaderboard-table-card mt-8 overflow-hidden rounded-2xl"
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[620px] border-collapse text-left">
+              <caption className="sr-only">
+                Daftar siswa di posisi keempat dan seterusnya di sekolah {schoolName}
+              </caption>
+              <thead>
+                <tr className="student-border-soft student-bg-tint-soft student-text-muted border-b text-[10px] font-semibold uppercase tracking-wider">
+                  <th scope="col" className="w-28 px-4 py-3 sm:px-6">
+                    Peringkat
+                  </th>
+                  <th scope="col" className="w-28 px-3 py-3">
+                    Foto Profil
+                  </th>
+                  <th scope="col" className="px-3 py-3">
+                    Username
+                  </th>
+                  <th scope="col" className="w-24 px-3 py-3">
+                    Kelas
+                  </th>
+                  <th scope="col" className="w-32 px-4 py-3 text-right sm:px-6">
+                    Total Poin
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="student-divide divide-y">
+                {others.length > 0 ? (
+                  others.map((entry) => {
+                    const isCurrentUser = entry.user_id === user?.id;
 
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[720px] border-collapse text-left">
-                  <caption className="sr-only">
-                    Tabel peringkat lengkap siswa di sekolah {schoolName}
-                  </caption>
-                  <thead>
-                    <tr className="student-border-soft student-bg-tint-soft student-text-muted border-b text-[10px] font-semibold uppercase tracking-wider">
-                      <th scope="col" className="w-24 px-4 py-3 sm:px-6">
-                        Peringkat
-                      </th>
-                      <th scope="col" className="w-24 px-3 py-3">
-                        Foto Profil
-                      </th>
-                      <th scope="col" className="px-3 py-3">
-                        Nama Lengkap
-                      </th>
-                      <th scope="col" className="px-3 py-3">
-                        Username
-                      </th>
-                      <th scope="col" className="w-20 px-3 py-3">
-                        Kelas
-                      </th>
-                      <th scope="col" className="w-32 px-4 py-3 text-right sm:px-6">
-                        Total Poin
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="student-divide divide-y">
-                    {entries.map((entry) => {
-                      const isCurrentUser = entry.user_id === user?.id;
-                      const name = entryName(entry);
-                      return (
-                        <tr
-                          key={entry.user_id}
-                          className={
-                            isCurrentUser
-                              ? "student-row-active"
-                              : "student-hover-tint transition-colors duration-200"
-                          }
-                        >
-                          <td className="px-4 py-3.5 sm:px-6">
-                            <span
-                              className={`inline-flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm font-bold ${rankClasses(
-                                entry.rank,
-                              )}`}
-                            >
-                              {entry.rank}
+                    return (
+                      <tr
+                        key={entry.user_id}
+                        className={
+                          isCurrentUser
+                            ? "student-row-active"
+                            : "student-hover-tint transition-colors duration-200"
+                        }
+                      >
+                        <td className="px-4 py-3.5 sm:px-6">
+                          <span
+                            className={`inline-flex h-9 min-w-9 items-center justify-center rounded-xl px-2 text-sm font-bold ${rankClasses(
+                              entry.rank,
+                            )}`}
+                          >
+                            {entry.rank}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <TableAvatar entry={entry} />
+                        </td>
+                        <td className="px-3 py-3.5">
+                          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                            <span className="student-heading break-all text-sm font-semibold">
+                              @{entry.username}
                             </span>
-                          </td>
-                          <td className="px-3 py-3.5">
-                            <StudentAvatar entry={entry} size="sm" />
-                          </td>
-                          <td className="px-3 py-3.5">
-                            <div className="flex min-w-0 items-center gap-2">
-                              <span className="student-heading truncate text-sm font-semibold">
-                                {name}
+                            {isCurrentUser ? (
+                              <span className="student-badge-accent shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold">
+                                Kamu
                               </span>
-                              {isCurrentUser ? (
-                                <span className="student-badge-accent shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold">
-                                  Kamu
-                                </span>
-                              ) : null}
-                            </div>
-                          </td>
-                          <td className="student-text-muted px-3 py-3.5 text-sm">
-                            <span className="break-all">@{entry.username}</span>
-                          </td>
-                          <td className="student-text-secondary px-3 py-3.5 text-sm font-medium">
-                            {entry.class ?? "—"}
-                          </td>
-                          <td className="px-4 py-3.5 text-right sm:px-6">
-                            <span className="student-heading text-sm font-bold">
-                              {entry.total_points}
-                            </span>
-                            <span className="student-text-muted ml-1 text-[11px]">poin</span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </>
-        )}
+                            ) : null}
+                          </div>
+                        </td>
+                        <td className="student-text-secondary px-3 py-3.5 text-sm font-medium">
+                          {entry.class ?? "—"}
+                        </td>
+                        <td className="px-4 py-3.5 text-right sm:px-6">
+                          <span className="student-heading text-sm font-bold">
+                            {entry.total_points}
+                          </span>
+                          <span className="student-text-muted ml-1 text-[11px]">poin</span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={5}
+                      className="student-text-muted px-4 py-10 text-center text-sm"
+                    >
+                      Belum ada siswa di peringkat #4 ke bawah
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         <section
           aria-labelledby="leaderboard-rules-title"
