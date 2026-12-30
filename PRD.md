@@ -5,69 +5,151 @@
 | Metadata | Detail |
 | :--- | :--- |
 | **Nama Produk** | OSN Informatika LMS *(Nama dapat disesuaikan)* |
-| **Versi Dokumen** | 3.0 (Production-Ready & Performance-Optimized) |
-| **Tanggal** | 15 Desember 2026 |
+| **Versi Dokumen** | 3.1 (Reconciled with Current Implementation) |
+| **Tanggal Pembaruan** | 30 Desember 2026 |
 | **Target Pengguna** | Tentor/Guru Pembina OSN (Admin) & Siswa Bimbingan OSN (User) |
-| **Tech Stack** | Next.js (Frontend), Go/Golang (Backend API), PostgreSQL & Storage (Supabase), Deployment (Vercel) |
+| **Tech Stack Aktual** | Next.js 16.5.1 (App Router, Turbopack), React 19.3.1, Tailwind CSS 4.3.3, Go 1.26 (Chi v5), Supabase PostgreSQL, Vercel |
 | **Target Region** | Singapore (`ap-southeast-1` / Vercel `sin1`) untuk latensi minimal |
+
+### Changelog v3.1 (dibandingkan v3.0)
+
+- **Rekonsiliasi dokumentasi dengan kode aktual:** seluruh route halaman, endpoint Go, skema database, key `localStorage`, dan versi library disesuaikan dengan repositori.
+- **Evolusi UI/UX:** penambahan sistem tema terpisah untuk area Siswa, Admin, dan Auth; sidebar vertikal sticky/collapsible; hero dashboard; kartu cuaca; serta penyegaran halaman belajar.
+- **Theming dan performa:** scoping CSS per area, anti-FOUC, background pegunungan dua layer, aturan compositor, dan larangan `backdrop-blur` berlapis.
+- **Produktivitas editor Admin:** auto-convert LaTeX saat paste, auto-save draft dengan debounce 3 detik, dan penyesuaian kontras gambar/rumus pada Dark Mode.
+- **Navigasi Siswa:** hero `Selamat Datang`, pohon kurikulum Hide/View dua level, sticky tab switcher mobile, lightbox gambar, dan prefetching materi.
+- **Leaderboard:** redesign podium lingkaran `2–1–3` terbuka dan tabel lima kolom mulai peringkat `#4` sudah dieksekusi di kode dan dicatat sebagai **Implemented**.
+- **Koreksi aturan aktual:** cooldown jawaban salah menjadi 5 detik, onboarding memakai `/student/profile`, auto-save draft 3 detik, serta skema/endpoint mengikuti implementasi.
+- **Catatan operasional:** penanganan proyek Supabase Free Tier yang otomatis *paused* setelah periode tanpa aktivitas.
+
+### Legenda Status Fitur
+
+| Status | Arti |
+| :--- | :--- |
+| **Implemented** | Sudah ada dan berjalan di kode saat ini. |
+| **Outside Scope / Legacy** | Masih berjalan dengan implementasi lama dan belum mengikuti desain baru. |
+| **Planned / Backlog** | Belum diimplementasikan atau masih berupa rencana. |
 
 ---
 
 ## 1. Ringkasan Eksekutif & Tujuan Produk
 
 ### 1.1 Latar Belakang
-Pembelajaran Olimpiade Sains Nasional (OSN) bidang Informatika membutuhkan struktur materi yang sistematis—mulai dari pemrograman dasar, logika, matematika diskrit, hingga algoritma tingkat lanjut—serta sarana latihan soal interaktif dengan dukungan penulisan notasi matematika kompleks dan ilustrasi graf/geometri. Selain itu, tentor yang mengajar di beberapa sekolah memerlukan manajemen kurikulum yang terpisah untuk masing-masing sekolah, efisiensi dalam menduplikasi materi antar sekolah, serta waktu muat (*loading*) aplikasi yang instan bagi siswa.
+Pembelajaran Olimpiade Sains Nasional (OSN) bidang Informatika membutuhkan struktur materi yang sistematis—mulai dari pemrograman dasar, logika, matematika diskrit, hingga algoritma tingkat lanjut—serta sarana latihan soal interaktif dengan dukungan penulisan notasi matematika kompleks dan ilustrasi graf/geometri. Tentor yang mengajar di beberapa sekolah juga memerlukan manajemen kurikulum terpisah per sekolah, efisiensi duplikasi materi, dan pengalaman belajar siswa yang cepat serta nyaman di berbagai perangkat.
 
 ### 1.2 Tujuan Produk
-1. Menyediakan platform *Learning Management System* (LMS) terstruktur dengan konsep navigasi mirip **TLX TOKI** yang disesuaikan untuk kebutuhan bimbingan belajar privat/sekolah.
-2. Memungkinkan Admin (Tentor) mengelola kurikulum *multi-sekolah* secara dinamis (CRUD, status *Draft/Published* dengan *auto-save*, serta duplikasi lintas sekolah).
-3. Menyediakan pengalaman belajar *split-screen* (desktop) dan *tab-switcher* (mobile) dengan sistem petunjuk (*hints*) berurutan, evaluasi jawaban singkat ala OSN dengan proteksi anti-tebak (*cooldown*), serta *snapshot* poin permanen.
-4. Membangun atmosfer kompetitif yang sehat melalui papan peringkat (*Leaderboard*) terisolasi per sekolah.
-5. Menjaga eksklusivitas dan siklus hidup akun siswa melalui status `pending`, `approved`, `rejected`, hingga `suspended` (untuk alumni atau siswa nonaktif).
+1. Menyediakan platform *Learning Management System* (LMS) terstruktur dengan konsep navigasi mirip **TLX TOKI** yang disesuaikan untuk bimbingan belajar privat/sekolah.
+2. Memungkinkan Admin (Tentor) mengelola kurikulum *multi-sekolah* secara dinamis (CRUD, *Draft/Published*, auto-save draft, reorder, serta duplikasi lintas sekolah).
+3. Menyediakan pengalaman belajar *split-screen* di desktop dan *tab-switcher* di mobile dengan petunjuk berurutan, evaluasi jawaban singkat ala OSN dengan proteksi anti-tebak, serta *snapshot* poin permanen.
+4. Membangun atmosfer kompetitif yang sehat melalui papan peringkat (*leaderboard*) terisolasi per sekolah.
+5. Menjaga eksklusivitas dan siklus hidup akun siswa melalui status `pending`, `approved`, `rejected`, hingga `suspended`.
+6. Menyajikan UI yang konsisten dalam Dark Mode dan Light Mode pada area Siswa, Admin, dan Auth tanpa saling memengaruhi.
+
+### 1.3 Ringkasan Status Implementasi
+
+| Area | Status | Catatan |
+| :--- | :--- | :--- |
+| Tema `.student-theme` dan `.admin-theme` | **Implemented** | Dark/Light, anti-FOUC, persistensi terpisah. |
+| Tema `.auth-theme` untuk `/login` dan `/register` | **Implemented** | Mengikuti `prefers-color-scheme`, tanpa toggle dan tanpa `localStorage`. |
+| Shell Siswa dan Admin (sidebar sticky/collapsible/drawer) | **Implemented** | Mode Hide/View, footer tiga tombol, preferensi tersimpan. |
+| `/student/learn` dan `/student/learn/[lessonId]` | **Implemented** | Hero, pohon kurikulum Hide/View, split-screen, tab mobile, lightbox. |
+| `/student/leaderboard` hasil redesign | **Implemented** | Podium terbuka `2–1–3` + tabel 5 kolom mulai `#4`. |
+| `/student/profile` | **Implemented** | Onboarding dan edit profil dalam satu route. |
+| `/admin/curriculum` | **Implemented** | Hero, cuaca Open-Meteo, tanggal Indonesia, empat kolom beraksen. |
+| `/admin/students` | **Implemented** | Approval, suspend, ganti sekolah, reset kredensial. |
+| `/admin/lessons/[id]/edit` | **Implemented** | Empat editor Tiptap, MathLive dinamis, LaTeX paste, auto-save draft. |
+| `/pending` dan `/suspended` | **Outside Scope / Legacy** | Masih memakai `AuthShell` lama bergaya terang, belum `.auth-theme`. |
+| Dashboard monitoring progres/percobaan siswa untuk Admin | **Planned / Backlog** | Belum tersedia sebagai UI khusus. |
+| Migrasi `/pending` dan `/suspended` ke `.auth-theme` | **Planned / Backlog** | Belum dikerjakan. |
 
 ---
 
 ## 2. Arsitektur Teknologi, Performa & Infrastruktur
 
-| Komponen | Teknologi | Peran & Optimasi Performa |
+### 2.1 Stack Aktual
+
+| Komponen | Teknologi Aktual | Peran & Implementasi |
 | :--- | :--- | :--- |
-| **Frontend** | Next.js (App Router, TypeScript, Tailwind CSS) + TanStack Query | Antarmuka pengguna responsif dengan *background prefetching* untuk materi `Next` dan `Prev` agar perpindahan halaman instan tanpa layar *loading*. |
-| **Editor & Math Engine** | Tiptap + MathLive (Admin Only) + KaTeX Statis (Siswa) | **MathLive** dimuat dinamis (`next/dynamic`, `ssr: false`) hanya di halaman Admin. Halaman siswa merender HTML **KaTeX statis** yang sudah dikompilasi saat penyimpanan sehingga ringan di browser siswa. |
-| **Image Compression** | `browser-image-compression` | Kompresi otomatis gambar di browser ke format `.webp` sebelum diunggah agar lolos batas payload Vercel (`4.5 MB`) dan hemat kuota storage. |
-| **Backend API** | Go (Golang - Gin / Chi) | *Serverless Functions* di Vercel (`/api/*`) yang dikompilasi dengan flag `-ldflags="-s -w"` untuk memperkecil ukuran *binary* (~30%) dan mempercepat *cold start*. |
-| **Database** | PostgreSQL (Supabase) | Penyimpanan data relasional menggunakan koneksi **Supavisor Connection Pooler (port `6543`)** dengan driver `pgx` agar koneksi cepat dan tidak antre. |
-| **Object Storage** | Supabase Storage | Menyimpan aset gambar materi/soal (`lesson-assets`) dan foto profil siswa (`avatars`) dengan CDN bawaan. |
-| **Hosting & Region** | Vercel (`sin1`) & Supabase (`ap-southeast-1`) | Seluruh layanan disamakan di region **Singapore** untuk memangkas latensi jaringan ke level milidetik. |
+| **Frontend** | Next.js `16.5.1`, React `19.3.1`, TypeScript, Tailwind CSS `4.3.3`, `@tailwindcss/turbopack` `4.3.3` | App Router dengan Turbopack, `cacheComponents: true`, dan `partialPrefetching: true` pada `next.config.ts`. |
+| **Data Fetching** | `@tanstack/react-query` `^5.108.7` | Caching, stale time khusus siswa, prefetching materi `Prev`/`Next`, serta refetch terkontrol. |
+| **Editor Admin** | Tiptap `3.35.2` (`@tiptap/react`, `starter-kit`, `extension-image`, `extension-placeholder`, `extension-table`, `pm`), MathLive `0.111.4` | Empat editor materi; MathLive dimuat dinamis hanya di editor Admin. |
+| **Math Renderer** | KaTeX `0.19.1` | Rumus dirender menjadi HTML statis saat penyimpanan dan ditampilkan ringan di sisi siswa. |
+| **Ikon** | `lucide-react` `1.92.0` | Ikon antarmuka. |
+| **Kompresi Gambar** | `browser-image-compression` `^2.0.2` | Kompresi `.webp` di browser sebelum upload. |
+| **Backend API** | Go `1.26.0`, Chi `v5.5.0`, JWT `v5.4.0`, pgx `v5.13.0` | Vercel Serverless Function di `api/index.go`; autentikasi JWT dan akses database melalui pooler. |
+| **Database** | PostgreSQL (Supabase), Supavisor Transaction Pooler port `6543` | Skema dikelola lewat migrasi SQL di `supabase/migrations/`. |
+| **Object Storage** | Supabase Storage | Bucket `avatars` dan `lesson-assets`, diunggah lewat backend Go. |
+| **Hosting** | Vercel (`sin1`) + Supabase (`ap-southeast-1`) | Frontend dan function API berada di region Singapore. |
+
+### 2.2 Isolasi Bundle MathLive
+
+- **Aturan wajib:** `mathlive` hanya boleh dimuat di halaman editor Admin.
+- `lesson-editor.tsx` memuat komponen editor secara dinamis dengan `next/dynamic` dan `ssr: false`.
+- `math-formula-popup.tsx` mengimpor `mathlive` dan `mathlive/static.css`, lalu memakai font dari `/mathlive/fonts`.
+- Halaman `/student/*` menggunakan HTML KaTeX statis dan **tidak boleh** mengimpor `mathlive` maupun komponen editor Admin.
+- Perubahan pada area siswa wajib menjaga isolasi ini agar bundle siswa tetap ringan.
+
+### 2.3 Penyesuaian Next.js 16
+
+- `next.config.ts` mengaktifkan `cacheComponents` dan `partialPrefetching`, serta aturan loader Tailwind untuk Turbopack.
+- Segmen privat yang bergantung pada autentikasi JWT dan data dinamis menetapkan `export const instant = false` agar validasi *instant-navigation* tidak memunculkan Insight *unrendered segment*.
+- Aturan ini diterapkan pada layout dan halaman privat berikut:
+  - `/student/layout.tsx`, `/student/learn`, `/student/learn/[lessonId]`, `/student/leaderboard`, `/student/profile`.
+  - `/admin/layout.tsx`, `/admin/curriculum`, `/admin/students`, `/admin/lessons/[id]/edit`.
+- Guard autentikasi dirender di shell dan tidak merender konten sebelum status autentikasi siap.
+- Pada mode development, `next.config.ts` melakukan rewrite `/api/*` ke `GO_API_ORIGIN` (default `http://127.0.0.1:8080`). Di produksi, rewrite diatur oleh `vercel.json` ke `/api/index.go`.
+
+### 2.4 Optimasi Rendering & Compositor
+
+- Background penuh menggunakan pola `fixed inset-0 -z-10`, **bukan** `background-attachment: fixed`.
+- Layer background memakai `contain: strict` dan `transform: translateZ(0)` agar stabil saat resize/scroll.
+- Kartu kaca utama dan surface berat memakai `isolation: isolate` / `transform: translateZ(0)` untuk menjaga layer kompositor.
+- **Hindari `backdrop-blur` bersarang:** kontainer kaca boleh memiliki satu lapisan blur, tetapi elemen di dalamnya tidak menumpuk blur lagi.
+- Transisi memakai properti spesifik (`background-color`, `border-color`, `color`, `box-shadow`, `opacity`); **jangan memakai `transition-all`**.
+- Pergantian tema background pegunungan hanya mentransisikan `opacity` layer siang/malam. Filter gambar bersifat statis; tidak ada animasi `filter`.
+- Gambar materi tetap memakai `unoptimized` pada `next/image` untuk aset eksternal Supabase; background lokal memakai satu aset yang sama untuk dua layer.
+- Reduced-motion dihormati untuk transisi background dan komponen utama.
+
+### 2.5 Catatan Operasional Supabase Free Tier
+
+- Proyek Supabase Free Tier dapat otomatis **paused** setelah sekitar **7 hari tanpa aktivitas database**.
+- Gejala umum: koneksi melalui connection pooler gagal dengan pesan `tenant/user ... not found`, sehingga API Go tidak dapat mengakses database.
+- Pemulihan: buka dashboard Supabase lalu **Resume project**; setelah aktif kembali, connection string semula dapat digunakan lagi.
+- Pencegahan yang disarankan:
+  - gunakan aplikasi secara rutin agar ada aktivitas database, atau
+  - pasang ping/query ringan terjadwal ke database.
+- Ini adalah catatan operasional, bukan fitur aplikasi; jangan menambahkan kredensial database ke sisi klien untuk keperluan ping.
 
 ---
 
-## 3. Peran Pengguna (*User Roles*) & Hak Akses
+## 3. Peran Pengguna & Hak Akses
 
 ### 3.1 Admin (Tentor / Guru)
-* **Autentikasi:** Login menggunakan `username` dan `password`.
-* **Manajemen Siklus Hidup Akun Siswa:**
-  * Melihat daftar siswa pendaftar baru (`pending`), siswa aktif (`approved`), maupun siswa nonaktif (`suspended`).
-  * Menyetujui (*Accept*) atau menolak (`rejected`) akun siswa baru.
-  * Mengubah status akun siswa aktif menjadi **`suspended`** (misalnya untuk alumni yang sudah lulus atau murid yang berhenti les) sehingga tidak bisa lagi login maupun muncul di *leaderboard* aktif, tanpa menghapus riwayat nilai mereka.
-  * Mengubah `username`, me-reset `password`, serta **mengedit sekolah asal (`school_id`)** siswa apabila siswa salah memilih sekolah saat *onboarding*.
-* **Manajemen Kurikulum (Full CRUD + Auto-Save Draft + Duplikasi Lintas Sekolah):**
-  * Membuat, mengedit, dan menghapus **Folder Sekolah** (Level 1), **Folder Bidang Utama** (Level 2), **Folder Sub-Bidang** (Level 3), dan **Unit Pembelajaran** (Level 4).
-  * Mengelola status materi (**`Draft`** vs **`Published`**) lengkap dengan fitur **Auto-Save Draft** berkala.
-  * **Fitur Duplikat / Salin Lintas Sekolah:** Menyalin Folder Bidang, Sub-Bidang, atau satuan Materi beserta seluruh rumus KaTeX, gambar, petunjuk, kunci jawaban, dan pembahasan dari satu sekolah ke sekolah lain.
-* **Monitoring:** Melihat progres pengerjaan, jumlah percobaan jawab, dan total akumulasi poin seluruh siswa per sekolah/kelas.
+* **Autentikasi:** Login menggunakan `username` dan `password`; token JWT berlaku 7 hari dan status/role dicek ulang ke database pada setiap request.
+* **Manajemen Siswa:**
+  * Melihat daftar siswa dengan tab Semua, Menunggu Approval (`pending`), Aktif (`approved`), dan Suspended (`suspended`).
+  * Menyetujui (`approved`), menolak (`rejected`), atau menangguhkan (`suspended`) akun siswa.
+  * Mengubah sekolah siswa, mengganti username, dan me-reset password melalui modal kredensial.
+  * Siswa `suspended` tidak dapat login maupun muncul di leaderboard aktif tanpa menghapus riwayat belajarnya.
+* **Manajemen Kurikulum (CRUD + Reorder + Auto-Save Draft + Duplikasi Lintas Sekolah):**
+  * Mengelola Folder Sekolah (L1), Bidang Utama (L2), Sub-Bidang (L3), dan Unit Pembelajaran (L4).
+  * Mengatur status `draft`/`published`, urutan, serta menyalin folder/materi lintas sekolah.
+* **Editor Materi:**
+  * Mengelola empat editor Tiptap, kunci jawaban OSN, petunjuk berurutan, gambar, dan rumus LaTeX/KaTeX.
+* **Monitoring:** Dashboard khusus untuk progres pengerjaan, jumlah percobaan, dan agregasi poin siswa **belum diimplementasikan** dan berstatus Backlog. Data `total_points` tersedia di backend, tetapi belum ditampilkan sebagai dashboard monitoring di UI Admin saat ini.
 
 ### 3.2 User (Siswa)
 * **Registrasi & Login:**
-  * Mendaftar mandiri menggunakan `username` dan `password`.
-  * Setelah registrasi, akun berstatus `pending` dan **tidak dapat mengakses materi** sebelum disetujui Admin.
-  * Jika akun diubah statusnya menjadi `suspended` oleh Admin, akses login otomatis ditolak dengan pesan pemberitahuan.
-* **Onboarding & Manajemen Profil:**
-  * Setelah di-*accept* dan login pertama kali, siswa wajib melengkapi profil: **Nama Lengkap**, **Asal Sekolah** (memilih dari daftar Folder Sekolah aktif yang dibuat Admin), **Kelas (`X` atau `XI`)**, dan **Foto Profil (opsional)**.
-  * **Penguncian Sekolah oleh Siswa:** Setelah profil disimpan, siswa terkunci hanya pada **1 sekolah** yang dipilih (tidak dapat melihat materi maupun *leaderboard* sekolah lain). Siswa tidak bisa mengubah sekolahnya sendiri; hanya Admin yang berwenang mengubahnya jika terjadi kesalahan input.
-  * Di halaman profil, siswa hanya dapat mengedit Nama Lengkap, Kelas, dan Foto Profil. Kolom `username`, `password`, dan `Sekolah` terkunci bagi siswa.
-* **Aktivitas Belajar & Kompetisi:**
-  * Mengakses hierarki kurikulum berstatus `Published` sesuai sekolahnya.
-  * Membaca materi, membuka petunjuk (*hints*) secara berurutan, mengerjakan soal isian singkat ala OSN, melihat pembahasan setelah menjawab benar, dan memantau peringkat di **Leaderboard Sekolah**.
+  * Mendaftar mandiri menggunakan `username` dan `password`; akun baru berstatus `pending`.
+  * Tidak dapat mengakses materi sebelum disetujui Admin.
+  * Akun `suspended` ditolak saat login dengan halaman pemberitahuan.
+* **Onboarding & Profil:**
+  * Setelah approved dan login pertama kali (`is_profile_completed = false`), siswa diarahkan ke **`/student/profile`** untuk mengisi Nama Lengkap, Sekolah, Kelas (`X`/`XI`), dan Foto Profil opsional.
+  * Setelah profil disimpan, `school_id` terkunci bagi siswa.
+  * Siswa hanya dapat mengubah Nama Lengkap, Kelas, dan Foto Profil. Username, password, dan sekolah tidak dapat diubah dari halaman profil siswa.
+* **Aktivitas Belajar:**
+  * Mengakses hierarki kurikulum `published` sesuai sekolahnya.
+  * Membaca materi, membuka petunjuk berurutan, mengirim jawaban singkat, melihat pembahasan setelah benar, dan memantau leaderboard sekolah.
 
 ---
 
@@ -95,119 +177,355 @@ Level 1: Folder Sekolah (Contoh: SMA N 1 Demak, SMA N 2 Semarang)
 
 ---
 
-## 5. Spesifikasi Fungsional Mendetail
+## 5. Sistem Desain, Theming & Scoping CSS
 
-### 5.1 Alur Autentikasi, Approval, Onboarding & Suspend
-1. **Registrasi:** Siswa mengisi form `username`, `password`, dan `konfirmasi password`. Sistem menyimpan akun dengan `role = 'student'` dan `status = 'pending'`.
-2. **Penahanan Akses (`pending` / `suspended`):**
-   * Jika status `pending`: *"Akun Anda sedang menunggu persetujuan dari Guru/Tentor."*
-   * Jika status `suspended`: *"Akun Anda sedang dinonaktifkan (Alumni/Nonaktif). Hubungi Guru/Tentor untuk informasi lebih lanjut."*
-3. **Approval Admin:** Admin menekan tombol **Accept** pada tab *Manajemen Siswa*, mengubah status menjadi `approved`.
-4. **Onboarding Profil:** Saat login pertama kali (`is_profile_completed = false`), siswa diarahkan ke `/profile/setup` untuk mengisi **Nama Lengkap**, memilih **Sekolah**, memilih **Kelas (`X` atau `XI`)**, dan **Foto Profil (opsional)**. Setelah disimpan, `school_id` terkunci bagi siswa.
+Seluruh gaya tema berada di `src/app/globals.css` dan di-scope ke kelas area masing-masing agar tidak saling memengaruhi.
 
-### 5.2 Pembuatan Materi, Status Draft/Published & Auto-Save (Admin)
-Pada form pembuatan/edit **Unit Pembelajaran** (Level 4), Admin mengelola komponen berikut:
-1. **Status Publikasi (`Draft` vs `Published`):**
-   * **`Draft`:** Materi hanya terlihat oleh Admin. Siswa tidak dapat melihat maupun mengakses materi berstatus `Draft`.
-   * **`Published`:** Materi siap dipelajari dan muncul pada pohon kurikulum siswa di sekolah terkait.
-2. **Fitur Simpan Draft Otomatis (*Auto-Save Draft*):**
-   * Saat Admin sedang mengetik materi/soal baru atau mengedit materi yang masih berstatus `Draft`, sistem otomatis menyimpan perubahan setiap **10 detik** setelah Admin berhenti mengetik (*debounced auto-save*) ke database dengan status `Draft`.
-   * Indikator status di pojok editor menampilkan waktu simpan terakhir (misal: *"Draft tersimpan otomatis pukul 14:32"*), sehingga Admin bisa menutup browser kapan saja dan melanjutkannya keesokan hari tanpa kehilangan progres penulisan rumus atau gambar.
-3. **Komponen Konten:**
-   * **Judul Materi & Urutan (`order_index`)**.
-   * **Penjelasan Materi (*Tiptap + MathLive + Image*):** Saat disimpan, rumus matematika juga dirender menjadi HTML KaTeX statis agar ringan dimuat di halaman siswa.
-   * **Pertanyaan / Soal Latihan (*Tiptap + MathLive + Image*)**.
-   * **Kunci Jawaban (Format OSN Isian Singkat):** Angka saja (contoh: `42`, `-15`) atau **HURUF KAPITAL TANPA SPASI** (contoh: `YA`, `TIDAK`).
-   * **Daftar Petunjuk (*Sequential Hints*):** Kalimat biasa berurutan dari Petunjuk 1 hingga $N$. Kalkulator *real-time* menampilkan **Total Poin Maksimal** (`1 + jumlah_petunjuk`).
-   * **Pembahasan Cara Pengerjaan (*Tiptap + MathLive + Image*)**.
-4. **Fitur Duplikat / Salin Lintas Sekolah:**
-   * Admin dapat menyalin **Bidang Utama**, **Sub-Bidang**, maupun **Unit Materi** ke sekolah lain (*deep copy*). Materi hasil duplikasi dapat langsung diset ke `Published` atau `Draft` sesuai pilihan Admin saat menyalin.
+### 5.1 Ringkasan Scope & Persistensi
 
-### 5.3 Sistem Penilaian, Petunjuk Berurutan, Cooldown & Snapshot Poin
-* **Aturan Format Jawaban Siswa:**
-  * Input jawaban siswa otomatis menghapus spasi dan mengubah huruf kecil ke **HURUF KAPITAL** (`UPPERCASE`), dilengkapi keterangan: *"Masukkan jawaban akhir berupa angka saja atau huruf kapital tanpa spasi (contoh: 128 atau YA)."*
-* **Jeda Anti-Tebak (*Submission Cooldown* 4 Detik):**
-  * Untuk mencegah siswa menebak-nebak jawaban isian singkat secara membabi buta (seperti spamming `YA` lalu `TIDAK`), setiap kali siswa mengirimkan jawaban yang **Salah**, sistem memberlakukan **jeda (*cooldown*) selama 4 detik** sebelum tombol *Submit* aktif kembali (baik di UI tombol dengan hitung mundur maupun divalidasi di backend Go berdasarkan `last_attempt_at`).
-  * Jumlah percobaan pengiriman jawaban (`attempt_count`) dicatat untuk bahan evaluasi Admin.
-* **Aturan Membuka Petunjuk (Wajib Berurutan):**
-  * Siswa hanya dapat membuka petunjuk secara urut: **Petunjuk 1** $\rightarrow$ **Petunjuk 2** $\rightarrow \dots \rightarrow$ **Petunjuk** $N$.
-  * Status `hints_opened` disimpan permanen di database (`student_progress`).
-* **Perhitungan & *Snapshot* Poin Permanen:**
-  * Rumus poin saat siswa menjawab benar:
-    $$\text{Poin Didapat} = \max\Big(1,\; (1 + N_{\text{total\_petunjuk}}) - N_{\text{petunjuk\_dibuka}}\Big)$$
-  * **Snapshot Nilai (`points_earned`):** Tepat saat siswa menjawab benar pertama kali (`is_solved` berubah menjadi `true`), nilai `points_earned` disimpan sebagai angka tetap di kolom `student_progress.points_earned` dan langsung ditambahkan ke `users.total_points`. Apabila di kemudian hari Admin menambah atau mengurangi jumlah petunjuk pada materi tersebut, skor historis siswa yang sudah menyelesaikan soal **tidak akan berubah atau rusak**.
+| Area | Scope CSS | Atribut `<html>` | Key `localStorage` | Mode Default |
+| :--- | :--- | :--- | :--- | :--- |
+| Siswa | `.student-theme` | `data-student-theme` | `osn-lms-student-theme` | `prefers-color-scheme` |
+| Admin | `.admin-theme` | `data-admin-theme` | `osn-lms-admin-theme` | `prefers-color-scheme` |
+| Auth | `.auth-theme.auth-login` / `.auth-theme.auth-register` | Tidak ada | Tidak ada | `@media (prefers-color-scheme)` |
+| Sidebar Siswa | `.student-theme` | — | `osn-lms:student-sidebar-mode` | `view` |
+| Sidebar Admin | `.admin-theme` | — | `osn-lms-admin-sidebar` | `hide` |
+| Collapse Kurikulum Siswa | `/student/learn` | — | `osn-lms:student-curriculum-collapse:{userId}` | Semua terbuka |
+| Preferensi Auth | — | — | — | Mengikuti sistem |
 
-### 5.4 Antarmuka Halaman Belajar Siswa (*Split-Screen* & *Mobile Tab Switcher*)
-* **Tampilan Desktop ($\ge 1024\text{px}$) — *Split-Screen*:**
-  * **Panel Kiri:** Menampilkan **Penjelasan Materi** (menggunakan renderer **KaTeX statis** yang ringan, blok kode C++, dan gambar dengan fitur klik-*zoom*). Setelah siswa menjawab benar, **Kunci Jawaban Resmi** dan **Pembahasan Cara Pengerjaan** muncul secara otomatis di bagian bawah Panel Kiri.
-  * **Panel Kanan:** Menampilkan indikator **Potensi Poin**, **Soal Latihan**, daftar tombol **Petunjuk Berurutan**, kolom jawaban OSN, tombol **Submit** (dengan hitung mundur *cooldown* 4 detik jika salah), serta tombol navigasi **`< Prev`** dan **`Next >`**.
-* **Tampilan Mobile / Tablet ($< 1024\text{px}$) — *Sticky Tab Switcher*:**
-  * Agar konten dan rumus matematika tetap nyaman dibaca di layar smartphone, antarmuka otomatis berubah menjadi dua tab menempel (*sticky*) di bagian atas layar: **`[ 📖 Materi & Pembahasan ]`** dan **`[ ✍️ Soal & Jawab ]`** (disertai badge indikator status selesai/poin).
-* **Navigasi Bebas & *Background Prefetching*:**
-  * Siswa bebas menekan tombol **`< Prev`** atau **`Next >`** kapan saja meskipun belum menjawab soal pada materi aktif.
-  * Frontend melakukan *prefetch* data materi `Next` dan `Prev` di latar belakang saat siswa sedang membaca materi saat ini sehingga perpindahan antar materi berlangsung instan.
+Key lain: token autentikasi disimpan di `localStorage` dengan key `osn_lms_token`.
 
-### 5.5 Papan Peringkat (*Leaderboard*) per Sekolah
-* **Isolasi Lingkup Sekolah & Status Aktif:** Hanya menampilkan siswa yang berada pada **`school_id` yang sama**, berstatus **`approved`** (siswa `suspended` otomatis disembunyikan dari papan peringkat aktif), dan sudah melengkapi profil (`is_profile_completed = true`).
-* **Aturan Pengurutan (*Tie-Breaker*):**
-  1. **`total_points` tertinggi ke terendah (`DESC`)**.
-  2. Jika memiliki jumlah poin yang sama, diurutkan berdasarkan **urutan abjad `username` dari A ke Z (`ASC`)**.
+### 5.2 Student Theme — Midnight Indigo / Soft Lavender Glass
 
-### 5.6 Upload & Kompresi Gambar Client-Side
-* Mendukung klik tombol upload, *Drag-and-Drop*, dan *Paste* langsung (`Ctrl+V` / `Cmd+V`) di editor Tiptap Admin.
-* Seluruh gambar dikompresi otomatis di browser menggunakan `browser-image-compression` sebelum dikirim ke backend Go:
-  * **Foto Profil (`avatar`):** Maksimal `150 KB`, dimensi maksimal `400px`, format `image/webp`.
-  * **Gambar Materi/Soal/Pembahasan (`lesson`):** Maksimal `400 KB`, dimensi maksimal `1440px`, format `image/webp`.
+- **Scope:** `.student-theme`, dengan atribut `<html>` `data-student-theme="dark"` atau `"light"`.
+- **Dark Glassmorphism (Midnight Indigo):** permukaan gelap semi-transparan, aksen ungu, emerald/amber sebagai warna semantik, bayangan kaca lembut.
+- **Light (Soft Lavender Glass):** permukaan putih/lavender lembut, teks slate gelap, border ungu tipis.
+- **Inisialisasi anti-FOUC:** skrip inline di `<head>` membaca `localStorage`; jika kosong atau tidak valid, memilih `prefers-color-scheme`; jika terjadi error, fallback ke `dark`.
+- **Toggle:** tombol di footer sidebar siswa mengganti mode dan menyimpan key `osn-lms-student-theme`; perubahan mengikuti preferensi sistem hanya selama pengguna belum memilih manual.
+- **Scoping:** aturan siswa tidak aktif di `/admin/*`, `/login`, `/register`, maupun halaman non-siswa lain.
+- **Helper semantik:** kelas seperti `student-glass`, `student-glass-soft`, `student-glass-inset`, `student-badge-*`, `student-podium-*`, dan token `--student-*`.
+
+### 5.3 Admin Theme — Glassmorphism + Aksen Neon Lembut
+
+- **Scope:** `.admin-theme` pada layout Admin, dengan atribut `data-admin-theme`.
+- **Dark/Light:** keduanya memakai permukaan kaca dan aksen neon lembut; default mengikuti `prefers-color-scheme`.
+- **Anti-FOUC:** skrip inline di `<head>` membaca `osn-lms-admin-theme`; fallback error ke `light`.
+- **Persistensi terpisah:** tema Admin tidak memengaruhi tema Siswa.
+- **Sidebar:** preferensi mode disimpan di `osn-lms-admin-sidebar` dengan nilai `collapsed`/`expanded`, default `collapsed` (Hide). Pada `/admin/lessons/[id]/edit`, sidebar tampil collapsed otomatis tanpa menimpa preferensi manual halaman lain.
+- **Aksen kolom kurikulum:** Sekolah = Violet, Bidang Utama = Indigo/Blue, Sub-Bidang = Cyan, Daftar Materi = Emerald.
+- **Stage editor:** gambar/rumus di dalam `.tiptap-content` memiliki aturan khusus Dark Mode, termasuk pengecualian `img.ProseMirror-separator` dan `ProseMirror-trailingBreak` dari alas putih gambar.
+- **MathLive:** variabel warna `math-field` dan keyboard yang dipasang di `<body>` di-scope melalui atribut `<html>` agar kontras di kedua tema.
+
+### 5.4 Auth Theme — Otomatis Mengikuti Sistem
+
+- **Scope:** `.auth-theme`, dengan varian `.auth-login` dan `.auth-register` melalui komponen `AuthGlassShell`.
+- **Halaman yang memakai:** `/login` (aksen **Violet–Indigo**) dan `/register` (aksen **Indigo–Cyan**).
+- **Tidak ada tombol toggle**, tidak menulis ke `localStorage`, dan tidak memakai gambar pegunungan. Latar berupa *ambient radial glow* dekoratif dengan `fixed inset-0 -z-10`.
+- **Mode:** mengikuti `@media (prefers-color-scheme)` sepenuhnya lewat CSS, termasuk `color-scheme`.
+- **Autofill Chromium:** input `:-webkit-autofill` diberi inset box-shadow sesuai token `--auth-autofill-bg` agar tidak muncul kotak putih/kuning yang merusak Dark Mode.
+- **Native select:** `<select class="ui-input">` dan `<option>` diberi warna latar/teks sesuai mode; `color-scheme: inherit` diterapkan.
+- **Status halaman lain:**
+  - `/pending` dan `/suspended` **belum** memakai `.auth-theme`; keduanya masih memakai `AuthShell` lama dengan latar terang dan tidak memiliki Dark Mode. Status: **Outside Scope / Legacy**.
+
+### 5.5 Background Pegunungan Dinamis
+
+- Aset tunggal: **`/images/mountain-bg.webp`**, ukuran aktual **31.238 byte** (±30,5 KB).
+- **Pendekatan satu gambar, dua layer:**
+  - Layer siang dan malam memakai file yang sama sehingga browser hanya mengunduh satu aset.
+  - Tema hanya mentransisikan `opacity` layer; filter `brightness`/`contrast`/`saturate` bersifat statis.
+  - Scrim overlay siang/malam menjaga kontras teks; malam memiliki bintang dekoratif.
+- **Area Siswa:** background dipasang di `/student/layout.tsx`; route `/student/learn/[lessonId]` mendapat scrim tambahan melalui `:has([data-lesson-room])`.
+- **Area Admin:** `AdminBackground` memakai aset yang sama; route `/admin/lessons/[id]/edit` mendapat scrim tambahan melalui kelas `is-active` pada `admin-bg-edit-scrim`.
 
 ---
 
-## 6. Spesifikasi Keamanan & Optimasi Performa
+## 6. Spesifikasi Fungsional Halaman & Fitur
 
-1. **Proteksi Kunci Jawaban & Materi Draft:**
-   * Siswa tidak dapat mengakses materi berstatus `Draft` meskipun mengetahui UUID materinya.
-   * Endpoint `GET /api/lessons/:id` untuk siswa tidak mengirimkan `correct_answer` dan `explanation_content` selama `is_solved = false`.
-2. **Endpoint Navigasi Menu Super Ringan:**
-   * Endpoint `GET /api/curriculum` hanya mengembalikan metadata ringan (`id`, `title`, `order_index`, `is_solved`) khusus untuk materi `Published` di sekolah siswa. Konten HTML/JSON materi hanya diambil saat materi dibuka atau di-*prefetch*.
-3. **Validasi Cooldown & Urutan Petunjuk di Server:**
-   * Backend Go mengecek selisih `NOW() - last_attempt_at >= 4 seconds` sebelum memproses jawaban baru, serta memvalidasi `hint_order == hints_opened + 1`.
-4. **Isolasi Akses Sekolah & Status Akun:**
-   * Middleware autentikasi Go memverifikasi bahwa akun siswa masih berstatus `approved` (bukan `suspended`) dan membatasi seluruh *query* kurikulum serta *leaderboard* berdasarkan `school_id` milik siswa.
+### 6.1 Alur Autentikasi, Approval, Onboarding & Suspend
+
+1. **Registrasi:** siswa mengisi `username`, `password`, dan konfirmasi password. Akun disimpan dengan `role = 'student'`, `status = 'pending'`.
+2. **Penahanan Akses:**
+   - `pending`: diarahkan ke `/pending` dengan pesan menunggu persetujuan Guru/Tentor.
+   - `suspended`: diarahkan ke `/suspended` dengan pesan akun dinonaktifkan.
+   - `rejected`: tidak dapat login.
+3. **Approval Admin:** Admin menyetujui akun melalui `/admin/students`; status berubah menjadi `approved`.
+4. **Onboarding Profil:** siswa approved dengan `is_profile_completed = false` diarahkan ke **`/student/profile`** untuk mengisi Nama Lengkap, Sekolah, Kelas (`X`/`XI`), dan Foto Profil opsional. Setelah disimpan, sekolah terkunci bagi siswa.
+5. **Login & Sesi:** frontend menyimpan token di `localStorage` (`osn_lms_token`). Backend memverifikasi JWT lalu membaca ulang user dari database pada setiap request sehingga perubahan status/role berlaku segera, tanpa menunggu token kedaluwarsa.
+
+### 6.2 Layout Siswa (`/student/*`)
+
+**Status: Implemented**
+
+- Tema siswa memakai `.student-theme` dan background pegunungan dari layout.
+- **Sidebar vertikal sticky** di desktop dan **drawer overlay** di mobile (`< md`).
+- **Dua mode sidebar:**
+  - **Hide:** hanya ikon, dengan tooltip/aria-label.
+  - **View:** ikon dan teks.
+- State mode disimpan di `localStorage` key `osn-lms:student-sidebar-mode`.
+- Header desktop berisi nama/sekolah/poin lama sudah dihapus; navigasi utama berada di sidebar.
+- Footer sidebar memiliki **3 tombol berurutan:**
+  1. **Dark/Light** (toggle tema).
+  2. **Hide/View** (toggle mode sidebar).
+  3. **Keluar** (logout).
+- Di mobile, drawer menampilkan navigasi dan kontrol yang sama dengan tata letak ringkas; menutup drawer mengembalikan fokus ke halaman.
+- Tidak ada `backdrop-blur` berlapis pada item di dalam kartu kaca.
+
+### 6.3 Halaman Belajar Siswa (`/student/learn`)
+
+**Status: Implemented**
+
+- **Hero card** berisi sapaan **`Selamat Datang, {username}`** dan kutipan Nikola Tesla.
+- **Nested card Progres Materi** di sisi kanan hero, menggantikan header teks lama; menampilkan ringkasan progres belajar.
+- **Pohon kurikulum dua level independen:**
+  - Level **Bidang** dan **Sub-Bidang** dapat dibuka/tutup sendiri-sendiri.
+  - Animasi collapse memakai CSS `grid-template-rows` (bukan tinggi tetap) dan transisi properti spesifik.
+  - Tombol **Buka Semua** dan **Tutup Semua** tersedia.
+  - Saat kelompok tertutup, ringkasan progres tetap tampil.
+  - State collapse disimpan per user di `localStorage` key `osn-lms:student-curriculum-collapse:{userId}`.
+- Navigasi materi mengikuti hierarki `published` untuk sekolah siswa; materi draft tidak muncul.
+- Materi berikutnya/sebelumnya di-prefetch melalui TanStack Query.
+
+### 6.4 Ruang Belajar (`/student/learn/[lessonId]`)
+
+**Status: Implemented**
+
+- **Desktop (`>= 1024px`) — split-screen:**
+  - Panel kiri: **Penjelasan Materi** dengan KaTeX statis, blok kode gelap, tabel yang dapat di-scroll horizontal, serta gambar dengan alas terang pada Dark Mode.
+  - Setelah jawaban benar, **Kunci Jawaban Resmi** dan **Pembahasan Cara Pengerjaan** muncul di panel kiri.
+  - Panel kanan: potensi poin, soal, petunjuk berurutan, input jawaban, tombol Submit, dan navigasi Prev/Next.
+- **Mobile/tablet (`< 1024px`) — sticky tab switcher:**
+  - Tab menempel di atas dengan label **`[Materi]`** dan **`[Soal & Jawab]`**.
+  - Perpindahan tab mempertahankan state jawaban/petunjuk.
+- **Keterbacaan konten:**
+  - Rumus KaTeX statis, blok kode berlatar gelap, tabel dengan wrapper `overflow-x-auto`.
+  - Gambar diagram diberi alas terang agar kontras di Dark Mode; `img.ProseMirror-separator` dikecualikan.
+  - Klik gambar membuka **Lightbox/Zoom**; tombol tutup dan keyboard didukung.
+- **Interaksi jawaban:**
+  - Input dinormalisasi menjadi kapital tanpa spasi.
+  - Jawaban salah memicu cooldown **5 detik**; sisa waktu dikirim backend dan ditampilkan di UI.
+  - Petunjuk wajib dibuka berurutan.
+- **Navigasi:** tombol Prev/Next bebas digunakan; data tetangga di-prefetch. Cooldown dan validasi tetap ditegakkan di server.
+
+### 6.5 Leaderboard Sekolah (`/student/leaderboard`)
+
+**Status: Implemented** — redesign sudah dieksekusi di `leaderboard-client.tsx` dan token terkait di `globals.css`.
+
+- **Sumber data:** `GET /api/student/leaderboard`; urutan dan tie-breaker mengikuti backend. Frontend tidak menghitung ulang peringkat dan tidak menampilkan indikator naik/turun.
+- **Pemisahan data:** setelah salinan array diurutkan berdasarkan `rank`, `topThree = entries.slice(0, 3)` untuk podium dan `others = entries.slice(3)` untuk tabel.
+- **Header halaman:**
+  - Hanya judul **`Leaderboard Sekolah`**; label atas dan paragraf deskripsi sekolah sudah dihapus.
+  - Kartu ringkas **`PERINGKATMU`** tetap ada di kanan judul dan tersusun vertikal rapi di mobile, menampilkan peringkat dan total poin user aktif.
+- **Podium lingkaran terbuka `2–1–3`:**
+  - Dirender langsung di atas background pegunungan tanpa kartu/pembungkus kaca.
+  - Formasi horizontal `2 (kiri) – 1 (tengah) – 3 (kanan)` di semua ukuran layar, dengan avatar tengah paling besar dan lebih tinggi.
+  - Peringkat 1 memakai ring emas/amber, ikon `Crown` di atas lingkaran, dan glow statis.
+  - Peringkat 2 memakai ring perak/cyan-indigo; peringkat 3 memakai ring perunggu/amber-oranye.
+  - Lencana angka kecil berbentuk lingkaran menempel di tepi bawah avatar dan memakai `entry.rank` asli (aman untuk tie).
+  - Avatar tanpa foto menampilkan inisial user.
+  - Info di bawah avatar: `@username`, badge **`Kamu`** untuk user login, `Kelas {kelas}`, dan pill poin bertrofi. Nama lengkap tidak ditampilkan.
+  - Teks memakai token kontras dan shadow terkontrol untuk Dark/Light Mode di atas background.
+  - Bila slot kosong (siswa < 3), tampil lingkaran placeholder `border-dashed`, ikon user redup, lencana angka, dan teks **`Belum ada`** tanpa aksi.
+- **Tabel peringkat mulai `#4`:**
+  - Kartu kaca terpisah memakai `.student-glass` dengan `isolation: isolate` dan `transform: translateZ(0)`, tanpa blur bersarang.
+  - Tidak ada bar header “Peringkat Lengkap”, jumlah siswa, atau badge “Urut peringkat”; tabel langsung dimulai dengan header kolom.
+  - Hanya lima kolom: **PERINGKAT**, **FOTO PROFIL**, **USERNAME**, **KELAS**, **TOTAL POIN**.
+  - Pembungkus `overflow-x-auto` untuk layar mobile.
+  - Baris user aktif mendapat badge **`Kamu`** dan highlight lembut.
+  - Jika kosong, kontainer dan header kolom tetap tampil dengan pesan **`Belum ada siswa di peringkat #4 ke bawah`**.
+- **Kartu aturan:** **`Aturan Sistem Poin & Tie-Breaker`** tetap berada di bagian bawah.
+- **Tie-breaker:** `total_points DESC`, lalu `username ASC`; aturan lengkap ditampilkan di kartu aturan.
+
+### 6.6 Profil Siswa (`/student/profile`)
+
+**Status: Implemented**
+
+- Route yang sama menangani onboarding awal dan edit profil setelah profil lengkap.
+- Field:
+  - Nama Lengkap (dapat diedit).
+  - Kelas `X`/`XI` (dapat diedit).
+  - Sekolah (wajib saat onboarding; terkunci permanen setelah profil lengkap).
+  - Username, password, dan sekolah tidak dapat diubah siswa setelah terkunci; perubahan diajukan ke Admin.
+  - Foto Profil opsional dengan kompresi `.webp` sebelum upload.
+- Tampilan mengikuti tema siswa (Dark/Light), kartu kaca, tombol aksi, dan pesan error/sukses.
+- Upload avatar memakai batas 150 KB dan sisi terpanjang 400 px.
+
+### 6.7 Layout Admin (`/admin/*`)
+
+**Status: Implemented**
+
+- Scope `.admin-theme`, background pegunungan, dan sidebar vertikal sticky yang dapat diciutkan.
+- **Default mode:** Hide (ikon saja).
+- **Mode View:** ikon + teks; state disimpan di `osn-lms-admin-sidebar`.
+- **Pengecualian editor:** `/admin/lessons/[id]/edit` otomatis menampilkan sidebar mode ciut tanpa menimpa preferensi manual halaman lain.
+- **Drawer mobile:** minimalis, overlay, dan menampilkan navigasi yang sama.
+- Header desktop dikosongkan; informasi navigasi berada di sidebar.
+- Footer sidebar memiliki **3 tombol berurutan:** **Dark/Light → Hide/View → Keluar**.
+
+### 6.8 Manajemen Kurikulum Admin (`/admin/curriculum`)
+
+**Status: Implemented**
+
+- **Hero card khusus halaman ini:** label **`MANAJEMEN MATERI`** dan sapaan **`Selamat Datang`**.
+- **Nested card Cuaca Hari Ini:**
+  - Menggunakan **Open-Meteo API gratis tanpa API key**.
+  - Menampilkan ikon, suhu, dan kondisi cuaca.
+  - Mendeteksi lokasi browser melalui geolocation; jika ditolak/tidak tersedia memakai **Semarang** sebagai fallback.
+  - Cache cuaca disimpan di `sessionStorage`; kegagalan storage diabaikan tanpa menghentikan tampilan.
+- **Nested card tanggal:** menampilkan Hari, Tanggal, Bulan, dan Tahun dengan format Indonesia (`id-ID`).
+- **Empat kolom kurikulum** dengan aksen neon berbeda:
+  1. **Sekolah** — Violet.
+  2. **Bidang Utama** — Indigo/Blue.
+  3. **Sub-Bidang** — Cyan.
+  4. **Daftar Materi** — Emerald.
+- Tiap level mendukung CRUD, reorder, dan modal duplikasi lintas sekolah; status materi Draft/Published ditampilkan di kolom materi.
+- Aksi hapus/duplikasi memakai modal konfirmasi, bukan `window.confirm`.
+
+### 6.9 Manajemen Siswa Admin (`/admin/students`)
+
+**Status: Implemented**
+
+- Tema kaca/neon Admin, tabel responsif, dan modal.
+- Tab filter: **Semua**, **Menunggu Approval**, **Aktif**, **Suspended**.
+- Kolom identitas siswa, username, kelas, sekolah, dan status dengan badge berwarna.
+- Aksi:
+  - Approve siswa `pending`.
+  - Suspend siswa `approved` (dan aktifkan kembali jika diperlukan).
+  - Ganti sekolah melalui modal.
+  - Reset kredensial/username melalui modal.
+- Belum ada tampilan khusus monitoring progres, jumlah percobaan, atau total poin per siswa di halaman ini (Backlog).
+
+### 6.10 Editor Materi Admin (`/admin/lessons/[id]/edit`)
+
+**Status: Implemented**
+
+- Empat editor Tiptap:
+  1. **Penjelasan Materi**
+  2. **Soal Latihan**
+  3. **Pembahasan Cara Pengerjaan**
+  4. **Petunjuk Pengerjaan** (daftar petunjuk berurutan)
+- **MathLive dinamis** hanya untuk menyusun rumus di Admin; hasilnya dirender menjadi HTML KaTeX statis saat disimpan.
+- **Auto-Convert LaTeX on Paste (`Ctrl+V` / `Cmd+V`):**
+  - Mendeteksi delimiter `$$...$$`, `\[...\]`, `\(...\)`, dan `$...$` yang ketat.
+  - Mengekstrak LaTeX dari HTML KaTeX `<annotation encoding="application/x-tex">`.
+  - Melewati blok kode, `<code>`, `pre`, elemen MathLive/KaTeX yang sudah ada, dan node non-teks.
+  - Memvalidasi dengan `katex.renderToString(..., { throwOnError: true })`; ekspresi gagal dikembalikan aman sebagai teks tanpa merusak konten.
+  - Mempertahankan format HTML lain dan paste gambar screenshot.
+  - Mendukung undo `Ctrl+Z`.
+  - Menampilkan notifikasi jumlah rumus LaTeX yang dikonversi.
+- **Auto-save draft:**
+  - Debounce **3 detik** setelah Admin berhenti mengetik.
+  - Hanya berlaku untuk materi berstatus `draft`; materi `published` disimpan manual untuk menghindari perubahan tak sengaja.
+  - Memanggil `PATCH /api/admin/lessons/{id}/autosave` dan menampilkan status simpan/error.
+- **Konten & tampilan:**
+  - Kunci Jawaban OSN isian singkat, gambar via upload/drag/paste dengan kompresi, tabel, dan blok kode.
+  - Dark Mode memberi alas putih pada gambar di `.tiptap-content`, dengan pengecualian `img.ProseMirror-separator` dan `ProseMirror-trailingBreak`.
+  - Toolbar sticky dan panel **Kunci Jawaban** memakai offset sticky yang disesuaikan agar tidak tertutup header/elemen sticky lain.
+- **Upload gambar materi:** kompresi `.webp` maksimal 400 KB, sisi terpanjang 1440 px; hasil diunggah ke bucket `lesson-assets`.
+
+### 6.11 Upload & Kompresi Gambar Client-Side
+
+**Status: Implemented**
+
+- Mendukung klik tombol upload, drag-and-drop, dan paste di editor Admin.
+- Preset kompresi di `src/utils/compressImage.ts`:
+  - **Avatar:** maksimal 150 KB, sisi terpanjang 400 px, `.webp`.
+  - **Materi/soal/pembahasan:** maksimal 400 KB, sisi terpanjang 1440 px, `.webp`.
+- Worker library kompresi tersedia di `/js/browser-image-compression.js`.
+- Frontend selalu mengirim hasil kompresi berformat `.webp`. Backend `POST /api/upload` menerima gambar `webp`, `jpeg`, `png`, atau `gif` dengan batas payload 1 MB dan memilih bucket berdasarkan input.
+
+### 6.12 Area Publik & Auth (`/login`, `/register`, `/pending`, `/suspended`)
+
+| Route | Komponen | Tema | Status |
+| :--- | :--- | :--- | :--- |
+| `/login` | `AuthGlassShell` varian `login` | `.auth-theme.auth-login`, Violet–Indigo, mengikuti sistem | **Implemented** |
+| `/register` | `AuthGlassShell` varian `register` | `.auth-theme.auth-register`, Indigo–Cyan, mengikuti sistem | **Implemented** |
+| `/pending` | `AuthShell` lama | Latar terang `bg-slate-50`, tanpa Dark Mode | **Outside Scope / Legacy** |
+| `/suspended` | `AuthShell` lama | Latar terang `bg-slate-50`, tanpa Dark Mode | **Outside Scope / Legacy** |
+
+- `/pending` dan `/suspended` tetap menampilkan pesan status dan tautan keluar/login, tetapi belum dimigrasikan ke `.auth-theme`.
+- Migrasi keduanya ke `.auth-theme` dicatat sebagai backlog, bukan bagian dari implementasi saat ini.
 
 ---
 
-## 7. Rancangan Skema Database (PostgreSQL / Supabase)
+## 7. Aturan Bisnis, Penilaian & Keamanan
+
+### 7.1 Format Jawaban
+- Input jawaban menghapus spasi dan mengubah huruf menjadi kapital (`UPPERCASE`).
+- Format jawaban: angka (contoh `128`, `-15`) atau huruf kapital tanpa spasi (contoh `YA`, `TIDAK`).
+
+### 7.2 Cooldown Anti-Tebak
+- Jawaban **salah** memicu cooldown **5 detik** sebelum submit berikutnya.
+- Backend menyimpan `last_wrong_attempt_at` dan memvalidasi sisa waktu; frontend menampilkan hitung mundur.
+- `attempt_count` dicatat setiap percobaan salah.
+- Jawaban benar tidak memicu cooldown.
+
+### 7.3 Petunjuk Berurutan
+- Siswa hanya dapat membuka petunjuk berikutnya (`hints_opened + 1`).
+- Status `hints_opened` disimpan permanen di `student_progress`; membuka petunjuk mengurangi poin yang masih bisa diperoleh.
+
+### 7.4 Perhitungan & Snapshot Poin
+- Rumus poin saat benar:
+
+  $$\text{Poin Didapat} = \max\Big(1,\; (1 + N_{\text{total\_petunjuk}}) - N_{\text{petunjuk\_dibuka}}\Big)$$
+
+- Saat pertama kali benar, `points_earned` disimpan permanen di `student_progress` dan ditambahkan secara atomik ke `users.total_points`.
+- Perubahan jumlah petunjuk di kemudian hari tidak mengubah poin siswa yang sudah selesai.
+- Materi hanya dapat memicu poin sekali; submit ulang setelah selesai tidak menambah poin.
+
+### 7.5 Leaderboard & Tie-Breaker
+- Hanya siswa dengan `school_id` sama, `status = approved`, `role = student`, dan `is_profile_completed = true`.
+- Urutan: `total_points DESC`, lalu `username ASC`.
+- Backend mengembalikan `rank`; frontend memakai rank tersebut apa adanya.
+- Tidak ada riwayat peringkat, sehingga indikator naik/turun tidak ditampilkan.
+
+### 7.6 Keamanan API & Isolasi Akses
+- Setiap request terproteksi memverifikasi Bearer JWT dan membaca ulang user dari database; status `pending`/`rejected`/`suspended` langsung diblokir.
+- RBAC ditegakkan dengan `RequireRole("student")` dan `RequireRole("admin")`.
+- Materi `draft` tidak dapat diakses siswa.
+- `correct_answer` dan pembahasan tidak dikirim sebelum siswa menyelesaikan materi.
+- Query kurikulum, lesson, dan leaderboard dibatasi `school_id` siswa.
+- Cooldown dan urutan petunjuk divalidasi di server, bukan hanya UI.
+- RLS aktif tanpa policy publik; backend memakai service role dan menjadi satu-satunya jalur akses data.
+- `SUPABASE_SERVICE_ROLE_KEY` dan `JWT_SECRET` hanya berada di environment server.
+
+---
+
+## 8. Rancangan Skema Database (PostgreSQL / Supabase)
+
+Skema aktual merupakan gabungan tiga migrasi: `001_init.sql`, `002_curriculum.sql`, dan `003_sync_total_points.sql`.
+
+### 8.1 Tabel Utama
 
 ```sql
--- 1. Level 1: Folder Sekolah
+-- Level 1: sekolah
 CREATE TABLE schools (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(150) NOT NULL,
     description TEXT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    order_index INT NOT NULL DEFAULT 0
 );
 
--- 2. Tabel Pengguna (Admin & Siswa)
+-- Pengguna admin & siswa
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    username VARCHAR(50) UNIQUE NOT NULL,
+    username VARCHAR(50) NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     role VARCHAR(10) NOT NULL CHECK (role IN ('admin', 'student')),
-    status VARCHAR(15) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'suspended')),
+    status VARCHAR(15) NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'approved', 'rejected', 'suspended')),
     school_id UUID NULL REFERENCES schools(id) ON DELETE SET NULL,
     full_name VARCHAR(120) NULL,
-    grade VARCHAR(5) NULL CHECK (grade IN ('X', 'XI')),
+    class VARCHAR(5) NULL CHECK (class IN ('X', 'XI')),
     avatar_url TEXT NULL,
     is_profile_completed BOOLEAN NOT NULL DEFAULT FALSE,
-    total_points INT NOT NULL DEFAULT 0,
+    total_points INT NOT NULL DEFAULT 0 CHECK (total_points >= 0),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Indeks untuk mempercepat query Leaderboard per sekolah (hanya siswa approved)
-CREATE INDEX idx_users_leaderboard ON users (school_id, total_points DESC, username ASC)
-WHERE role = 'student' AND status = 'approved' AND is_profile_completed = TRUE;
-
--- 3. Level 2: Folder Bidang Utama
+-- Level 2: bidang utama
 CREATE TABLE categories (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     school_id UUID NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
@@ -216,7 +534,7 @@ CREATE TABLE categories (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 4. Level 3: Folder Sub-Bidang
+-- Level 3: sub-bidang
 CREATE TABLE subcategories (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     category_id UUID NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
@@ -225,92 +543,170 @@ CREATE TABLE subcategories (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- 5. Level 4: Materi & Soal Latihan (Mendukung Draft/Published & Auto-Save)
+-- Level 4: materi & soal
 CREATE TABLE lessons (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     subcategory_id UUID NOT NULL REFERENCES subcategories(id) ON DELETE CASCADE,
     title VARCHAR(200) NOT NULL DEFAULT 'Materi Baru (Draft)',
-    status VARCHAR(15) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
+    status VARCHAR(15) NOT NULL DEFAULT 'draft'
+        CHECK (status IN ('draft', 'published')),
     order_index INT NOT NULL DEFAULT 0,
-    material_content JSONB NOT NULL DEFAULT '{}'::jsonb,
-    material_html_rendered TEXT NULL,     -- Hasil render KaTeX statis agar load cepat di siswa
-    question_content JSONB NOT NULL DEFAULT '{}'::jsonb,
-    question_html_rendered TEXT NULL,     -- Hasil render KaTeX statis untuk soal
-    correct_answer VARCHAR(100) NOT NULL DEFAULT '',
-    explanation_content JSONB NOT NULL DEFAULT '{}'::jsonb,
-    explanation_html_rendered TEXT NULL,  -- Hasil render KaTeX statis untuk pembahasan
+    content_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+    content_html TEXT NULL,
+    problem_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+    problem_html TEXT NULL,
+    answer_key VARCHAR(100) NOT NULL DEFAULT '',
+    explanation_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+    explanation_html TEXT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Indeks untuk mempercepat query kurikulum Published siswa
-CREATE INDEX idx_lessons_published ON lessons (subcategory_id, order_index ASC)
-WHERE status = 'published';
-
--- 6. Daftar Petunjuk Berurutan (Sequential Hints) per Materi
+-- Petunjuk berurutan
 CREATE TABLE lesson_hints (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     lesson_id UUID NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
-    hint_order INT NOT NULL, -- 1, 2, 3, ...
+    hint_order INT NOT NULL CHECK (hint_order >= 1),
     hint_text TEXT NOT NULL,
-    UNIQUE(lesson_id, hint_order)
+    UNIQUE (lesson_id, hint_order)
 );
 
--- 7. Progres Belajar, Cooldown & Snapshot Poin Siswa per Materi
+-- Progres, cooldown, dan snapshot poin siswa
 CREATE TABLE student_progress (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     lesson_id UUID NOT NULL REFERENCES lessons(id) ON DELETE CASCADE,
-    hints_opened INT NOT NULL DEFAULT 0,
-    attempt_count INT NOT NULL DEFAULT 0,
-    last_attempt_at TIMESTAMPTZ NULL,      -- Untuk validasi jeda cooldown 4 detik
+    hints_opened INT NOT NULL DEFAULT 0 CHECK (hints_opened >= 0),
+    attempt_count INT NOT NULL DEFAULT 0 CHECK (attempt_count >= 0),
+    last_wrong_attempt_at TIMESTAMPTZ NULL,
     is_solved BOOLEAN NOT NULL DEFAULT FALSE,
-    points_earned INT NOT NULL DEFAULT 0, -- Snapshot poin permanen saat berhasil menjawab
+    points_earned INT NOT NULL DEFAULT 0 CHECK (points_earned >= 0),
     solved_at TIMESTAMPTZ NULL,
-    UNIQUE(user_id, lesson_id)
+    UNIQUE (user_id, lesson_id)
 );
 ```
 
----
+### 8.2 Indeks, Trigger, dan Keamanan
 
-## 8. Daftar Endpoint API Backend (Go)
-
-### 8.1 Autentikasi, Onboarding & Profil
-* `POST /api/auth/register` — Registrasi akun siswa baru (`username`, `password`, default status `pending`).
-* `POST /api/auth/login` — Login Admin & Siswa (memblokir status `pending`, `rejected`, dan `suspended`).
-* `GET /api/schools/public` — Mengambil daftar nama sekolah aktif untuk pilihan dropdown saat *onboarding* profil.
-* `GET /api/me` — Mengambil data pengguna aktif, detail sekolah, dan total poin.
-* `POST /api/me/setup-profile` — Melengkapi profil pertama kali (Nama Lengkap, pilihan `school_id`, Kelas `X`/`XI`, dan Foto Profil opsional).
-* `PUT /api/me/profile` — Mengedit Nama Lengkap, Kelas (`X`/`XI`), dan URL Foto Profil siswa (`school_id`, `username`, dan `password` terkunci bagi siswa).
-
-### 8.2 Manajemen Siswa oleh Admin
-* `GET /api/admin/students?status=pending|approved|suspended` — Melihat daftar siswa berdasarkan status dan sekolahnya.
-* `PATCH /api/admin/students/:id/status` — Mengubah status siswa (`approved`, `rejected`, atau `suspended` untuk alumni/nonaktif).
-* `PATCH /api/admin/students/:id/account` — Mengubah `username`, me-reset `password`, atau mengedit sekolah asal (`school_id`) siswa.
-
-### 8.3 Manajemen Kurikulum, Auto-Save Draft & Duplikasi (Admin)
-* `GET / POST / PUT / DELETE /api/admin/schools` — Kelola Folder Sekolah.
-* `GET / POST / PUT / DELETE /api/admin/categories` — Kelola Folder Bidang Utama.
-* `GET / POST / PUT / DELETE /api/admin/subcategories` — Kelola Folder Sub-Bidang.
-* `GET / POST / PUT / DELETE /api/admin/lessons` — Kelola Materi (mendukung status `draft`/`published` serta menyimpan hasil render HTML KaTeX statis).
-* `PATCH /api/admin/lessons/:id/autosave` — Endpoint ringan khusus penyimpanan otomatis (`auto-save`) draft materi secara berkala saat Admin mengetik.
-* `POST /api/admin/duplicate` — Menyalin (*deep copy*) Bidang, Sub-Bidang, atau Materi dari satu sekolah ke sekolah tujuan.
-
-### 8.4 Pembelajaran Siswa & Leaderboard
-* `GET /api/curriculum` — Endpoint super ringan untuk pohon direktori (Bidang $\rightarrow$ Sub-Bidang $\rightarrow$ Daftar Materi `published` + status `is_solved`) sesuai `school_id` siswa.
-* `GET /api/lessons/:id` — Mengambil detail materi (HTML KaTeX statis), soal, petunjuk yang sudah terbuka, jumlah total petunjuk, sisa waktu *cooldown* (jika ada), serta ID materi `prev` dan `next` untuk *prefetching*.
-* `POST /api/lessons/:id/unlock-hint` — Membuka petunjuk berikutnya secara berurutan (`hints_opened + 1`).
-* `POST /api/lessons/:id/submit` — Mengecek jeda *cooldown* 4 detik, menormalisasi jawaban (hapus spasi + `UPPERCASE`), memvalidasi jawaban, menyimpan *snapshot* `points_earned` jika benar, serta mengembalikan `correct_answer` dan `explanation_html_rendered`.
-* `GET /api/leaderboard` — Mengambil daftar peringkat siswa aktif (`approved`) pada `school_id` yang sama, diurutkan berdasarkan `total_points DESC, username ASC`.
-
-### 8.5 Upload Media
-* `POST /api/upload/avatar` — Menerima file `.webp` terkompresi dari siswa dan mengunggah ke Supabase Storage bucket `avatars`.
-* `POST /api/admin/upload/lesson-asset` — Menerima file `.webp` terkompresi dari editor Tiptap Admin dan mengunggah ke Supabase Storage bucket `lesson-assets`.
+- Trigger `set_updated_at()` memperbarui `updated_at` pada `users` dan `lessons`.
+- Indeks penting:
+  - `idx_users_leaderboard (school_id, total_points DESC, username ASC)` dengan predicate siswa approved dan profil lengkap.
+  - `idx_users_school_status`, `idx_users_status`.
+  - `idx_schools_order (order_index, name)`.
+  - `idx_categories_school_order`, `idx_subcategories_category_order`.
+  - `idx_lessons_published (subcategory_id, order_index)` untuk `status = 'published'`.
+  - `idx_lessons_subcategory_status_order`.
+  - `idx_student_progress_lesson`.
+- Seluruh tabel utama mengaktifkan **RLS tanpa policy publik**; layanan Go memakai service role yang melewati RLS dan menegakkan otorisasi sendiri.
+- Migrasi `003_sync_total_points.sql` melakukan backfill `users.total_points` dari `SUM(student_progress.points_earned)` agar data historis konsisten.
+- Seed awal menyediakan akun admin default; password default wajib diganti setelah deployment.
 
 ---
 
-## 9. Kriteria Keberhasilan (*Acceptance Criteria*)
-1. **Siklus Hidup Akun & Isolasi Sekolah:** Siswa baru tertahan di status `pending` hingga di-*accept*; siswa `suspended` tidak dapat masuk maupun muncul di *leaderboard*; siswa hanya bisa mengakses kurikulum `published` dan *leaderboard* di 1 sekolahnya sendiri, sementara Admin dapat mengoreksi sekolah siswa jika salah pilih.
-2. **Validasi OSN, Cooldown & Snapshot Poin:** Input jawaban otomatis kapital tanpa spasi; jawaban salah memicu jeda 4 detik; petunjuk wajib dibuka berurutan (`1 -> 2 -> 3`); dan poin yang didapat saat benar tersimpan permanen sebagai *snapshot* sehingga kebal terhadap perubahan jumlah petunjuk di masa depan.
-3. **Produktivitas Admin (Auto-Save & Duplikasi):** Admin dapat menyusun materi dengan *auto-save draft* berkala dan menyalin seluruh folder Bidang/Sub-Bidang/Materi lintas sekolah.
-4. **Kecepatan Muat & Responsivitas:** Perpindahan antar materi `Next`/`Prev` terasa instan berkat *prefetching* dan penggunaan KaTeX statis di sisi siswa; tampilan otomatis beralih dari *split-screen* (desktop) menjadi *sticky tab switcher* (mobile).
+## 9. Daftar Endpoint API Backend (Go)
+
+Seluruh route berada di bawah `/api` dan didefinisikan di `api/index.go`.
+
+### 9.1 Public
+- `GET /api/schools/public` — daftar nama sekolah aktif untuk onboarding.
+- `POST /api/auth/register` — registrasi siswa baru (`pending`).
+- `POST /api/auth/login` — login Admin/Siswa; memblokir akun yang tidak aktif.
+
+### 9.2 Terproteksi (semua role terautentikasi)
+- `GET /api/auth/me` — data user aktif, sekolah, dan total poin.
+- `POST /api/upload` — upload gambar (frontend mengirim `.webp`; backend menerima `webp`/`jpeg`/`png`/`gif`) ke bucket `avatars` atau `lesson-assets` sesuai input.
+
+### 9.3 Student
+- `POST /api/student/onboarding` — melengkapi profil pertama kali.
+- `PUT /api/student/profile` — mengubah nama, kelas, dan avatar.
+- `GET /api/student/leaderboard` — leaderboard sekolah sendiri.
+- `GET /api/student/tree` — pohon kurikulum published + status belajar.
+- `GET /api/student/lessons/{id}` — detail materi/soal/petunjuk/cooldown/halaman tetangga.
+- `POST /api/student/lessons/{id}/unlock-hint` — membuka petunjuk berikutnya.
+- `POST /api/student/lessons/{id}/submit` — mengirim jawaban dengan validasi cooldown dan snapshot poin.
+
+### 9.4 Admin
+- **Siswa:**
+  - `GET /api/admin/students`
+  - `PATCH /api/admin/students/{id}/status`
+  - `PATCH /api/admin/students/{id}/school`
+  - `PATCH /api/admin/students/{id}/credentials`
+- **Sekolah:**
+  - `GET / POST /api/admin/schools`
+  - `PUT / DELETE /api/admin/schools/{id}`
+  - `PATCH /api/admin/schools/reorder`
+- **Bidang Utama:**
+  - `GET / POST /api/admin/categories`
+  - `PUT / DELETE /api/admin/categories/{id}`
+  - `PATCH /api/admin/categories/reorder`
+- **Sub-Bidang:**
+  - `GET / POST /api/admin/subcategories`
+  - `PUT / DELETE /api/admin/subcategories/{id}`
+  - `PATCH /api/admin/subcategories/reorder`
+- **Materi:**
+  - `GET / POST /api/admin/lessons`
+  - `GET / PUT / DELETE /api/admin/lessons/{id}`
+  - `PATCH /api/admin/lessons/reorder`
+  - `PATCH /api/admin/lessons/{id}/autosave`
+- **Duplikasi:**
+  - `POST /api/admin/duplicate` — deep copy bidang, sub-bidang, atau materi lintas sekolah.
+
+---
+
+## 10. Deployment & Konfigurasi Operasional
+
+- **Vercel:** `vercel.json` menetapkan region `sin1` untuk frontend dan function `api/index.go`, serta rewrite `/api/(.*)` ke `/api/index.go`.
+- **Supabase:** region `ap-southeast-1`; migrasi dijalankan berurutan `001` → `002` → `003`.
+- **Storage:** bucket publik `avatars` dan `lesson-assets` dengan batas file 1 MB.
+- **Environment variables server:**
+  - `DATABASE_URL` — connection string Supavisor Transaction Pooler port `6543`.
+  - `SUPABASE_URL`.
+  - `SUPABASE_SERVICE_ROLE_KEY` — server-only.
+  - `JWT_SECRET` — minimal 16 karakter.
+- **Development lokal:**
+  - `npm run dev:api` menjalankan Go API (default port `8080`).
+  - `npm run dev` menjalankan Next.js; rewrite `/api/*` aktif hanya saat development.
+- Tidak ada variabel `NEXT_PUBLIC_*` yang diperlukan; service role key dan JWT secret tidak boleh diekspos ke klien.
+- Segmen privat memakai `export const instant = false` sesuai aturan Next.js 16 di proyek ini.
+
+---
+
+## 11. Planned / Backlog
+
+| Item | Status | Keterangan |
+| :--- | :--- | :--- |
+| Migrasi `/pending` dan `/suspended` ke `.auth-theme` | **Planned** | Saat ini masih memakai `AuthShell` lama bergaya terang. |
+| Dashboard monitoring Admin | **Planned** | Menampilkan progres pengerjaan, jumlah percobaan jawaban, dan agregasi poin siswa. |
+| Otomatisasi keep-alive Supabase Free Tier | **Ops Recommendation** | Dapat dilakukan dengan ping/query ringan terjadwal atau penggunaan rutin; bukan fitur aplikasi. |
+
+**Catatan:** redesign `/student/leaderboard` (podium `2–1–3` terbuka + tabel 5 kolom mulai `#4`) **tidak lagi berada di backlog** karena sudah diimplementasikan.
+
+---
+
+## 12. Kriteria Keberhasilan & Checklist Uji
+
+### 12.1 Kriteria Utama
+1. **Siklus Hidup Akun & Isolasi Sekolah:** siswa baru tertahan `pending`; akun `suspended` tidak bisa login dan tidak muncul di leaderboard; siswa hanya mengakses kurikulum dan leaderboard sekolahnya; Admin dapat mengoreksi sekolah, username, dan password siswa.
+2. **Validasi OSN, Cooldown & Snapshot Poin:** jawaban dinormalisasi kapital tanpa spasi; jawaban salah memicu cooldown 5 detik; petunjuk wajib berurutan; poin tersimpan permanen sebagai snapshot.
+3. **Produktivitas Admin:** empat editor Tiptap berfungsi, auto-convert LaTeX paste berjalan aman, auto-save draft 3 detik berjalan untuk draft, dan duplikasi lintas sekolah tersedia.
+4. **Kecepatan & Kenyamanan Siswa:** navigasi materi terasa instan dengan prefetching dan KaTeX statis; split-screen desktop dan sticky tab switcher mobile berjalan.
+5. **Konsistensi Tema:** Dark/Light berjalan penuh di area Siswa dan Admin, mengikuti `prefers-color-scheme` saat belum ada pilihan manual, dan tidak bocor antar-area.
+
+### 12.2 Checklist Verifikasi Ringkas
+- [ ] Tema Siswa dan Admin berpindah Dark/Light, tersimpan di key masing-masing, dan tetap benar setelah refresh tanpa flash.
+- [ ] Saat `localStorage` kosong, kedua area mengikuti `prefers-color-scheme`.
+- [ ] `/login` dan `/register` mengikuti mode sistem tanpa toggle dan tanpa menulis `localStorage`.
+- [ ] Sidebar Siswa/Admin tetap sticky saat scroll, tidak lag, mode Hide/View tersimpan, dan drawer mobile berfungsi.
+- [ ] Urutan footer sidebar: Dark/Light → Hide/View → Keluar.
+- [ ] Di editor Admin, `/admin/lessons/[id]/edit` otomatis menciutkan sidebar tanpa mengubah preferensi halaman Admin lain.
+- [ ] `/student/learn` menampilkan hero dan pohon kurikulum; collapse Bidang/Sub-Bidang independen dan tersimpan per user.
+- [ ] `/student/learn/[lessonId]` menampilkan tab sticky di mobile, lightbox gambar, tabel scroll horizontal, dan cooldown 5 detik.
+- [ ] `/student/leaderboard` menampilkan podium `2–1–3` tanpa kartu pembungkus dan tabel 5 kolom mulai `#4`; placeholder `< 3` siswa dan empty state tabel tampil.
+- [ ] Auto-convert LaTeX on paste mengonversi delimiter yang didukung, melewati blok kode, mempertahankan HTML/gambar, dan mendukung undo.
+- [ ] Auto-save draft berjalan setelah 3 detik tanpa menimpa materi published.
+- [ ] Cuaca Open-Meteo tampil, memakai lokasi browser, fallback ke Semarang saat geolocation gagal, dan cache `sessionStorage` bekerja.
+- [ ] `/pending` dan `/suspended` masih berfungsi sebagai halaman legacy dan tidak diklaim sudah memakai `.auth-theme`.
+- [ ] Tidak ada import `mathlive` yang bocor ke bundle `/student/*`.
+- [ ] `export const instant = false` tetap ada pada segmen privat.
+- [ ] Tidak ada `transition-all`, `background-attachment: fixed`, atau `backdrop-blur` bersarang pada komponen baru.
+- [ ] `npm run build` selesai bersih tanpa error TypeScript, ESLint, maupun build.
