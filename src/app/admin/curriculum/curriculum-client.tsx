@@ -150,6 +150,11 @@ export default function AdminCurriculumPage() {
     setNotice({ tone: "success", text: message });
   }
 
+  function handleEditCreatedLesson(lessonId: string) {
+    setLessonModal(null);
+    router.push(`/admin/lessons/${lessonId}/edit`);
+  }
+
   function handleDeleted(target: DeleteTarget, message: string) {
     setDeleteTarget(null);
     if (target.kind === "school" && selectedSchoolId === target.id) {
@@ -696,6 +701,7 @@ export default function AdminCurriculumPage() {
           target={lessonModal}
           onClose={() => setLessonModal(null)}
           onSuccess={handleModalSuccess}
+          onEditCreated={handleEditCreatedLesson}
         />
       ) : null}
 

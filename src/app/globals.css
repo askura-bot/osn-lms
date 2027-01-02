@@ -2868,6 +2868,22 @@ html[data-admin-theme="dark"] body:has(.admin-theme) {
   background: var(--admin-secondary-disabled-bg);
   color: var(--admin-secondary-disabled-text);
 }
+.admin-theme .ui-button--secondary.admin-lesson-edit-action:not(:disabled) {
+  border-color: var(--admin-accent-border);
+  background: var(--admin-accent-bg-soft);
+  color: var(--admin-accent-text);
+  box-shadow:
+    var(--admin-shadow-inset),
+    0 10px 24px -16px var(--admin-accent-glow);
+}
+.admin-theme .ui-button--secondary.admin-lesson-edit-action:hover:not(:disabled) {
+  border-color: var(--admin-accent);
+  background: var(--admin-accent-bg);
+  color: var(--admin-accent-text-strong);
+  box-shadow:
+    var(--admin-shadow-inset),
+    0 12px 28px -16px var(--admin-accent-glow);
+}
 
 .admin-theme .ui-button--ghost {
   color: var(--admin-ghost-text);

@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CopyPlus, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import Modal from "@/components/modal";
@@ -318,31 +317,47 @@ export type LessonModalTarget =
   | { mode: "create"; subcategoryId: string; contextLabel: string }
   | { mode: "edit"; lesson: LessonSummary; contextLabel: string };
 
+type LessonSaveAction = "save" | "add-another" | "edit-content";
+
 export function LessonFormModal({
   target,
   onClose,
   onSuccess,
+  onEditCreated,
 }: {
   target: LessonModalTarget;
   onClose: () => void;
   onSuccess: (message: string) => void;
+  onEditCreated: (lessonId: string) => void;
 }) {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const editing = target.mode === "edit";
   const [title, setTitle] = useState(() => (target.mode === "edit" ? target.lesson.title : ""));
   const [status, setStatus] = useState<LessonStatus>(() =>
     target.mode === "edit" && target.lesson.status === "published" ? "published" : "draft",
   );
-  const [submitting, setSubmitting] = useState(false);
+  const [pendingAction, setPendingAction] = useState<LessonSaveAction | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
+  const actionInFlightRef = useRef(false);
+  const focusTitleAfterResetRef = useRef(false);
+  const busy = pendingAction !== null;
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (submitting) {
+  useEffect(() => {
+    if (!focusTitleAfterResetRef.current || busy) {
+      return;
+    }
+    focusTitleAfterResetRef.current = false;
+    titleInputRef.current?.focus();
+  }, [busy]);
+
+  async function runAction(action: LessonSaveAction) {
+    if (actionInFlightRef.current) {
       return;
     }
     setError(null);
+    setSuccess(null);
 
     const trimmed = title.trim();
     if (!trimmed) {
@@ -354,45 +369,137 @@ export function LessonFormModal({
       return;
     }
 
-    setSubmitting(true);
+    actionInFlightRef.current = true;
+    setPendingAction(action);
     try {
-      if (target.mode === "create") {
-        const created = await api.admin.createLesson({
-          subcategory_id: target.subcategoryId,
-          title: trimmed,
-          status: "draft",
-        });
+      if (target.mode === "edit") {
+        await api.admin.updateLesson(target.lesson.id, { title: trimmed, status });
         await queryClient.invalidateQueries({ queryKey: ["admin"] });
-        onSuccess("Materi draft berhasil dibuat. Membuka editor materi...");
-        router.push(`/admin/lessons/${created.id}/edit`);
+        onSuccess("Materi berhasil diperbarui.");
         return;
       }
-      await api.admin.updateLesson(target.lesson.id, { title: trimmed, status });
-      await queryClient.invalidateQueries({ queryKey: ["admin"] });
-      onSuccess("Materi berhasil diperbarui.");
+
+      const created = await api.admin.createLesson({
+        subcategory_id: target.subcategoryId,
+        title: trimmed,
+        status: "draft",
+      });
+      const summary: LessonSummary = {
+        id: created.id,
+        subcategory_id: created.subcategory_id,
+        title: created.title,
+        status: created.status,
+        order_index: created.order_index,
+        hint_count: created.hints?.length ?? 0,
+        updated_at: created.updated_at,
+      };
+      queryClient.setQueryData<LessonSummary[]>(
+        ["admin", "lessons", target.subcategoryId],
+        (current) => {
+          const withoutDuplicate = (current ?? []).filter(
+            (lesson) => lesson.id !== summary.id,
+          );
+          return [...withoutDuplicate, summary].sort((a, b) => a.order_index - b.order_index);
+        },
+      );
+      void queryClient.invalidateQueries({
+        queryKey: ["admin", "lessons", target.subcategoryId],
+      });
+
+      const message = `Materi "${created.title}" berhasil ditambahkan sebagai Draft.`;
+      if (action === "save") {
+        onSuccess(message);
+        return;
+      }
+      if (action === "add-another") {
+        setTitle("");
+        setError(null);
+        setSuccess(message);
+        focusTitleAfterResetRef.current = true;
+        return;
+      }
+      onEditCreated(created.id);
     } catch (submitError) {
       setError(getErrorMessage(submitError));
     } finally {
-      setSubmitting(false);
+      actionInFlightRef.current = false;
+      setPendingAction(null);
     }
   }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void runAction("save");
+  }
+
+  const createActionButtonClass =
+    "grow basis-full min-[360px]:basis-[calc(50%-0.25rem)] sm:grow-0 sm:basis-auto";
 
   return (
     <Modal
       open
       onClose={onClose}
-      busy={submitting}
+      busy={busy}
       title={editing ? "Edit Materi" : "Tambah Materi"}
       description={`Sub-bidang: ${target.contextLabel}`}
       footer={
-        <>
-          <Button variant="secondary" onClick={onClose} disabled={submitting}>
-            Batal
-          </Button>
-          <Button type="submit" form="lesson-form" loading={submitting}>
-            {editing ? "Simpan Perubahan" : "Tambah Materi"}
-          </Button>
-        </>
+        editing ? (
+          <>
+            <Button variant="secondary" onClick={onClose} disabled={busy}>
+              Batal
+            </Button>
+            <Button
+              type="submit"
+              form="lesson-form"
+              loading={pendingAction === "save"}
+              disabled={busy}
+            >
+              Simpan Perubahan
+            </Button>
+          </>
+        ) : (
+          <div className="flex w-full flex-wrap items-center justify-end gap-2">
+            <Button
+              variant="secondary"
+              onClick={onClose}
+              disabled={busy}
+              className={createActionButtonClass}
+            >
+              Batal
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void runAction("add-another");
+              }}
+              loading={pendingAction === "add-another"}
+              disabled={busy}
+              className={createActionButtonClass}
+            >
+              Tambah Lagi
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                void runAction("edit-content");
+              }}
+              loading={pendingAction === "edit-content"}
+              disabled={busy}
+              className={`admin-lesson-edit-action ${createActionButtonClass}`}
+            >
+              Edit Isi
+            </Button>
+            <Button
+              type="submit"
+              form="lesson-form"
+              loading={pendingAction === "save"}
+              disabled={busy}
+              className={createActionButtonClass}
+            >
+              Simpan
+            </Button>
+          </div>
+        )
       }
     >
       <form id="lesson-form" onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -401,13 +508,14 @@ export function LessonFormModal({
             Judul Materi <span className="text-[color:var(--admin-danger)]">*</span>
           </label>
           <input
+            ref={titleInputRef}
             id="lesson-title"
             name="title"
             type="text"
             autoFocus
             required
             maxLength={200}
-            disabled={submitting}
+            disabled={busy}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Contoh: Pengenalan Algoritma dan Kompleksitas"
@@ -423,7 +531,7 @@ export function LessonFormModal({
             <select
               id="lesson-status"
               name="status"
-              disabled={submitting}
+              disabled={busy}
               value={status}
               onChange={(event) => setStatus(event.target.value as LessonStatus)}
               className={inputClass}
@@ -443,6 +551,7 @@ export function LessonFormModal({
           </Alert>
         )}
 
+        {success ? <Alert tone="success">{success}</Alert> : null}
         {error ? <Alert tone="error">{error}</Alert> : null}
       </form>
     </Modal>
