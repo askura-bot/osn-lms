@@ -5,11 +5,15 @@
 | Metadata | Detail |
 | :--- | :--- |
 | **Nama Produk** | OSN Informatika LMS *(Nama dapat disesuaikan)* |
-| **Versi Dokumen** | 3.3 (Reconciled with Current Implementation) |
-| **Tanggal Pembaruan** | 30 Desember 2026 |
+| **Versi Dokumen** | 3.4 (Reconciled with Current Implementation) |
+| **Tanggal Pembaruan** | 2 Januari 2027 |
 | **Target Pengguna** | Tentor/Guru Pembina OSN (Admin) & Siswa Bimbingan OSN (User) |
 | **Tech Stack Aktual** | Next.js 16.5.1 (App Router, Turbopack), React 19.3.1, Tailwind CSS 4.3.3, Go 1.26 (Chi v5), Supabase PostgreSQL, Vercel |
 | **Target Region** | Singapore (`ap-southeast-1` / Vercel `sin1`) untuk latensi minimal |
+
+### Changelog v3.4 (dibandingkan v3.3)
+
+- **Alur pembuatan materi baru di `/admin/curriculum`:** tombol **`+ Tambah`** pada kolom **Daftar Materi** kini membuka modal **Tambah Materi** dan tidak lagi otomatis mengarahkan Admin ke editor. Modal menyediakan aksi **`Simpan`** (default saat menekan `Enter`), **`Tambah Lagi`**, **`Edit Isi`**, dan **`Batal`**; materi tersimpan sebagai `Draft`, daftar materi diperbarui tanpa mereset seleksi kolom kiri, dan notifikasi sukses tampil sebagai teks biasa tanpa tautan/tombol `Buka Editor`. Navigasi ke `/admin/lessons/[id]/edit` hanya terjadi secara eksplisit melalui **`Edit Isi`** atau ikon **Edit**; aksi **Duplikat** dan aksi lain tetap di `/admin/curriculum`. Perubahan ini murni frontend tanpa perubahan backend Go maupun skema database Supabase.
 
 ### Changelog v3.3 (dibandingkan v3.2)
 
@@ -397,6 +401,17 @@ Key lain: token autentikasi disimpan di `localStorage` dengan key `osn_lms_token
   4. **Daftar Materi** — Emerald.
 - Tiap level mendukung CRUD, reorder, dan modal duplikasi lintas sekolah; status materi Draft/Published ditampilkan di kolom materi.
 - Aksi hapus/duplikasi memakai modal konfirmasi, bukan `window.confirm`.
+- **Alur pembuatan materi baru — Implemented (frontend-only):**
+  - Klik **`+ Tambah`** pada kolom **Daftar Materi** membuka modal **Tambah Materi**. Setelah materi disimpan, Admin tidak lagi otomatis diarahkan ke `/admin/lessons/[id]/edit`, sehingga Admin dapat membuat seluruh daftar judul materi sebagai `Draft` terlebih dahulu dan mengisi konten tiap materi kemudian.
+  - Aksi di modal Tambah Materi:
+    - **`Simpan`** *(aksi default, juga dipicu tombol `Enter`)*: menyimpan materi baru sebagai `Draft`, menutup modal, memperbarui daftar materi pada Sub-Bidang aktif tanpa mereset seleksi `Sekolah` / `Bidang Utama` / `Sub-Bidang`, menampilkan notifikasi sukses, dan tetap berada di `/admin/curriculum`.
+    - **`Tambah Lagi`**: menyimpan materi baru sebagai `Draft`, memperbarui daftar materi di belakang modal tanpa mereset seleksi aktif, menampilkan notifikasi sukses di dalam modal, membiarkan modal tetap terbuka, mengosongkan input judul, dan mengembalikan fokus ke input judul untuk input beruntun.
+    - **`Edit Isi`**: menyimpan materi baru sebagai `Draft`, menutup modal, lalu mengarahkan Admin ke `/admin/lessons/[id]/edit` milik materi yang baru dibuat.
+    - **`Batal`**: menutup modal tanpa menyimpan.
+  - Validasi judul wajib diisi dan maksimal 200 karakter; error validasi maupun kegagalan request ditampilkan di dalam modal tanpa menutup modal atau menghapus isi input. Selama proses penyimpanan, seluruh tombol aksi dinonaktifkan, indikator loading hanya tampil pada tombol yang sedang diklik, dan *double-submit* dicegah.
+  - Notifikasi sukses menggunakan teks biasa `Materi "{judul}" berhasil ditambahkan sebagai Draft.` tanpa tautan atau tombol `Buka Editor`; pada aksi **`Tambah Lagi`**, notifikasi tampil di dalam modal agar tetap terlihat jelas dan tidak menimbulkan lompatan layout di belakang modal.
+  - Aksi lain di kolom **Daftar Materi**—termasuk **Duplikat** dan reorder—tetap berada di `/admin/curriculum`. **Duplikat** memperbarui daftar materi aktif tanpa mereset seleksi kolom kiri. Navigasi ke `/admin/lessons/[id]/edit` hanya dipicu secara eksplisit melalui ikon **Edit** atau tombol **`Edit Isi`**.
+  - Perubahan alur ini murni di sisi frontend; tidak ada perubahan pada backend Go maupun skema database Supabase.
 
 ### 6.9 Manajemen Siswa Admin (`/admin/students`)
 
@@ -761,6 +776,11 @@ Seluruh route berada di bawah `/api` dan didefinisikan di `api/index.go`.
 - [ ] `/admin/lessons/[id]/edit` membuka keempat editor dalam kondisi tertutup, tombol `Buka Semua`/`Tutup Semua` berfungsi, state collapse tidak tersimpan setelah reload, dan header kartu tidak menampilkan badge `Terisi`/`Kosong`.
 - [ ] Setelah panel editor terbuka dan animasi selesai, sticky toolbar Tiptap serta kontrol tabel berfungsi saat scroll, popup MathLive tampil utuh, dan auto-save draft/Ctrl+Z/paste LaTeX tidak mengalami regresi; panel `Kunci Jawaban` tetap selalu terbuka dan error validasi tidak membuka panel secara otomatis.
 - [ ] Cuaca Open-Meteo tampil, memakai lokasi browser, fallback ke Semarang saat geolocation gagal, dan cache `sessionStorage` bekerja.
+- [ ] Tambah materi lewat **`Simpan`** maupun tombol **`Enter`** menyimpan `Draft`, tetap di `/admin/curriculum`, dan tidak mereset seleksi `Sekolah` / `Bidang Utama` / `Sub-Bidang`.
+- [ ] Tambah beberapa materi beruntun lewat **`Tambah Lagi`**: modal tetap terbuka, input judul bersih, fokus kembali ke input judul, dan semua item masuk ke daftar materi aktif.
+- [ ] Tambah materi lewat **`Edit Isi`** menyimpan `Draft` lalu mengarahkan ke `/admin/lessons/[id]/edit` milik materi yang baru dibuat.
+- [ ] Notifikasi sukses pembuatan materi hanya berupa teks biasa tanpa tautan atau tombol `Buka Editor`.
+- [ ] Aksi **Duplikat** materi tetap berada di `/admin/curriculum` dan memperbarui daftar materi tanpa mereset seleksi kolom kiri.
 - [ ] `/pending` dan `/suspended` masih berfungsi sebagai halaman legacy dan tidak diklaim sudah memakai `.auth-theme`.
 - [ ] Tidak ada import `mathlive` yang bocor ke bundle `/student/*`.
 - [ ] `export const instant = false` tetap ada pada segmen privat.
