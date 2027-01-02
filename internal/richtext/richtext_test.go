@@ -35,6 +35,32 @@ func TestHasContent(t *testing.T) {
 	}
 }
 
+func TestPlainTextRuneCount(t *testing.T) {
+	cases := []struct {
+		name string
+		html string
+		want int
+	}{
+		{name: "empty", html: "", want: 0},
+		{name: "tags ignored", html: "<p>Halo <strong>dunia</strong></p>", want: 10},
+		{name: "entities decoded", html: "<p>A &amp; B</p>", want: 5},
+		{name: "attributes ignored", html: `<p style="color:red" data-latex="x^2">ok</p>`, want: 2},
+		{
+			name: "katex markup ignored",
+			html: `<span class="math-inline" data-type="math-inline" data-latex="x^2"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="mord mathnormal">x</span><span class="msupsub">2</span></span></span></span></span>`,
+			want: 2,
+		},
+		{name: "unicode runes", html: "<p>é😀</p>", want: 2},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := PlainTextRuneCount(tc.html); got != tc.want {
+				t.Fatalf("PlainTextRuneCount(%q) = %d, want %d", tc.html, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestIsSummaryLesson(t *testing.T) {
 	if !IsSummaryLesson(intPtr("<p><br></p>"), "") {
 		t.Fatal("empty problem and key should be a summary")

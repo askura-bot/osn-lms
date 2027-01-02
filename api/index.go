@@ -30,7 +30,7 @@ const (
 	tokenTTL       = 7 * 24 * time.Hour
 	tokenMinLen    = 16
 	initTimeout    = 10 * time.Second
-	requestTimeout = 15 * time.Second
+	requestTimeout = 30 * time.Second
 )
 
 var (
@@ -83,7 +83,7 @@ func newRouter() (http.Handler, error) {
 	r.Use(chimw.RequestID)
 	r.Use(chimw.RealIP)
 	r.Use(chimw.Recoverer)
-	r.Use(chimw.Timeout(requestTimeout))
+	r.Use(authmw.Timeout(requestTimeout))
 
 	r.Route("/api", func(api chi.Router) {
 		api.NotFound(func(w http.ResponseWriter, _ *http.Request) {

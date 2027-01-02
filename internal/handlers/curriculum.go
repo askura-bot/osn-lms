@@ -21,6 +21,8 @@ import (
 const (
 	maxLessonBodyBytes = 4 << 20
 	maxHintsPerLesson  = 50
+	maxHintTextRunes   = 5000
+	maxHintHTMLRunes   = 100_000
 )
 
 // CurriculumHandler implements admin CRUD for the four curriculum levels plus
@@ -952,8 +954,19 @@ func normalizedHintsValue(hints []string) ([]string, string, bool) {
 		if !richtext.HasContent(text) {
 			continue
 		}
-		if utf8.RuneCountInString(text) > 5000 {
-			return nil, fmt.Sprintf("Petunjuk ke-%d maksimal 5000 karakter.", i+1), false
+		if utf8.RuneCountInString(text) > maxHintHTMLRunes {
+			return nil, fmt.Sprintf(
+				"Konten HTML petunjuk ke-%d terlalu besar (maksimal %d karakter).",
+				i+1,
+				maxHintHTMLRunes,
+			), false
+		}
+		if richtext.PlainTextRuneCount(text) > maxHintTextRunes {
+			return nil, fmt.Sprintf(
+				"Petunjuk ke-%d maksimal %d karakter teks (tidak termasuk markup HTML).",
+				i+1,
+				maxHintTextRunes,
+			), false
 		}
 		normalized = append(normalized, text)
 	}

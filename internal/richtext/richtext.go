@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 var (
@@ -13,6 +14,20 @@ var (
 	mathPattern = regexp.MustCompile(`(?i)(?:data-latex\s*=|katex|data-type=["']math-(?:inline|block)["'])`)
 	nbspPattern = regexp.MustCompile(`(?i)&nbsp;|&#160;`)
 )
+
+func plainText(value string) string {
+	stripped := tagPattern.ReplaceAllString(value, "")
+	stripped = stdhtml.UnescapeString(stripped)
+	stripped = nbspPattern.ReplaceAllString(stripped, " ")
+	return strings.ReplaceAll(stripped, "\u00a0", " ")
+}
+
+// PlainTextRuneCount returns the number of readable runes after stripping HTML
+// tags and decoding entities. Rich-text markup, attributes (including
+// data-latex), and rendered KaTeX elements are not counted as readable text.
+func PlainTextRuneCount(value string) int {
+	return utf8.RuneCountInString(strings.TrimSpace(plainText(value)))
+}
 
 // HasContent reports whether editor HTML contains real content. Empty Tiptap
 // documents such as "<p></p>" and "<p><br></p>" are treated as empty, while
@@ -25,10 +40,7 @@ func HasContent(value string) bool {
 	if imgPattern.MatchString(trimmed) || mathPattern.MatchString(trimmed) {
 		return true
 	}
-	stripped := tagPattern.ReplaceAllString(trimmed, " ")
-	stripped = stdhtml.UnescapeString(stripped)
-	stripped = nbspPattern.ReplaceAllString(stripped, " ")
-	stripped = strings.ReplaceAll(stripped, "\u00a0", " ")
+	stripped := plainText(trimmed)
 	return strings.IndexFunc(stripped, func(r rune) bool { return !unicode.IsSpace(r) }) >= 0
 }
 
